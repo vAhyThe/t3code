@@ -254,8 +254,16 @@ function ExtendedOfficeViewer(props: {
           className="flex min-h-10 shrink-0 flex-wrap items-center gap-x-1 border-b border-border/60 px-3 py-2 text-xs text-muted-foreground tabular-nums"
           role="status"
         >
-          {currentTranslator()("updates.sheet")} {page + 1} of {count} ·{" "}
-          {sheet.rowCount.toLocaleString()} rows · {sheet.columns.toLocaleString()} columns
+          {currentTranslator()("chat.officeSheetPosition", { page: page + 1, count })} ·{" "}
+          {currentTranslator()("chat.officeSheetRows", {
+            count: sheet.rowCount,
+            rows: sheet.rowCount.toLocaleString(),
+          })}{" "}
+          ·{" "}
+          {currentTranslator()("chat.officeSheetColumns", {
+            count: sheet.columns,
+            columns: sheet.columns.toLocaleString(),
+          })}
           {fileSize !== undefined
             ? ` · ${fileSize === 0 ? "0 bytes" : formatAttachmentSize(fileSize)}`
             : ""}

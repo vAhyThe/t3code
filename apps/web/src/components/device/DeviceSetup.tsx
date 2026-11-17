@@ -150,7 +150,12 @@ export function platformSetupStatus(state: DeviceServiceState, platform: DeviceP
     ready: true,
     message:
       remoteHost?.kind === "eas"
-        ? `${remoteHost.label} starts ${platform === "ios" ? "iOS Simulators" : "Android emulators"} in the cloud with EAS Simulator.`
+        ? currentTranslator()(
+            platform === "ios"
+              ? "shellDevice.deviceEasStartsIosSimulators"
+              : "shellDevice.deviceEasStartsAndroidEmulators",
+            { label: remoteHost.label },
+          )
         : platform === "ios"
           ? currentTranslator()("updates.xcodeAndIOSSimulatorAreAvailableLocation", {
               location: location,

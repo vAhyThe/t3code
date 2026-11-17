@@ -178,8 +178,8 @@ export function ProjectActionsSettings() {
       />
       {mixed ? (
         <SettingsRow
-          title={t("settingsB.projectActionsMixedTitle")}
-          description={t("settingsB.projectActionsMixedDescription")}
+          title={t("settingsE.projectActionsMixedCheckoutsTitle")}
+          description={t("settingsE.projectActionsMixedCheckoutsDescription")}
         />
       ) : (
         <ProjectActionsList

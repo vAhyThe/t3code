@@ -848,4 +848,14 @@ export const shellDevice = {
   deviceFoldCommandFailed: "Příkaz k přeložení selhal ({status}).",
   deviceNoDevicesListedProblem:
     "Nebyla zobrazena žádná zařízení {platform}, protože vyhledávání zařízení ohlásilo problém.",
+  clerkRetryT3Connect: "Zkusit T3 Connect znovu",
+  connectRequireDeviceApprovalTitle: "Vyžadovat schválení nových zařízení",
+  connectRequireDeviceApprovalDescription:
+    "Zařízení, která se přihlásí k vašemu účtu T3 Connect, počkají, dokud je neschválí někdo, kdo je zde už připojen.",
+  deviceEasStartsIosSimulators: "{label} spouští iOS simulátory v cloudu pomocí Expo Simulators.",
+  deviceEasStartsAndroidEmulators:
+    "{label} spouští Android emulátory v cloudu pomocí Expo Simulators.",
+  previewFindInPage: "Hledat na stránce",
+  previewFindOnPage: "Hledat na stránce",
+  previewFindUnavailable: "Hledání na stránce pro tuto stránku není k dispozici",
 } satisfies CzechNamespace<"shellDevice">;

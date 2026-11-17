@@ -895,4 +895,15 @@ export const settingsC = {
   modelCustomBadge: "vlastní",
   restoreDisplayCurrency: "Měna",
   archivedThreadCreated: "Vytvořeno",
+  screenReaderSection: "Čtečka obrazovky",
+  screenReaderWindowTitle: "Titulek okna pro čtečku obrazovky",
+  screenReaderWindowTitleDescription:
+    "Začínat titulek okna stavem vlákna, například Čeká na schválení, a jeho názvem, aby je čtečka obrazovky při přepnutí aplikace přečetla jako první. Uvidí ho také hlavní panel, sdílená obrazovka a nástroje na sledování času.",
+  screenReaderWindowTitleResetLabel: "titulek okna pro čtečku obrazovky",
+  keepAwakeWhileAgentsWork: "Zabránit spánku během práce agentů",
+  keepAwakeWhileAgentsWorkDescription:
+    "Zabránit přechodu počítače do režimu spánku, dokud agenti pracují, a po jejich dokončení ho nechat usnout. Zavřením víka notebooku se počítač uspí i tak.",
+  keepAwakeWhileAgentsWorkResetLabel: "zabránění spánku během práce agentů",
+  searchStreamingTranscription: "Průběžný přepis",
+  searchRequireApprovalForNewDevices: "Vyžadovat schválení nových zařízení",
 } satisfies CzechNamespace<"settingsC">;

@@ -817,4 +817,14 @@ export const shellDevice = {
   deviceFoldCommandFailed: "Fold command failed ({status}).",
   deviceNoDevicesListedProblem:
     "No {platform} devices were listed because device discovery reported a problem.",
+  clerkRetryT3Connect: "Retry T3 Connect",
+  connectRequireDeviceApprovalTitle: "Require approval for new devices",
+  connectRequireDeviceApprovalDescription:
+    "Devices that sign in to your T3 Connect account wait until someone already connected here approves them.",
+  deviceEasStartsIosSimulators: "{label} starts iOS Simulators in the cloud with Expo Simulators.",
+  deviceEasStartsAndroidEmulators:
+    "{label} starts Android emulators in the cloud with Expo Simulators.",
+  previewFindInPage: "Find in page",
+  previewFindOnPage: "Find on page",
+  previewFindUnavailable: "Find on page isn't available for this page",
 } as const satisfies CatalogNamespace;

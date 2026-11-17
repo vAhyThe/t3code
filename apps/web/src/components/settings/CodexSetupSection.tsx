@@ -512,7 +512,7 @@ function ManagedCodexSetup({
         await ensureLocalApi().shell.openExternal(authorizationUrl);
       }
     } catch {
-      setError(currentTranslator()("settingsA.codexFinishSignInFailed"));
+      setError(currentTranslator()("settingsE.codexFinishSignInFailedRetry"));
     }
   };
 
@@ -1045,6 +1045,18 @@ function ManagedCodexSetup({
               </Button>
             ) : authenticated ? (
               <>
+                {updateAvailable ? (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={unavailable || busy}
+                    onClick={() =>
+                      void run(() => startInstall({ environmentId, input: { instanceId } }))
+                    }
+                  >
+                    {currentTranslator()("settingsE.codexUpdate")}
+                  </Button>
+                ) : null}
                 <Button
                   size="sm"
                   variant="outline"

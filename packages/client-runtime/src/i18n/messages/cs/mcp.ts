@@ -29,7 +29,7 @@ export const mcp = {
   appCopyMessageAndOpen: "Zkopírovat zprávu a otevřít {name}",
   appMessageCopied: "Zpráva zkopírována",
   appOpenApp: "Otevřít {name}",
-  appOpenAppOnWeb: "Otevřít {name} na webu",
+  appGetApp: "Získat {name}",
   appHelp: "Nápověda {name}",
   gateUnreachable: "T3 Connect se nepodařilo zkontaktovat.",
   dialogTitle: "Použít T3 Code v jiné aplikaci (MCP) · {label}",
@@ -94,4 +94,7 @@ export const mcp = {
   copyLabel: "Kopírovat: {label}",
   linked: "Propojeno: {list}",
   expired: "Vypršelo",
+  approveLoadFailedTitle: "Přihlášení se nepodařilo načíst",
+  approveLoadFailedDescription:
+    "Přihlášení k T3 Connect se nenačetlo. Zkontrolujte připojení a zkuste to znovu.",
 } satisfies CzechNamespace<"mcp">;

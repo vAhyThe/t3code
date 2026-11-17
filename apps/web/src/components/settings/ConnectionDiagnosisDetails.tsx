@@ -130,11 +130,6 @@ export function ConnectionDiagnosisPanel({
 }) {
   const { copyToClipboard } = useCopyToClipboard({
     target: "connection diagnostics",
-    onCopy: () =>
-      toastManager.add({
-        type: "success",
-        title: currentTranslator()("updates.diagnosticsCopied"),
-      }),
     onError: (error) =>
       toastManager.add(
         stackedThreadToast({

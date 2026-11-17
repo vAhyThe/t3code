@@ -857,4 +857,15 @@ export const settingsC = {
   modelCustomBadge: "custom",
   restoreDisplayCurrency: "Currency",
   archivedThreadCreated: "Created",
+  screenReaderSection: "Screen reader",
+  screenReaderWindowTitle: "Screen reader window title",
+  screenReaderWindowTitleDescription:
+    "Start the window title with the thread's status, like Needs approval, and its name, so screen readers read them first when you switch apps. Taskbars, shared screens, and time trackers see it too.",
+  screenReaderWindowTitleResetLabel: "screen reader window title",
+  keepAwakeWhileAgentsWork: "Keep awake while agents work",
+  keepAwakeWhileAgentsWorkDescription:
+    "Stop the computer from going to sleep while agents are working, and let it sleep once they finish. Closing a laptop lid still puts it to sleep.",
+  keepAwakeWhileAgentsWorkResetLabel: "keep awake while agents work",
+  searchStreamingTranscription: "Streaming transcription",
+  searchRequireApprovalForNewDevices: "Require approval for new devices",
 } as const satisfies CatalogNamespace;

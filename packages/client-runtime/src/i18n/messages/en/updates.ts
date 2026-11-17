@@ -205,15 +205,15 @@ export const updates = {
     "The Android device list may be incomplete. Refresh devices to try again.",
   easHostNotRemoved: "EAS host not removed",
   easHostNotSaved: "EAS host not saved",
-  addEASHost: "Add EAS host",
+  addEASHost: "Add Expo host",
   noEASHosts: "No EAS hosts.",
-  editEASHost: "Edit EAS host",
+  editEASHost: "Edit Expo host",
   expoAccessToken: "Expo access token",
   clearAccessToken: "Clear access token",
   checkingTheExpoAccount: "Checking the Expo account…",
   checkTheExpoAccountBeforeChoosingAProject: "Check the Expo account before choosing a project.",
   checkAccount: "Check account",
-  easProject: "EAS project",
+  easProject: "Expo project",
   fromTheThreadSProject: "From the thread's project",
   savingRestartsThisHostWhichStopsItsRunning:
     "Saving restarts this host, which stops its running sessions.",
@@ -276,7 +276,7 @@ export const updates = {
   sessionsBillTheProjectSExpoAccountFrom:
     "Sessions bill the project's Expo account. \"From the thread's project\" reads extra.eas.projectId from the project's app config.",
   expoAllowsSessionsOfUpTo40Minutes:
-    "Expo allows sessions of up to 40 minutes on free accounts and 115 on paid ones, and ends one after the idle minutes without activity, so idle minutes must be smaller than session minutes.",
+    "Expo Simulators needs a paid Expo account. A session runs for up to 115 minutes and stops early when it is idle for the idle minutes, so idle minutes must be less than session minutes.",
   clickingAPullRequestLinkOpensItIn:
     "Clicking a pull request link opens it in T3 Code. Turn off to open pull request links like any other link, on your git host.",
   removeRecognizedAgentCreditLinesFromMergeAnd:
@@ -385,7 +385,7 @@ export const updates = {
   previewLimitedTo250000Rows10242:
     " Preview limited to 250,000 rows, 1,024 columns, and bounded cell text.",
   savingRestartsThisHostWhichStopsItsRunning2:
-    " Saving restarts this host, which stops its running sessions.",
+    " Saving restarts this host and stops its running sessions.",
   onHost: "on {host}",
   couldNotReclaimSpaceOnEnvironment: "Could not reclaim space on {environment}",
   databasesStillHoldFreedSpace: "These databases still hold space freed by history cleanup.",

@@ -207,15 +207,15 @@ export const updates = {
     "Seznam zařízení Android nemusí být úplný. Zkuste obnovit seznam zařízení.",
   easHostNotRemoved: "Hostitel EAS nebyl odebrán",
   easHostNotSaved: "Hostitel EAS nebyl uložen",
-  addEASHost: "Přidat hostitele EAS",
+  addEASHost: "Přidat hostitele Expo",
   noEASHosts: "Žádní hostitelé EAS.",
-  editEASHost: "Upravit hostitele EAS",
+  editEASHost: "Upravit hostitele Expo",
   expoAccessToken: "Přístupový token Expo",
   clearAccessToken: "Odstranit přístupový token",
   checkingTheExpoAccount: "Kontrola účtu Expo…",
   checkTheExpoAccountBeforeChoosingAProject: "Před výběrem projektu zkontrolujte účet Expo.",
   checkAccount: "Zkontrolovat účet",
-  easProject: "Projekt EAS",
+  easProject: "Projekt Expo",
   fromTheThreadSProject: "Z projektu vlákna",
   savingRestartsThisHostWhichStopsItsRunning:
     "Uložení restartuje hostitele a zastaví jeho běžící relace.",
@@ -282,7 +282,7 @@ export const updates = {
   sessionsBillTheProjectSExpoAccountFrom:
     "Relace se účtují účtu Expo daného projektu. Volba „Z projektu vlákna“ čte extra.eas.projectId z konfigurace aplikace projektu.",
   expoAllowsSessionsOfUpTo40Minutes:
-    "Expo umožňuje relace do 40 minut u bezplatných účtů a do 115 minut u placených. Relace končí také po nastavené době nečinnosti, která proto musí být kratší než celková délka relace.",
+    "Expo Simulators vyžaduje placený účet Expo. Relace běží až 115 minut a skončí dřív, když je nečinná po nastavený počet minut nečinnosti, takže minuty nečinnosti musí být kratší než minuty relace.",
   clickingAPullRequestLinkOpensItIn:
     "Kliknutím na odkaz pull requestu jej otevřete v T3 Code. Vypnutím se budou odkazy otevírat u hostitele Gitu jako ostatní odkazy.",
   removeRecognizedAgentCreditLinesFromMergeAnd:
@@ -392,7 +392,7 @@ export const updates = {
   previewLimitedTo250000Rows10242:
     " Náhled je omezen na 250 000 řádků, 1 024 sloupců a omezenou délku textu v buňkách.",
   savingRestartsThisHostWhichStopsItsRunning2:
-    " Uložení restartuje hostitele a zastaví jeho běžící relace.",
+    " Uložení tohoto hostitele restartuje a zastaví jeho běžící relace.",
   onHost: "na {host}",
   couldNotReclaimSpaceOnEnvironment: "Místo v prostředí {environment} nelze uvolnit",
   databasesStillHoldFreedSpace: "Tyto databáze stále drží místo uvolněné vyčištěním historie.",

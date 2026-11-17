@@ -222,23 +222,6 @@ const PairingLinkListRow = memo(function PairingLinkListRow({
     value: string;
     kind: "code" | "hosted-link" | "link";
   }>({
-    onCopy: ({ kind }) => {
-      toastManager.add({
-        type: "success",
-        title:
-          kind === "hosted-link"
-            ? currentTranslator()("settingsA.connectionsHostedLinkCopied")
-            : kind === "link"
-              ? currentTranslator()("settingsA.connectionsPairingUrlCopied")
-              : currentTranslator()("settingsA.connectionsPairingCodeCopied"),
-        description:
-          kind === "hosted-link"
-            ? currentTranslator()("settingsA.connectionsHostedLinkCopiedDetail")
-            : kind === "link"
-              ? currentTranslator()("settingsA.connectionsPairingUrlCopiedDetail")
-              : currentTranslator()("settingsA.connectionsPairingCodeCopiedDetail"),
-      });
-    },
     onError: (error, { value, kind }) => {
       // Captured per attempt so concurrent copies cannot make the dialog
       // reveal a different value than the one that failed.

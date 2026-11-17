@@ -697,7 +697,7 @@ function PrimaryAction({ app, mcpUrl }: { readonly app: McpApp; readonly mcpUrl:
                 children:
                   appLink === null
                     ? t("mcp.appOpenApp", { name: app.name })
-                    : t("mcp.appOpenAppOnWeb", { name: app.name }),
+                    : t("mcp.appGetApp", { name: app.name }),
                 onClick: () => openLink(link),
               },
             }),

@@ -14,6 +14,7 @@ import { isElectron } from "../../env";
 import { currentTranslator, useT } from "../../i18n/I18nProvider";
 import { runConnectMcpApproval } from "../../state/connectMcpApproval";
 import { resolveClerkSignInProps } from "../clerk/authRedirect";
+import { retryClerkLoad, useClerkLoadFailed } from "../clerk/clerkLoadFailure";
 import { Button } from "../ui/button";
 import { Spinner } from "../ui/spinner";
 import { StandalonePage, StandalonePageHeader } from "../ui/standalone-page";
@@ -88,6 +89,7 @@ export function ApproveAgentSurface() {
   const t = useT();
   const clerk = useClerk();
   const { isLoaded, isSignedIn } = useAuth();
+  const loadFailed = useClerkLoadFailed();
   const session = useAtomValue(managedRelaySessionAtom);
   const signInOpened = useRef(false);
 
@@ -117,6 +119,21 @@ export function ApproveAgentSurface() {
         title={t("mcp.approveFramedTitle")}
         description={t("mcp.approveFramedDescription")}
       />
+    );
+  }
+
+  if (loadFailed) {
+    return (
+      <Message
+        title={t("mcp.approveLoadFailedTitle")}
+        description={t("mcp.approveLoadFailedDescription")}
+      >
+        <div className="mt-6">
+          <Button type="button" onClick={retryClerkLoad}>
+            {t("settingsC.authRetrySignIn")}
+          </Button>
+        </div>
+      </Message>
     );
   }
 

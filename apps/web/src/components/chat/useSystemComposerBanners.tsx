@@ -189,8 +189,11 @@ export function useSystemComposerBanners(input: SystemComposerBannersInput) {
       unavailableConnection !== null &&
       (unavailableConnection.phase === "connecting" ||
         unavailableConnection.phase === "reconnecting");
+    const awaitingApproval = unavailableConnection?.awaitingApproval === true;
     const suppressUnavailableBanner =
-      environmentReconnecting && (updateRunning || !reconnectWarningGraceElapsed);
+      environmentReconnecting &&
+      !awaitingApproval &&
+      (updateRunning || !reconnectWarningGraceElapsed);
     const showUnavailableBanner =
       activeEnvironmentUnavailableState !== null &&
       unavailableConnection !== null &&
@@ -201,16 +204,24 @@ export function useSystemComposerBanners(input: SystemComposerBannersInput) {
         variant: unavailableConnection.phase === "error" ? "error" : "warning",
         group: "environment",
         icon: <WifiOffIcon />,
-        title: currentTranslator()("shellNav.environmentStatusTitle", {
-          label: activeEnvironmentUnavailableState.label,
-          status: environmentReconnecting ? "reconnecting" : "offline",
-        }),
-        description: activeEnvironment ? (
+        title: awaitingApproval
+          ? currentTranslator()("shellRest.environmentAwaitingDeviceApproval", {
+              label: activeEnvironmentUnavailableState.label,
+            })
+          : currentTranslator()("shellNav.environmentStatusTitle", {
+              label: activeEnvironmentUnavailableState.label,
+              status: environmentReconnecting
+                ? currentTranslator()("shellNav.statusReconnecting")
+                : currentTranslator()("shellNav.statusOffline"),
+            }),
+        description: awaitingApproval ? (
+          (unavailableConnection.error ?? undefined)
+        ) : activeEnvironment ? (
           <ConnectionDiagnosisHeadline environment={activeEnvironment} />
         ) : undefined,
         actions: (
           <>
-            {!environmentReconnecting ? (
+            {unavailableConnection.phase !== "connecting" ? (
               <Button
                 size="xs"
                 variant="ghost"
@@ -220,7 +231,9 @@ export function useSystemComposerBanners(input: SystemComposerBannersInput) {
                   )
                 }
               >
-                {currentTranslator()("shellDevice.browserReconnect")}
+                {environmentReconnecting
+                  ? currentTranslator()("updates.retryNow")
+                  : currentTranslator()("shellDevice.browserReconnect")}
               </Button>
             ) : null}
             {disconnectAction}

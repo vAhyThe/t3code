@@ -13,7 +13,7 @@ export const settingsE = {
   labsGuestLinksSignInDescription:
     "Sdílejte vlákno s hostem, který ho sleduje živě v prohlížeči a posílá zprávy, které schvalujete. Pro použití odkazů pro hosty se přihlaste k T3 Connect.",
   labsGuestLinksDescription:
-    "Sdílejte vlákno s hostem, který ho sleduje živě v prohlížeči a posílá zprávy, které schvalujete. Vyžaduje T3 Connect: přihlaste se a propojte tento počítač v <link>Sharing & access</link>. Vypnutím se zastaví všechny odkazy pro hosty.",
+    "Sdílejte vlákno s hostem, který ho sleduje živě v prohlížeči a posílá zprávy, které schvalujete. Vyžaduje T3 Connect: přihlaste se a propojte tento počítač v sekci <link>Sdílení a přístup</link>. Vypnutím se zastaví všechny odkazy pro hosty.",
   labsPromptSuggestionsDescription:
     "Po kole Clauda nebo Codexu zobrazí v prázdném poli zprávy předpokládanou další zprávu. Klávesa Tab ji použije. Každý návrh je navíc jeden požadavek z cache ve vašem tarifu. Vyžaduje Codex 0.165+. Vlákna Claude se aktualizují po restartu.",
   suggestNextPrompt: "Navrhnout další prompt",
@@ -134,4 +134,74 @@ export const settingsE = {
     many: "K dispozici je {count} modelu. Vyberte některý ve výběru modelu pro generování textu.",
     other: "K dispozici je {count} modelů. Vyberte některý ve výběru modelu pro generování textu.",
   },
+  codexFinishSignInFailedRetry: "Přihlášení v tomto počítači nelze dokončit. Zkuste to znovu.",
+  samplingOnDemand: "Vzorkování na vyžádání",
+  samplingEverySeconds: {
+    one: "Vzorkování každou {seconds} sekundu",
+    few: "Vzorkování každé {seconds} sekundy",
+    many: "Vzorkování každých {seconds} sekundy",
+    other: "Vzorkování každých {seconds} sekund",
+  },
+  projectActionsMixedCheckoutsTitle: "Checkouty mají různé akce",
+  projectActionsMixedCheckoutsDescription:
+    "Chcete-li upravit seznam, zužte výběr výše na jeden checkout. Akce přidaná tady se přidá do každého vybraného checkoutu.",
+  keybindingPreviewFindOnPage: "Náhled: najít na stránce",
+  sourceControlOfferLabel: "Nabízet {label} při přidávání nebo publikování projektu",
+  sourceControlOffer: "Nabízet při přidávání nebo publikování projektu",
+  writerModelNotSavedShort: "Model pro psaní se neuložil",
+  scheduleOnceAt: "Jednou, {date}",
+  scheduleEveryMinutes: {
+    one: "Každou {count} min",
+    few: "Každé {count} min",
+    many: "Každých {count} min",
+    other: "Každých {count} min",
+  },
+  scheduleEverySeconds: {
+    one: "Každou {count} s",
+    few: "Každé {count} s",
+    many: "Každých {count} s",
+    other: "Každých {count} s",
+  },
+  scheduleDaysAt: "{days} v {time}",
+  scheduledDeleteConfirm: "Smazat „{title}“?\nTuto akci nelze vrátit zpět.",
+  codexUpdate: "Aktualizovat Codex",
+  connectRevokeDeviceTitle: "Odvolat {name}?",
+  connectRevokeAllOtherClientsTitle: "Odvolat všechny ostatní klienty?",
+  connectWaitingForApproval: "Čeká na schválení",
+  connectDeviceApprovalDescription:
+    "Zařízení, která se přihlásí k vašemu účtu T3 Connect, počkají, dokud je neschválí někdo, kdo už je tu připojený.",
+  connectDeviceApprovalAria: "Vyžadovat schválení nových zařízení T3 Connect",
+  connectNoPermissionManageAccess: "Vaše relace nemá oprávnění spravovat přístup.",
+  connectErrorFallback: "Došlo k chybě.",
+  connectDevicesTitle: "Zařízení T3 Connect",
+  connectApprovalVerifyCode:
+    "{client}. Schvalte pouze v případě, že zařízení před vámi zobrazuje tento kód.",
+  connectCouldNotDeny: "Zařízení se nepodařilo zamítnout",
+  connectCouldNotApprove: "Zařízení se nepodařilo schválit",
+  connectCouldNotRevoke: "Zařízení se nepodařilo odvolat",
+  connectTrustedSince: "Důvěryhodné od {time}",
+  connectNoDevicesYet: "Přes T3 Connect se zatím nepřipojilo žádné zařízení.",
+  connectRevokeApprovalOffNotice:
+    "Schvalování nových zařízení je vypnuté, takže se odvolané zařízení přihlášené k vašemu účtu T3 Connect může připojit znovu samo.",
+  connectRequireApprovalTitle: "Vyžadovat schválení nových zařízení",
+  connectRequireApprovalDetail: "Zařízení musí být před dalším připojením schváleno zde.",
+  linkEnvDescription:
+    "Agenti zde pak mohou spouštět vlákna v tom prostředí, posílat do nich zprávy a čekat na ně. Zobrazí se v části Autorizovaní klienti v nastavení Sdílení a přístup daného prostředí, kde jej lze odvolat.",
+  linkEnvPairingCodePlaceholder: "Ze Sdílení a přístupu v daném prostředí, nebo příkazem t3 pair",
+  providerValueInvalidNotSaved: "Zadejte platnou hodnotu. Nebyla uložena.",
+  secretCheckFailed: "{label} selhalo: {detail}",
+  secretCheckResolved: "{label} bylo vyřešeno",
+  secretCheckLabel: "Zkontrolovat {label}",
+  scopeUnavailableCheckout: "Nedostupný checkout",
+  scopeAllCheckouts: "Všechny checkouty",
+  themeCustomCss: "Vlastní CSS",
+  themeCssPosition: "Ř. {line}, sl. {column}",
+  themeCssTabIndents:
+    "Tab odsazuje. Shift+Tab odsazení zruší. Stiskněte Escape a potom Tab pro opuštění pole.",
+  themeCssTabMoves: "Tab přesune na další ovládací prvek.",
+  themeCssClear: "Vymazat CSS",
+  themeCssDescription:
+    "Uloženo spolu s tímto motivem a zahrnuto při jeho exportu. Pouze web a desktop. Pravidla, která načítají vzdálené soubory, se ignorují.",
+  scheduleInvalidRunTime: "Neplatný čas spuštění",
+  schedulePickATime: "Vyberte čas.",
 } satisfies CzechNamespace<"settingsE">;

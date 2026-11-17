@@ -211,6 +211,7 @@ export function ServerUpdatesAction({
             currentTranslator()("shellRest.updateDesktopAppsConfirm", {
               servers: desktopTargets.map((target) => target.serverLabel).join(", "),
             }),
+            { initialFocus: "confirm" },
           )) ?? true;
         if (!confirmed) return;
       }
@@ -284,19 +285,19 @@ export function ServerUpdateAction({
   const canUpdate = useAtomValue(sessionStateAtom, canUpdateServer);
   const updatesDenial = managedUpdatesDenial(useManagedPolicy(environmentId));
   const update = useServerUpdate();
+  const updatesInstall =
+    installation?.kind === "npm-global" || installation?.kind === "t3-launcher";
   const { copyToClipboard } = useCopyToClipboard<{ command: string }>({
-    target: installation?.kind === "npm-global" ? "update command" : "relaunch command",
+    target: updatesInstall ? "update command" : "relaunch command",
     onCopy: ({ command }) => {
       toastManager.add({
         type: "success",
-        title:
-          installation?.kind === "npm-global"
-            ? currentTranslator()("shellRest.updateCommandCopied")
-            : currentTranslator()("shellRest.relaunchCommandCopied"),
-        description:
-          installation?.kind === "npm-global"
-            ? currentTranslator()("shellRest.runCommandOnServer", { command, server: serverLabel })
-            : currentTranslator()("shellRest.stopThenRelaunch", { command, server: serverLabel }),
+        title: updatesInstall
+          ? currentTranslator()("shellRest.updateCommandCopied")
+          : currentTranslator()("shellRest.relaunchCommandCopied"),
+        description: updatesInstall
+          ? currentTranslator()("shellRest.runCommandOnServer", { command, server: serverLabel })
+          : currentTranslator()("shellRest.stopThenRelaunch", { command, server: serverLabel }),
       });
     },
     onError: (error) => {
@@ -319,6 +320,7 @@ export function ServerUpdateAction({
       const confirmed =
         (await requestConfirmDialog(
           currentTranslator()("shellRest.updateDesktopAppThatRunsConfirm", { server: serverLabel }),
+          { initialFocus: "confirm" },
         )) ?? true;
       if (!confirmed) {
         return;
@@ -362,7 +364,7 @@ export function ServerUpdateAction({
     selfUpdate === null ? manualServerUpdateCommand(targetVersion, installation) : null;
   const actionLabel =
     manualCommand !== null
-      ? installation?.kind === "npm-global"
+      ? updatesInstall
         ? currentTranslator()("shellRest.copyUpdateCommand")
         : currentTranslator()("shellRest.copyRelaunchCommand")
       : label;

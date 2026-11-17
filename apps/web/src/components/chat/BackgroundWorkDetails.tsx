@@ -87,7 +87,7 @@ export function BackgroundWorkDetails(props: {
                         props.onOpenThread(childThreadId);
                       }}
                     >
-                      {t("shellNav.openThread")}
+                      {t("chat.timelineOpenSubagent")}
                     </InlineButton>
                   ) : null}
                 </section>

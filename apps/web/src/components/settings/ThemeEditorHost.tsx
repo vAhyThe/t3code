@@ -46,16 +46,6 @@ export function ThemeEditorHost() {
         );
         return false;
       }
-      toastManager.add(
-        stackedThreadToast({
-          type: "success",
-          title: t("settingsD.themeUpdated", { name: savedTheme.label }),
-          description:
-            mergedAppearance === "light"
-              ? t("settingsD.itsLightPaletteAdded")
-              : t("settingsD.itsDarkPaletteAdded"),
-        }),
-      );
       return true;
     }
     if (!created) {
@@ -65,13 +55,6 @@ export function ThemeEditorHost() {
         themeHalves?.light === savedTheme.id ||
         themeHalves?.dark === savedTheme.id;
       if (wasActive) refreshTheme();
-      toastManager.add(
-        stackedThreadToast({
-          type: "success",
-          title: t("settingsD.themeSaved", { name: savedTheme.label }),
-          description: wasActive ? t("settingsD.changesNowActive") : t("settingsD.changesSaved"),
-        }),
-      );
       return true;
     }
 
@@ -85,13 +68,6 @@ export function ThemeEditorHost() {
       );
       return false;
     }
-    toastManager.add(
-      stackedThreadToast({
-        type: "success",
-        title: t("settingsD.themeCreated", { name: savedTheme.label }),
-        description: t("settingsD.nowActive"),
-      }),
-    );
     return true;
   };
 

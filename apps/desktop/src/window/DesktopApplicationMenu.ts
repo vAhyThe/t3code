@@ -85,6 +85,46 @@ const checkForUpdatesFromMenu = Effect.gen(function* () {
       message: t("desktop.updateUpToDateMessage", { version: updateState.currentVersion }),
       buttons: ["OK"],
     });
+  } else if (updateState.status === "available") {
+    const { response } = yield* electronDialog.showMessageBox({
+      type: "info",
+      title: t("desktop.updateAvailableTitle"),
+      message:
+        updateState.availableVersion === null
+          ? t("desktop.updateAvailableNewVersion")
+          : t("desktop.updateAvailableVersion", { version: updateState.availableVersion }),
+      detail: t("desktop.updateRunningDetail", { version: updateState.currentVersion }),
+      buttons: [t("desktop.updateDownloadButton"), t("desktop.updateLaterButton")],
+      defaultId: 0,
+      cancelId: 1,
+    });
+    if (response === 0) yield* updates.download;
+  } else if (updateState.status === "downloading") {
+    yield* electronDialog.showMessageBox({
+      type: "info",
+      title: t("desktop.updateDownloadingTitle"),
+      message:
+        updateState.availableVersion === null
+          ? t("desktop.updateDownloadingNewVersion")
+          : t("desktop.updateDownloadingVersion", { version: updateState.availableVersion }),
+      buttons: ["OK"],
+    });
+  } else if (updateState.status === "downloaded") {
+    const { response } = yield* electronDialog.showMessageBox({
+      type: "info",
+      title: t("desktop.updateReadyTitle"),
+      message:
+        (updateState.downloadedVersion ?? updateState.availableVersion) === null
+          ? t("desktop.updateReadyNewVersion")
+          : t("desktop.updateReadyVersion", {
+              version: updateState.downloadedVersion ?? updateState.availableVersion ?? "",
+            }),
+      detail: t("desktop.updateReadyDetail"),
+      buttons: [t("desktop.updateRestartButton"), t("desktop.updateLaterButton")],
+      defaultId: 0,
+      cancelId: 1,
+    });
+    if (response === 0) yield* updates.install;
   } else if (updateState.status === "error") {
     yield* electronDialog.showMessageBox({
       type: "warning",

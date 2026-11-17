@@ -6,6 +6,7 @@ import {
   type ProjectId,
   ScheduledTaskId,
   type ScheduledTask,
+  type ScheduledTaskSchedule,
   type ScheduledTaskThreadMode,
   type ScheduledTaskUpsertSchedule,
   scheduledTaskThreadMode,
@@ -23,6 +24,7 @@ import {
   webhookFilterDraftsChanged,
   type WebhookFilterDraft,
 } from "@t3tools/client-runtime/scheduled-task-webhook";
+import { scheduleTimeZoneLabel } from "@t3tools/client-runtime/scheduled-task-time-zone";
 
 import {
   resolveProjectSettings,
@@ -31,6 +33,65 @@ import {
 import type { ProviderInstanceEntry } from "../../providerInstances";
 
 import type { ResolvedSettingsScope } from "./settingsScope";
+
+export const WEEKDAY_LABELS: Readonly<Record<number, string>> = {
+  get 0() {
+    return currentTranslator()("settingsC.weekdaySun");
+  },
+  get 1() {
+    return currentTranslator()("settingsC.weekdayMon");
+  },
+  get 2() {
+    return currentTranslator()("settingsC.weekdayTue");
+  },
+  get 3() {
+    return currentTranslator()("settingsC.weekdayWed");
+  },
+  get 4() {
+    return currentTranslator()("settingsC.weekdayThu");
+  },
+  get 5() {
+    return currentTranslator()("settingsC.weekdayFri");
+  },
+  get 6() {
+    return currentTranslator()("settingsC.weekdaySat");
+  },
+};
+
+const ONCE_FORMATTER = new Intl.DateTimeFormat(undefined, {
+  dateStyle: "medium",
+  timeStyle: "short",
+});
+
+export function scheduleLabel(
+  schedule: ScheduledTaskSchedule,
+  timeZone?: string,
+  runAt?: string | null,
+): string {
+  const t = currentTranslator();
+  if (schedule.type === "webhook") return t("settingsC.onWebhook");
+  if (schedule.type === "once") {
+    return t("settingsE.scheduleOnceAt", {
+      date: ONCE_FORMATTER.format(new Date(schedule.runAt)),
+    });
+  }
+  if (schedule.type === "interval") {
+    const minutes = schedule.everyMs / 60_000;
+    return Number.isInteger(minutes)
+      ? t("settingsE.scheduleEveryMinutes", { count: minutes })
+      : t("settingsE.scheduleEverySeconds", { count: Math.round(schedule.everyMs / 1000) });
+  }
+  const weekdays = schedule.weekdays ?? [];
+  const days =
+    weekdays.length === 0
+      ? t("settingsC.daily")
+      : weekdays.length === 5 && weekdays.every((day) => day >= 1 && day <= 5)
+        ? t("settingsC.weekdays")
+        : weekdays.map((day) => WEEKDAY_LABELS[day]).join(", ");
+  const zone = scheduleTimeZoneLabel(timeZone, runAt);
+  const label = t("settingsE.scheduleDaysAt", { days, time: schedule.timeOfDay });
+  return zone === undefined ? label : `${label} ${zone}`;
+}
 
 export function matchesScheduledTaskScope(
   scope: ResolvedSettingsScope,
@@ -124,6 +185,13 @@ export function scheduleDraftErrors(draft: DraftState) {
       ];
     return [];
   }
+  if (draft.scheduleMode === "fixed" && !draft.timeOfDay)
+    return [
+      {
+        title: currentTranslator()("settingsE.scheduleInvalidRunTime"),
+        description: currentTranslator()("settingsE.schedulePickATime"),
+      },
+    ];
   if (draft.scheduleMode !== "webhook") return [];
   if (parseMaxDeliveryAge(draft.maxDeliveryAgeMinutes) === undefined)
     return [
@@ -238,7 +306,7 @@ export function scheduleFromDraft(draft: DraftState): ScheduledTaskUpsertSchedul
   const selectedEveryDay = draft.weekdays.size === 0 || draft.weekdays.size === 7;
   return {
     type: "fixed_time",
-    timeOfDay: draft.timeOfDay || "09:00",
+    timeOfDay: draft.timeOfDay,
     ...(selectedEveryDay ? {} : { weekdays: [...draft.weekdays].toSorted() }),
   };
 }

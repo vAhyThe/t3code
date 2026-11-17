@@ -201,6 +201,11 @@ export const pullRequest = {
   viewStackLayer: "View stack #{number}, layer {position} of {size}",
   couldNotTakeLabelOff: "Could not take {name} off",
   couldNotPutLabelOn: "Could not put {name} on",
+  couldNotPutLabelsOn: { one: "Could not put {names} on", other: "Could not put {names} on" },
+  couldNotTakeLabelsOff: {
+    one: "Could not take {names} off",
+    other: "Could not take {names} off",
+  },
   changeLabels: "Change labels",
   changingLabelsNeedsTriage: "Changing labels needs triage access on this repository",
   applied: "Applied",
@@ -323,6 +328,7 @@ export const pullRequest = {
   mergeMethodMerge: "Merge",
   mergeMethodSquash: "Squash and merge",
   mergeMethodRebase: "Rebase and merge",
+  mergeMethodFastForward: "Fast-forward merge",
   handoffFixInThread: "Fix in this thread",
   handoffFixFindingsInThread: "Fix findings in this thread",
   handoffFixInAThread: "Fix in a thread",
@@ -461,6 +467,8 @@ export const pullRequest = {
   filterProject: "Project",
   selectedCount: { one: "{count} selected", other: "{count} selected" },
   outdated: "Outdated",
+  threadOverview: "Overview",
+  repliesCount: { one: "{count} reply", other: "{count} replies" },
   showOlderComments: {
     one: "Show {shown} older comment ({count} hidden)",
     other: "Show {shown} older comments ({count} hidden)",
@@ -807,4 +815,9 @@ export const pullRequest = {
   referencePending: "Searching...",
   referenceFailed: "Couldn't search the host",
   referenceNone: "No matching issues or change requests",
+  withheldDiffLoadFailed: "Couldn't load this diff.",
+  diffNoText: "No text diff for this file.",
+  withheldDiffTooLarge: "Diff too large to display.",
+  diffLoad: "Load diff",
+  resolveThreadFailed: "The conversation could not be updated",
 } as const satisfies CatalogNamespace;

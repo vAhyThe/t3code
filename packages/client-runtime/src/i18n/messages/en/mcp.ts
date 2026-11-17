@@ -28,7 +28,7 @@ export const mcp = {
   appCopyMessageAndOpen: "Copy message and open {name}",
   appMessageCopied: "Message copied",
   appOpenApp: "Open {name}",
-  appOpenAppOnWeb: "Open {name} on the web",
+  appGetApp: "Get {name}",
   appHelp: "{name} help",
   gateUnreachable: "Could not reach T3 Connect.",
   dialogTitle: "Use T3 Code in another app (MCP) · {label}",
@@ -92,4 +92,7 @@ export const mcp = {
   copyLabel: "Copy {label}",
   linked: "Linked: {list}",
   expired: "Expired",
+  approveLoadFailedTitle: "Could not load sign-in",
+  approveLoadFailedDescription:
+    "T3 Connect sign-in did not load. Check your connection, then try again.",
 } as const satisfies CatalogNamespace;

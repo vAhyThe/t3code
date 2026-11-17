@@ -711,4 +711,27 @@ export const shellRest = {
   officeEngineClosed: "Modul Office byl zavřen",
   stopActionOnSettle: "Zastavit tuto akci, když se vlákno vyřídí",
   providerUpdatesCheckFailed: "Aktualizace poskytovatelů se nepodařilo zkontrolovat",
+  openInFromComputer: "Pro úpravy na {environment} otevřete ze svého počítače",
+  openedInEditorAnnouncement: "Otevřeno v {editor}",
+  prRowResolveInThreadTooltip: "Vyřešit konflikty v tomto vlákně",
+  prRowFixInThreadTooltip: "Opravit neúspěšné kontroly v tomto vlákně",
+  prRowPreparingFix: "Připravuje se oprava",
+  parentThreadOpenFailed: "Nadřazené vlákno se nepodařilo otevřít",
+  parentThreadDeleted: "Nadřazené vlákno bylo smazáno",
+  composerStillSendingTitle: "Předchozí zpráva se stále odesílá.",
+  composerStillSendingDescription: "Odešlete znovu, až projde nebo selže.",
+  queuedMessageNotUpdatedTitle: "Zpráva ve frontě nebyla upravena",
+  queuedMessageCannotMoveToSideChat:
+    "Zprávu ve frontě nelze přesunout do vedlejšího chatu. Pro uložení odeberte /side nebo /btw.",
+  draftChangedWhilePreparing:
+    "Koncept se během přípravy zprávy změnil. Zkontrolujte ho a odešlete znovu.",
+  messageMayNotHaveBeenSent: "Zpráva možná nebyla odeslána",
+  messageNotSent: "Zpráva nebyla odeslána",
+  newDraftKeptCopyFailed:
+    "Nový koncept zůstal zachován. Zkopírujte neodeslanou zprávu a odešlete ji znovu.",
+  newDraftKept: "Nový koncept zůstal zachován.",
+  copyMessage: "Kopírovat zprávu",
+  environmentAwaitingDeviceApproval: "{label} čeká na schválení tohoto zařízení",
+  markdownAlertInsight: "Postřeh",
+  draftSwitchMachineFailed: "Počítač se nepodařilo přepnout",
 } satisfies CzechNamespace<"shellRest">;

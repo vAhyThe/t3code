@@ -42,6 +42,7 @@ import {
 } from "../../questionAttachments";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { currentTranslator } from "~/i18n/I18nProvider";
+import { readComposerImageBytes } from "../chat/composerAttachmentFiles";
 
 type CaptureTarget = DraftId | ScopedThreadRef;
 type CaptureFailure = "missing-project" | "delivery";
@@ -174,6 +175,7 @@ export async function deliverSnapShot(
     throw new Error(currentTranslator()("shellRest.capturedWindowTooLarge"));
   }
   const file = compressed.file;
+  await readComposerImageBytes(file);
   const source = resizeSnapShotSource(capture.source, compressed.imageSize);
   const dataUrl = compressed.recompressed ? await readFileAsDataUrl(file) : capture.dataUrl;
   const target = resolveTarget();

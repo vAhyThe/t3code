@@ -1,7 +1,7 @@
 import type { MessageKey } from "@t3tools/client-runtime/i18n";
 import { MICROPHONE_PERMISSION_ERROR } from "@t3tools/client-runtime/voice-input";
 import { useNavigate } from "@tanstack/react-router";
-import { RotateCcwIcon, SettingsIcon, XIcon } from "lucide-react";
+import { CircleAlertIcon, XIcon } from "lucide-react";
 
 import { useT } from "~/i18n/I18nProvider";
 import { Button } from "../ui/button";
@@ -33,42 +33,50 @@ function voiceErrorLabelKey(error: string | null): MessageKey {
   return (error && VOICE_ERROR_LABELS[error]) || "voice.failed";
 }
 
+const RETRYABLE_TRANSCRIPTIONS = new Set([
+  "Could not transcribe this recording.",
+  "Voice transcription on this environment failed.",
+]);
+
 export function VoiceInputErrorPill(props: {
   error: string | null;
   errorAction: "retry" | "settings" | null;
   disabled?: boolean;
   cancelShortcutLabel?: string | null;
+  size?: "default" | "compact" | undefined;
   onRetry(): void;
   onDismiss(): void;
 }) {
   const t = useT();
   const navigate = useNavigate();
+  const message = props.error ?? t("voice.failed");
   const openSettings = props.errorAction === "settings";
-  const actionLabel = openSettings
-    ? t("voice.openVoiceSettings")
-    : props.error === "Could not transcribe this recording." ||
-        props.error === "Voice transcription on this environment failed."
-      ? t("voice.retryTranscription")
-      : t("voice.recordAgain");
+  const compact = props.size === "compact";
+  const action = openSettings
+    ? { label: t("voice.openVoiceSettings"), text: t("voice.actionSettings") }
+    : props.error && RETRYABLE_TRANSCRIPTIONS.has(props.error)
+      ? { label: t("voice.retryTranscription"), text: t("voice.actionRetry") }
+      : { label: t("voice.recordAgain"), text: t("voice.recordAgain") };
   return (
-    <VoiceInputPill>
+    <VoiceInputPill tone="error" size={props.size}>
       <Tooltip>
         <TooltipTrigger
           render={
             <Button
               type="button"
-              size="icon-sm-pill"
+              size={compact ? "icon-xs" : "icon-sm-pill"}
               variant="ghost"
               aria-label={t("voice.dismissError")}
               onPointerDown={(event) => event.preventDefault()}
               onClick={props.onDismiss}
+              className="shrink-0"
             >
               <XIcon />
             </Button>
           }
         />
         <TooltipPopup side="top">
-          {t("voice.dismissError")}
+          {t("voice.dismiss")}
           {props.cancelShortcutLabel ? ` (${props.cancelShortcutLabel})` : ""}
         </TooltipPopup>
       </Tooltip>
@@ -78,42 +86,39 @@ export function VoiceInputErrorPill(props: {
             <span
               tabIndex={0}
               role="status"
-              aria-label={props.error ?? t("voice.failed")}
-              className="min-w-0 flex-1 truncate text-sm text-destructive"
+              aria-label={message}
+              className="flex min-w-0 items-center gap-1.5 rounded-sm text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
             />
           }
         >
-          {t(voiceErrorLabelKey(props.error))}
+          <CircleAlertIcon aria-hidden className="size-3.5 shrink-0" />
+          <span className="truncate">{t(voiceErrorLabelKey(props.error))}</span>
         </TooltipTrigger>
-        <TooltipPopup side="top">{props.error ?? t("voice.failed")}</TooltipPopup>
+        <TooltipPopup side="top">{message}</TooltipPopup>
       </Tooltip>
       {props.errorAction ? (
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <Button
-                type="button"
-                size="icon-sm-pill"
-                variant="ghost"
-                aria-label={actionLabel}
-                disabled={props.disabled}
-                onPointerDown={(event) => event.preventDefault()}
-                onClick={() => {
-                  if (openSettings) {
-                    props.onDismiss();
-                    void navigate({ to: "/settings/voice" });
-                  } else {
-                    props.onRetry();
-                  }
-                }}
-              >
-                {openSettings ? <SettingsIcon /> : <RotateCcwIcon />}
-              </Button>
+        <Button
+          type="button"
+          size={compact ? "xs" : "sm-pill"}
+          variant="outline"
+          aria-label={action.label}
+          disabled={props.disabled}
+          onPointerDown={(event) => event.preventDefault()}
+          onClick={() => {
+            if (openSettings) {
+              props.onDismiss();
+              void navigate({ to: "/settings/voice" });
+            } else {
+              props.onRetry();
             }
-          />
-          <TooltipPopup side="top">{actionLabel}</TooltipPopup>
-        </Tooltip>
-      ) : null}
+          }}
+          className="ms-auto shrink-0"
+        >
+          {action.text}
+        </Button>
+      ) : (
+        <span aria-hidden className="w-1.5 shrink-0" />
+      )}
     </VoiceInputPill>
   );
 }

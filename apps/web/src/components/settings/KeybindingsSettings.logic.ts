@@ -404,6 +404,7 @@ const COMMAND_LABEL_KEYS = new Map<string, MessageKey>([
   ["preview.toggle", "settingsB.keybindingPreviewToggle"],
   ["preview.refresh", "settingsB.keybindingPreviewRefresh"],
   ["preview.focusUrl", "settingsB.keybindingPreviewFocusUrl"],
+  ["preview.find", "settingsE.keybindingPreviewFindOnPage"],
   ["preview.zoomIn", "settingsB.keybindingPreviewZoomIn"],
   ["preview.zoomOut", "settingsB.keybindingPreviewZoomOut"],
   ["preview.resetZoom", "settingsB.keybindingPreviewResetZoom"],

@@ -9,6 +9,13 @@ import {
   reviewerCandidateView,
   type ReviewerTruncation,
 } from "@t3tools/client-runtime/pull-request-reviewers";
+import {
+  emptySelection,
+  isSelected,
+  changeBatches,
+  selectionChanges,
+  toggleSelection,
+} from "@t3tools/client-runtime/pull-request-selection";
 import { CheckIcon, UserPlusIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -45,7 +52,7 @@ export function PullRequestReviewerPicker({
   const t = useT();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [pending, setPending] = useState<string | null>(null);
+  const [draft, setDraft] = useState(emptySelection<PullRequestReviewerCandidate>);
 
   const candidatesQuery = useEnvironmentQuery(
     open ? pullRequestEnvironment.reviewerCandidates({ environmentId, input: reference }) : null,
@@ -71,40 +78,57 @@ export function PullRequestReviewerPicker({
     search: searchResult,
   });
 
-  const toggle = async (candidate: PullRequestReviewerCandidate) => {
-    if (pending !== null) return;
-    setPending(candidate.id);
+  const send = async (people: ReadonlyArray<PullRequestReviewerCandidate>, requested: boolean) => {
+    for (const batch of changeBatches(people)) await sendBatch(batch, requested);
+  };
+  const sendBatch = async (
+    people: ReadonlyArray<PullRequestReviewerCandidate>,
+    requested: boolean,
+  ) => {
     const result = await requestReviewers({
       environmentId,
       input: {
         ...reference,
-        reviewers: [{ id: candidate.id, kind: candidate.kind }],
-        requested: !candidate.isRequested,
+        reviewers: people.map(({ id, kind }) => ({ id, kind })),
+        requested,
       },
     });
-    setPending(null);
-    if (result._tag === "Failure") {
-      toastManager.add({
-        type: "error",
-        title: candidate.isRequested
-          ? currentTranslator()("pullRequest.couldNotTakeBackReview", { login: candidate.login })
-          : currentTranslator()("pullRequest.couldNotRequestReview", { login: candidate.login }),
-        description: readableFailure(
-          squashAtomCommandFailure(result),
-          currentTranslator()("pullRequest.hostRefusedWrite"),
-        ),
-      });
-      return;
-    }
-    // The command reads the loaded list again only for somebody it lacked, and a search result
-    // is keyed by what was typed, so the one on screen is read here or it keeps the old request.
-    if (hostQuery !== null) searchResult.refresh();
+    if (result._tag === "Success") return;
+    const logins = people.map((person) => person.login).join(", ");
     toastManager.add({
-      type: "success",
-      title: candidate.isRequested
-        ? currentTranslator()("pullRequest.reviewRequestTakenBack", { login: candidate.login })
-        : currentTranslator()("pullRequest.reviewRequested", { login: candidate.login }),
+      type: "error",
+      title: requested
+        ? currentTranslator()("pullRequest.couldNotRequestReview", { login: logins })
+        : currentTranslator()("pullRequest.couldNotTakeBackReview", { login: logins }),
+      description: readableFailure(
+        squashAtomCommandFailure(result),
+        currentTranslator()("pullRequest.hostRefusedWrite"),
+      ),
     });
+  };
+
+  const onOpenChange = (nextOpen: boolean) => {
+    setOpen(nextOpen);
+    if (nextOpen) return;
+    // Loaded rows first: they carry the request state mutations update.
+    const latest = [
+      ...(candidatesQuery.data?.candidates ?? []),
+      ...(searchResult.data?.candidates ?? []),
+    ];
+    const { add, remove } = selectionChanges(
+      draft,
+      (key, person) =>
+        latest.find((entry) => `${entry.kind}:${entry.id}` === key)?.isRequested ??
+        person.isRequested,
+    );
+    setDraft(emptySelection());
+    // A search result is keyed by what was typed, so the writes do not reach it on their own.
+    const refreshSearch =
+      hostQuery !== null && add.length + remove.length > 0 ? searchResult.refresh : null;
+    // Removing first lets a host that keeps one reviewer take the new one.
+    void send(remove, false)
+      .then(() => send(add, true))
+      .then(() => refreshSearch?.());
   };
 
   return (
@@ -114,7 +138,7 @@ export function PullRequestReviewerPicker({
       allowed={allowed}
       disabledReason={t("pullRequest.requestReviewNeedsWrite")}
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={onOpenChange}
       query={query}
       onQueryChange={setQuery}
       searchLabel={t("pullRequest.searchPeopleWithAccess")}
@@ -133,8 +157,16 @@ export function PullRequestReviewerPicker({
       truncated={truncation !== null}
       truncatedLabel={truncation === null ? "" : TRUNCATED_LABELS[truncation](searchError)}
       candidateKey={(candidate) => `${candidate.kind}:${candidate.id}`}
-      disabled={pending !== null}
-      onSelect={(candidate) => void toggle(candidate)}
+      onSelect={(candidate) =>
+        setDraft((current) =>
+          toggleSelection(
+            current,
+            `${candidate.kind}:${candidate.id}`,
+            candidate,
+            candidate.isRequested,
+          ),
+        )
+      }
     >
       {(candidate) => (
         <>
@@ -142,7 +174,7 @@ export function PullRequestReviewerPicker({
           {candidate.kind === "team" ? (
             <span className="shrink-0 text-muted-foreground">team</span>
           ) : null}
-          {candidate.isRequested ? (
+          {isSelected(draft, `${candidate.kind}:${candidate.id}`, candidate.isRequested) ? (
             <CheckIcon aria-label={t("pullRequest.alreadyAsked")} className="size-3.5 shrink-0" />
           ) : null}
         </>

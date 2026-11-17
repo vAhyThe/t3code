@@ -14,6 +14,7 @@ import {
 import { DEFAULT_KEYBINDINGS } from "@t3tools/shared/keybindings";
 
 import * as Schema from "effect/Schema";
+import { msg } from "gt-react";
 import { TYPOGRAPHY_ADVANCED_STORAGE_KEY } from "../../appearanceFonts";
 import { writeLocalStorageValue } from "../../hooks/useLocalStorage";
 import { commandLabel } from "./KeybindingsSettings.logic";
@@ -98,38 +99,40 @@ export interface SettingsSearchAvailability {
 }
 
 export const SETTINGS_SECTION_LABELS: Readonly<Record<SettingsPath, string>> = {
-  "/settings/diagnostics": "Diagnostics",
-  "/settings/projects": "Projects",
-  "/settings/general": "General",
-  "/settings/appearance": "Appearance",
-  "/settings/chat": "Chat",
-  "/settings/diffs": "Diffs & pull requests",
-  "/settings/keybindings": "Keybindings",
-  "/settings/snap-shot": "SnapShots",
-  "/settings/providers": "Providers",
-  "/settings/threads": "Threads",
-  "/settings/browser": "Browser",
-  "/settings/devices": "Devices",
-  "/settings/scheduled-tasks": "Scheduled tasks",
-  "/settings/source-control": "Source control",
-  "/settings/worktrees": "Worktrees",
-  "/settings/connections": "Environments",
-  "/settings/access": "Sharing & access",
-  "/settings/secrets": "Secrets",
-  "/settings/maintenance": "Maintenance",
-  "/settings/labs": "Labs",
-  "/settings/about": "About",
-  "/settings/voice": "Voice",
-  "/settings/archived": "Archive",
+  "/settings/diagnostics": msg("Diagnostics"),
+  "/settings/projects": msg("Projects"),
+  "/settings/general": msg("General"),
+  "/settings/appearance": msg("Appearance"),
+  "/settings/chat": msg("Chat"),
+  "/settings/diffs": msg("Diffs & pull requests"),
+  "/settings/keybindings": msg("Keybindings"),
+  "/settings/snap-shot": msg("SnapShots"),
+  "/settings/providers": msg("Providers"),
+  "/settings/threads": msg("Threads"),
+  "/settings/browser": msg("Browser"),
+  "/settings/devices": msg("Devices"),
+  "/settings/scheduled-tasks": msg("Scheduled tasks"),
+  "/settings/source-control": msg("Source control"),
+  "/settings/worktrees": msg("Worktrees"),
+  "/settings/connections": msg("Environments"),
+  "/settings/access": msg("Sharing & access"),
+  "/settings/secrets": msg("Secrets"),
+  "/settings/maintenance": msg("Maintenance"),
+  "/settings/labs": msg("Labs"),
+  "/settings/about": msg("About"),
+  "/settings/voice": msg("Voice"),
+  "/settings/archived": msg("Archive"),
 };
 
-/** Sidebar order. A group without a heading is set apart by space alone. */
+/** Sidebar order. A group with a hidden heading is set apart on screen by space alone. */
 export const SETTINGS_NAV_GROUPS: ReadonlyArray<{
-  readonly heading: string | null;
+  readonly heading: string;
+  readonly headingHidden?: true;
   readonly paths: ReadonlyArray<SettingsPath>;
 }> = [
   {
-    heading: null,
+    heading: msg("Preferences"),
+    headingHidden: true,
     paths: [
       "/settings/general",
       "/settings/appearance",
@@ -141,7 +144,7 @@ export const SETTINGS_NAV_GROUPS: ReadonlyArray<{
     ],
   },
   {
-    heading: "Agents",
+    heading: msg("Agents"),
     paths: [
       "/settings/providers",
       "/settings/threads",
@@ -151,11 +154,11 @@ export const SETTINGS_NAV_GROUPS: ReadonlyArray<{
     ],
   },
   {
-    heading: "Code",
+    heading: msg("Code"),
     paths: ["/settings/projects", "/settings/source-control", "/settings/worktrees"],
   },
   {
-    heading: "Connections",
+    heading: msg("Connections"),
     paths: [
       "/settings/connections",
       "/settings/access",
@@ -163,7 +166,8 @@ export const SETTINGS_NAV_GROUPS: ReadonlyArray<{
     ],
   },
   {
-    heading: null,
+    heading: msg("More"),
+    headingHidden: true,
     paths: ["/settings/maintenance", "/settings/labs", "/settings/about", "/settings/archived"],
   },
 ];
@@ -472,17 +476,13 @@ export const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "project-grouping",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Project grouping",
-    titleKey: "settingsD.searchProjectGrouping",
+    title: msg("Project grouping"),
     to: "/settings/general",
     searchTerms: ["combine matching repositories environments sidebar"],
   },
   {
     id: "project-order",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Project order",
-    titleKey: "settingsD.searchProjectOrder",
+    title: msg("Project order"),
     to: "/settings/general",
     searchTerms: ["sort projects sidebar manual created recent"],
   },
@@ -508,7 +508,7 @@ export const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "working-shelf",
-    title: "Working section",
+    title: msg("Working section"),
     to: "/settings/general",
     searchTerms: ["hide fold running monitoring threads inbox sidebar shelf"],
   },
@@ -544,6 +544,16 @@ export const SETTINGS_SEARCH_ITEMS = [
     to: "/settings/chat",
     searchTerms: [
       "accessibility a11y screen reader nvda jaws voiceover orca narrator speech announce read aloud messages activity steps",
+    ],
+  },
+  {
+    id: "screen-reader-window-title",
+    // i18n-ignore: English search source, shown through titleKey
+    title: "Screen reader window title",
+    titleKey: "settingsC.screenReaderWindowTitle",
+    to: "/settings/chat",
+    searchTerms: [
+      "accessibility a11y screen reader nvda jaws voiceover orca narrator window title tab title alt tab taskbar thread status order working approval",
     ],
   },
   {
@@ -602,7 +612,7 @@ export const SETTINGS_SEARCH_ITEMS = [
     title: "Microphone",
     titleKey: "settingsE.searchMicrophone",
     to: "/settings/voice",
-    searchTerms: ["mic input audio device"],
+    searchTerms: ["mic input audio device order priority preferred"],
   },
   {
     id: "dictation-shortcut-mode",
@@ -699,6 +709,14 @@ export const SETTINGS_SEARCH_ITEMS = [
     searchTerms: ["speech voice stt advanced gpu cpu acceleration memory unload idle"],
   },
   {
+    id: "speech-streaming",
+    // i18n-ignore: English search source, shown through titleKey
+    title: "Streaming transcription",
+    titleKey: "settingsC.searchStreamingTranscription",
+    to: "/settings/voice",
+    searchTerms: ["speech voice stt advanced native live preview batch after stopping slow lag"],
+  },
+  {
     id: "microphone-test",
     // i18n-ignore: English search source, shown through titleKey
     title: "Test microphone",
@@ -768,9 +786,7 @@ export const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "in-app-notifications",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "In-app notifications",
-    titleKey: "settingsD.searchInAppNotifications",
+    title: msg("In-app notifications"),
     to: "/settings/general",
     searchTerms: ["notification toast popup completion input approval failure"],
   },
@@ -792,9 +808,7 @@ export const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "time-format",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Time format",
-    titleKey: "settingsD.searchTimeFormat",
+    title: msg("Time format"),
     to: "/settings/general",
     searchTerms: ["timestamp clock locale system browser os 12 hour 24 hour"],
   },
@@ -882,6 +896,15 @@ export const SETTINGS_SEARCH_ITEMS = [
     ],
   },
   {
+    id: "keep-awake-while-agents-work",
+    // i18n-ignore: English search source, shown through titleKey
+    title: "Keep awake while agents work",
+    titleKey: "settingsC.keepAwakeWhileAgentsWork",
+    to: "/settings/maintenance",
+    scope: "environment-defaults",
+    searchTerms: ["caffeinate sleep prevent stay awake power laptop lid inhibit"],
+  },
+  {
     id: "background-activity",
     // i18n-ignore: English search source, shown through titleKey
     title: "Background activity",
@@ -934,33 +957,25 @@ export const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "unpin-confirmation",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Unpin confirmation",
-    titleKey: "settingsD.searchUnpinConfirmation",
+    title: msg("Unpin confirmation"),
     to: "/settings/general",
     searchTerms: ["ask before thread pinned section"],
   },
   {
     id: "archive-confirmation",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Archive confirmation",
-    titleKey: "settingsD.searchArchiveConfirmation",
+    title: msg("Archive confirmation"),
     to: "/settings/general",
     searchTerms: ["ask before thread second click inline action"],
   },
   {
     id: "delete-confirmation",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Delete confirmation",
-    titleKey: "settingsD.searchDeleteConfirmation",
+    title: msg("Delete confirmation"),
     to: "/settings/general",
     searchTerms: ["ask before thread chat history"],
   },
   {
     id: "quit-confirmation",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Quit shortcut",
-    titleKey: "settingsD.searchQuitConfirmation",
+    title: msg("Quit shortcut"),
     to: "/settings/general",
     searchTerms: ["confirmation desktop app exit direct hold double click press twice"],
     desktopOnly: true,
@@ -1150,6 +1165,13 @@ export const SETTINGS_SEARCH_ITEMS = [
     to: "/settings/providers",
     searchTerms: ["refresh availability versions auth state models background probes seconds off"],
     providerSettingsOnly: true,
+  },
+  {
+    id: "scheduled-tasks",
+    // i18n-ignore: English search source, shown through titleKey
+    title: "Scheduled tasks",
+    titleKey: "settingsC.scheduledTasksTitle",
+    to: "/settings/scheduled-tasks",
   },
   {
     id: "agent-browser-access",
@@ -1468,6 +1490,17 @@ export const SETTINGS_SEARCH_ITEMS = [
     cloudOnly: true,
   },
   {
+    id: "connect-device-approval",
+    // i18n-ignore: English search source, shown through titleKey
+    title: "Require approval for new devices",
+    titleKey: "settingsC.searchRequireApprovalForNewDevices",
+    to: "/settings/access",
+    targetId: "connections-environment",
+    searchTerms: ["t3 connect devices approve deny trust revoke pairing code security account"],
+    cloudOnly: true,
+    managedTunnelOnly: true,
+  },
+  {
     id: "hold-webhooks-while-offline",
     localEnvironmentOnly: true,
     // i18n-ignore: English search source, shown through titleKey
@@ -1732,9 +1765,26 @@ export function settingsForThisPlatform(
 
 const ENGLISH = createTranslator("en");
 
-/** Titles a search matches: the shown one first, then its English source. */
-export function settingsSearchTitles(item: SettingsSearchItem, t: Translate): readonly string[] {
-  return item.titleKey ? searchLabels(t, item.titleKey) : [item.title];
+/**
+ * Stands in for gt-react's `m` where a caller has none. The catalog translator returns text it has
+ * no key for unchanged, so a msg() title then stays in English.
+ */
+function catalogMessages(t: Translate): (message: string) => string {
+  return (message) => t(message as MessageKey);
+}
+
+/**
+ * Titles a search matches: the shown one first, then its English source. A fork title is shown
+ * through `titleKey` and `t`, an upstream msg() title through gt-react's `m`.
+ */
+export function settingsSearchTitles(
+  item: SettingsSearchItem,
+  t: Translate,
+  translateMessage: (message: string) => string = catalogMessages(t),
+): readonly string[] {
+  if (item.titleKey) return searchLabels(t, item.titleKey);
+  const shown = translateMessage(item.title);
+  return shown === item.title ? [item.title] : [shown, item.title];
 }
 
 function rankTitle(title: string, normalizedQuery: string, queryTokens: readonly string[]) {
@@ -1748,6 +1798,7 @@ export function searchSettings(
   query: string,
   items: ReadonlyArray<SettingsSearchItem> = SETTINGS_SEARCH_ITEMS,
   t: Translate = ENGLISH,
+  translateMessage: (message: string) => string = catalogMessages(t),
 ): ReadonlyArray<SettingsSearchItem> {
   const normalizedQuery = normalizeSearchText(query);
   if (normalizedQuery.length === 0) return [];
@@ -1755,10 +1806,13 @@ export function searchSettings(
 
   return settingsForThisPlatform(items)
     .flatMap((item, index) => {
-      const titles = settingsSearchTitles(item, t).map(normalizeSearchText);
+      const titles = settingsSearchTitles(item, t, translateMessage).map(normalizeSearchText);
+      const sectionLabel = SETTINGS_SECTION_LABELS[item.to];
       const fields = [
         ...titles,
-        normalizeSearchText(SETTINGS_SECTION_LABELS[item.to]),
+        normalizeSearchText(sectionLabel),
+        // The section as displayed, so search also works in the active language.
+        normalizeSearchText(translateMessage(sectionLabel)),
         ...(item.searchTerms ?? []).map(normalizeSearchText),
       ];
       if (!queryTokens.every((token) => fields.some((field) => field.includes(token)))) return [];

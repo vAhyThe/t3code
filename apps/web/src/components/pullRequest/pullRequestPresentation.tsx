@@ -16,6 +16,7 @@ import {
   CircleDotIcon,
   CircleSlashIcon,
   CircleXIcon,
+  OctagonXIcon,
   UserCheckIcon,
   UserRoundIcon,
   UserRoundXIcon,
@@ -236,8 +237,8 @@ const CHECK_STATUS_PRESENTATION = {
     get label() {
       return currentTranslator()("pullRequest.checkCancelled");
     },
-    Icon: CircleXIcon,
-    toneClassName: "text-destructive",
+    Icon: OctagonXIcon,
+    toneClassName: "text-muted-foreground/70",
   },
   skipped: {
     get label() {
