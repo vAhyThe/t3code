@@ -1,7 +1,7 @@
-import { currentTranslator } from "~/i18n/I18nProvider";
 import { useAuth } from "@clerk/react";
 import type { EnvironmentId } from "@t3tools/contracts";
 import { Link } from "@tanstack/react-router";
+import { T } from "gt-react";
 import { CheckIcon } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
@@ -38,22 +38,22 @@ export function HostedEmptyState() {
         <Empty className="flex-1">
           <EmptyHeader>
             <EmptyTitle>
-              {localEnvironmentOff
-                ? currentTranslator()("updates.thisComputerIsOff")
-                : currentTranslator()("updates.noComputerConnected")}
+              {localEnvironmentOff ? <T>This computer is off</T> : <T>No computer connected</T>}
             </EmptyTitle>
             <EmptyDescription>
-              {localEnvironmentOff
-                ? currentTranslator()("updates.turnItBackOnOrConnectADifferent")
-                : cloudEnabled
-                  ? currentTranslator()("updates.yourAgentsRunOnYourComputer")
-                  : currentTranslator()("updates.yourAgentsRunOnYourComputerStartT3")}
+              {localEnvironmentOff ? (
+                <T>Turn it back on, or connect a different computer.</T>
+              ) : cloudEnabled ? (
+                <T>Your agents run on your computer.</T>
+              ) : (
+                <T>Your agents run on your computer. Start T3 Code there first.</T>
+              )}
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             {localEnvironmentOff ? (
               <Button render={<Link to="/settings/connections" />} size="sm">
-                Open Environments
+                <T>Open Environments</T>
               </Button>
             ) : (
               <ol className="w-full space-y-4 text-left">
@@ -83,16 +83,16 @@ function T3ConnectSteps() {
       <SetupStep number={1}>
         {loadFailed ? (
           <Button size="sm" onClick={retryClerkLoad}>
-            {currentTranslator()("shellNav.retrySignIn")}
+            <T>Retry sign-in</T>
           </Button>
         ) : isSignedIn ? (
           <p className="flex items-center gap-1.5 text-muted-foreground">
             <CheckIcon className="size-4" />
-            {currentTranslator()("shellDevice.usageSignedIn")}
+            <T>Signed in</T>
           </p>
         ) : (
           <Button size="sm" disabled={!isLoaded} onClick={openAuthPrompt}>
-            {currentTranslator()("settingsC.signIn")}
+            <T>Sign in</T>
           </Button>
         )}
       </SetupStep>
@@ -117,7 +117,7 @@ function T3ConnectSteps() {
               }}
               empty={
                 <p className="text-xs text-muted-foreground">
-                  {currentTranslator()("updates.waitingForYourComputer")}
+                  <T>Waiting for your computer…</T>
                 </p>
               }
             />
@@ -136,7 +136,7 @@ function PairingSteps() {
       </SetupStep>
       <SetupStep number={2}>
         <Button render={<Link to="/settings/connections" />} size="sm">
-          {currentTranslator()("updates.addPairingLink")}
+          <T>Add pairing link</T>
         </Button>
       </SetupStep>
     </>
@@ -161,7 +161,9 @@ function SetupStep({
 function RunOnComputer({ command }: { readonly command: string }) {
   return (
     <>
-      <p>{currentTranslator()("updates.runOnYourComputer")}</p>
+      <p>
+        <T>Run on your computer:</T>
+      </p>
       <InstallT3Commands command={command} className="mt-2" />
       <a
         className="mt-2 inline-block text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
@@ -169,7 +171,7 @@ function RunOnComputer({ command }: { readonly command: string }) {
         target="_blank"
         rel="noreferrer noopener"
       >
-        {currentTranslator()("updates.orDownloadTheDesktopApp")}
+        <T>Or download the desktop app</T>
       </a>
     </>
   );

@@ -1,4 +1,3 @@
-import { currentTranslator } from "~/i18n/I18nProvider";
 import { presentThreadShell } from "@t3tools/client-runtime/state/shell";
 import {
   EnvironmentId,
@@ -32,7 +31,7 @@ export function makeThreadProjectionFixture(): OrchestrationV2ThreadProjection {
     thread: {
       id,
       projectId: ProjectId.make("project-test"),
-      title: currentTranslator()("updates.thread"), // i18n-ignore: test fixture data
+      title: "Thread",
       providerInstanceId,
       modelSelection: { instanceId: providerInstanceId, model: "gpt-5.4" },
       runtimeMode: "full-access",
@@ -97,7 +96,7 @@ export function makeThreadFixture(overrides: ThreadFixtureOverrides = {}): Threa
   const shell = presentThreadShell(environmentId, {
     id,
     projectId,
-    title: overrides.title ?? currentTranslator()("updates.thread"), // i18n-ignore: test fixture data
+    title: overrides.title ?? "Thread",
     providerInstanceId,
     modelSelection,
     runtimeMode: overrides.runtimeMode ?? "full-access",
@@ -165,7 +164,7 @@ export function makeStreamingTimelineFixture(text = "") {
       ...base("history-user-item", historyRunId, 0),
       type: "user_message",
       messageId: MessageId.make("history-user"),
-      text: currentTranslator()("settingsD.inspect"),
+      text: "Inspect",
       attachments: [],
       inputIntent: "turn_start",
       createdBy: "user",
@@ -183,7 +182,7 @@ export function makeStreamingTimelineFixture(text = "") {
       ...base("history-assistant-item", historyRunId, 3),
       type: "assistant_message",
       messageId: MessageId.make("history-assistant"),
-      text: currentTranslator()("common.done"),
+      text: "Done",
       streaming: false,
       updatedAt: DateTime.makeUnsafe(time(4)),
     },
@@ -191,7 +190,7 @@ export function makeStreamingTimelineFixture(text = "") {
       ...base("live-user-item", runId, 5),
       type: "user_message",
       messageId: MessageId.make("live-user"),
-      text: currentTranslator()("common.continue"),
+      text: "Continue",
       attachments: [],
       inputIntent: "turn_start",
       createdBy: "user",

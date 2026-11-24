@@ -1,4 +1,4 @@
-import { currentTranslator } from "~/i18n/I18nProvider";
+import { T, Var, msg, useGT, useMessages } from "gt-react";
 import { ThreadHoverCardPopup } from "../ThreadHoverCard";
 import { AgentElapsed } from "./AgentElapsed";
 import { projectedSubagentsToRuntime } from "@t3tools/client-runtime/state/subagentRuntime";
@@ -69,8 +69,6 @@ import { TimelineSystemDivider } from "./TimelineSystemDivider";
 import { subagentResumedSince } from "./V2LifecycleRow.logic";
 import { Button, InlineButton } from "../ui/button";
 import { T3Wordmark } from "../T3Wordmark";
-import type { MessageKey } from "@t3tools/client-runtime/i18n";
-import { useT } from "~/i18n/I18nProvider";
 
 export type { HandoffTimelineRun } from "@t3tools/client-runtime/handoff";
 
@@ -81,12 +79,12 @@ export function V2LifecycleRow(props: {
   readonly runs: ReadonlyArray<HandoffTimelineRun>;
   readonly onOpenThread: (threadId: ThreadId) => void;
 }) {
-  const t = useT();
   const { item } = props;
+  const gt = useGT();
   if (item.type === "run_interrupt_result") {
     return (
       <TimelineSystemDivider
-        label={currentTranslator()("chat.lifecycleRunInterrupted")}
+        label={gt("Run interrupted")}
         detail={item.message}
         icon={CircleStopIcon}
         wrapDetail
@@ -107,16 +105,10 @@ export function V2LifecycleRow(props: {
     return (
       <TimelineSystemDivider
         label={
-          item.source.type === "run"
-            ? t("chat.lifecycleForkedFromConversation")
-            : t("chat.lifecycleConversationFork")
+          item.source.type === "run" ? gt("Forked from conversation") : gt("Conversation fork")
         }
         icon={GitForkIcon}
-        actionLabel={
-          item.source.type === "run"
-            ? t("chat.lifecycleOpenSourceConversation")
-            : t("chat.inspectorOpenFork")
-        }
+        actionLabel={item.source.type === "run" ? gt("Open source conversation") : gt("Open fork")}
         onAction={() => props.onOpenThread(relatedThreadId)}
       />
     );
@@ -132,17 +124,19 @@ export function V2LifecycleRow(props: {
             <MessageSquareIcon className="size-4 text-secondary-label" aria-hidden />
           </span>
           <span className="min-w-0 flex-1 truncate text-sm font-medium">
-            {item.title ?? t("chat.lifecycleCreatedThread")}
+            {item.title ?? gt("Created thread")}
           </span>
           <Button
             size="xs"
             variant="outline"
-            aria-label={t("chat.lifecycleOpenNamed", {
-              title: item.title ?? t("chat.lifecycleCreatedThreadFallback"),
-            })}
+            aria-label={
+              item.title != null
+                ? gt("Open {title}", { title: item.title })
+                : gt("Open created thread")
+            }
             onClick={() => props.onOpenThread(item.targetThreadId)}
           >
-            {t("chat.lifecycleOpenChat")}
+            <T>Open chat</T>
           </Button>
         </div>
       );
@@ -152,19 +146,24 @@ export function V2LifecycleRow(props: {
         data-v2-item-type={item.type}
         icon={<T3Wordmark className="size-4 text-icon-muted" aria-hidden />}
         label={
-          <>
-            {t("chat.lifecycleCreatedThread")}
-            {item.title ? ` · ${item.title}` : ""}
-          </>
+          item.title ? (
+            <T>
+              Created thread · <Var>{item.title}</Var>
+            </T>
+          ) : (
+            <T>Created thread</T>
+          )
         }
         trailing={
           <InlineButton
-            aria-label={t("chat.lifecycleOpenNamed", {
-              title: item.title ?? t("chat.lifecycleCreatedThreadFallback"),
-            })}
+            aria-label={
+              item.title != null
+                ? gt("Open {title}", { title: item.title })
+                : gt("Open created thread")
+            }
             onClick={() => props.onOpenThread(item.targetThreadId)}
           >
-            {t("chat.lifecycleOpenChat")}
+            <T>Open chat</T>
           </InlineButton>
         }
       />
@@ -179,7 +178,7 @@ export function V2LifecycleRow(props: {
         origin={item.origin}
         status={item.status}
         driver={item.driver}
-        title={formatSubagentDisplayTitle(item.title ?? t("chat.lifecycleSubagentFallback"))}
+        title={formatSubagentDisplayTitle(item.title ?? gt("Subagent"))}
         result={item.result}
         progress={item.progress}
         startedAt={item.startedAt}
@@ -195,16 +194,25 @@ export function V2LifecycleRow(props: {
 
 const STATUS_VISUALS: Record<
   OrchestrationV2TurnItem["status"],
-  { dotClass: string; labelKey: MessageKey }
+  { dotClass: string; label: string }
 > = {
-  pending: { dotClass: "bg-info", labelKey: "chat.lifecycleStatusQueued" },
-  running: { dotClass: "bg-info", labelKey: "chat.lifecycleStatusRunning" },
-  waiting: { dotClass: "bg-info", labelKey: "chat.lifecycleStatusWaiting" },
-  idle: { dotClass: "bg-muted-foreground/50", labelKey: "chat.lifecycleStatusIdle" },
-  completed: { dotClass: "bg-success", labelKey: "chat.lifecycleStatusCompleted" },
-  failed: { dotClass: "bg-destructive", labelKey: "chat.lifecycleStatusFailed" },
-  cancelled: { dotClass: "bg-muted-foreground/60", labelKey: "chat.lifecycleStatusStopped" },
-  interrupted: { dotClass: "bg-muted-foreground/60", labelKey: "chat.lifecycleStatusStopped" },
+  pending: { dotClass: "bg-info", label: msg("Queued", { $context: "subagent status" }) },
+  running: { dotClass: "bg-info", label: msg("Running", { $context: "subagent status" }) },
+  waiting: { dotClass: "bg-info", label: msg("Waiting", { $context: "subagent status" }) },
+  idle: {
+    dotClass: "bg-muted-foreground/50",
+    label: msg("Idle · resumable", { $context: "subagent status" }),
+  },
+  completed: { dotClass: "bg-success", label: msg("Completed", { $context: "subagent status" }) },
+  failed: { dotClass: "bg-destructive", label: msg("Failed", { $context: "subagent status" }) },
+  cancelled: {
+    dotClass: "bg-muted-foreground/60",
+    label: msg("Stopped", { $context: "subagent status" }),
+  },
+  interrupted: {
+    dotClass: "bg-muted-foreground/60",
+    label: msg("Stopped", { $context: "subagent status" }),
+  },
 };
 
 function subagentStatusVisual(status: OrchestrationV2TurnItem["status"]) {
@@ -354,14 +362,13 @@ const NOTIFICATION_OUTCOME_STATUS: Record<
   unknown: null,
 };
 
-const NOTIFICATION_OUTCOME_LABEL_KEYS: Record<OrchestrationV2Notification["outcome"], MessageKey> =
-  {
-    completed: "chat.lifecycleOutcomeFinished",
-    failed: "chat.lifecycleStatusFailed",
-    cancelled: "chat.lifecycleStatusStopped",
-    updated: "chat.lifecycleOutcomeUpdated",
-    unknown: "chat.lifecycleOutcomeFinished",
-  };
+const NOTIFICATION_OUTCOME_LABEL: Record<OrchestrationV2Notification["outcome"], string> = {
+  completed: msg("Finished", { $context: "subagent task outcome" }),
+  failed: msg("Failed", { $context: "subagent task outcome" }),
+  cancelled: msg("Stopped", { $context: "subagent task outcome" }),
+  updated: msg("Updated", { $context: "subagent task outcome" }),
+  unknown: msg("Finished", { $context: "subagent task outcome" }),
+};
 
 export function SubagentNotificationLink(props: {
   readonly parentRef: ScopedThreadRef;
@@ -373,6 +380,8 @@ export function SubagentNotificationLink(props: {
   readonly onOpenThread: (threadId: ThreadId) => void;
   readonly fallback: ReactNode;
 }) {
+  const gt = useGT();
+  const m = useMessages();
   // Follow-up tasks share a child conversation; this notice reports a particular task result.
   const agent = useAtomValue(
     environmentThreadDetails.threadAtom(props.parentRef),
@@ -395,9 +404,7 @@ export function SubagentNotificationLink(props: {
       origin={agent.origin}
       status={agent.status}
       driver={agent.driver}
-      title={formatSubagentDisplayTitle(
-        agent.title ?? currentTranslator()("chat.lifecycleSubagentFallback"),
-      )}
+      title={formatSubagentDisplayTitle(agent.title ?? gt("Subagent"))}
       result={agent.result}
       progress={agent.progress}
       startedAt={agent.startedAt}
@@ -409,7 +416,7 @@ export function SubagentNotificationLink(props: {
         : {
             event: {
               status: NOTIFICATION_OUTCOME_STATUS[props.outcome],
-              label: currentTranslator()(NOTIFICATION_OUTCOME_LABEL_KEYS[props.outcome]),
+              label: m(NOTIFICATION_OUTCOME_LABEL[props.outcome]),
               timestamp: formatShortTimestamp(props.createdAt, props.timestampFormat),
             },
           })}
@@ -439,13 +446,14 @@ function SubagentTimelineLink(props: {
     readonly timestamp: string;
   };
 }) {
-  const t = useT();
   const agent = useAtomValue(
     environmentThreadDetails.threadAtom(props.parentRef),
     (thread) => thread?.projection.subagents.find((agent) => agent.id === props.subagentId) ?? null,
   );
   const remote = props.remote ?? agent?.remoteChild;
   const remoteEnvironment = useEnvironment(remote?.environmentId ?? null);
+  const gt = useGT();
+  const m = useMessages();
   const navigate = useNavigate();
   const threadId = props.threadId;
   // A task in a linked environment opens there, if this client is connected to it.
@@ -461,7 +469,7 @@ function SubagentTimelineLink(props: {
         : null;
   const liveStatus = agent?.status ?? props.status;
   const status = props.event ? props.event.status : liveStatus;
-  const statusLabel = props.event?.label ?? t(subagentStatusVisual(liveStatus).labelKey);
+  const statusLabel = props.event?.label ?? m(subagentStatusVisual(liveStatus).label);
   const result = (agent?.result ?? props.result)?.trim();
   const progress = (agent?.progress ?? props.progress)?.trim();
   const settled = SETTLED_SUBAGENT_STATUSES.has(status ?? liveStatus);
@@ -488,7 +496,9 @@ function SubagentTimelineLink(props: {
             {props.title}
           </span>
           {remote !== undefined ? (
-            <span className="shrink-0 text-xs text-muted-foreground">on {remote.label}</span>
+            <span className="shrink-0 text-xs text-muted-foreground">
+              {gt("on {environment}", { environment: remote.label })}
+            </span>
           ) : null}
         </span>
         <span
@@ -539,7 +549,7 @@ function SubagentTimelineLink(props: {
             <button
               type="button"
               data-v2-item-type="subagent"
-              aria-label={t("chat.lifecycleOpenNamed", { title: props.title })}
+              aria-label={gt("Open {title}", { title: props.title })}
               aria-description={statusLabel}
               onClick={open}
               className={cn(
@@ -623,12 +633,8 @@ function EnvironmentHandoffRow({
 
 /** Marks where `/clear` or an automation started a new provider session in this thread. */
 export function FreshSessionRow() {
-  return (
-    <TimelineSystemDivider
-      label={currentTranslator()("chat.freshSessionDivider")}
-      icon={EraserIcon}
-    />
-  );
+  const gt = useGT();
+  return <TimelineSystemDivider label={gt("New session")} icon={EraserIcon} />;
 }
 
 /** A same-harness model or effort change. Shows only what changed. */
@@ -662,16 +668,14 @@ export function HandoffRow(props: {
   readonly pending?: boolean;
   readonly failed?: boolean;
 }) {
-  const t = useT();
+  const gt = useGT();
   const { from: fromEndpoints, to } = props.endpoints;
   const settings = useAtomValue(serverEnvironment.settingsValueAtom(props.environmentId));
   const derived = deriveProviderInstanceEntries(props.providers);
   const entries = settings ? applyProviderInstanceSettings(derived, settings, null) : derived;
   return (
     <TimelineSystemDivider
-      label={
-        props.pending ? t("chat.lifecycleContextHandoffPending") : t("chat.lifecycleContextHandoff")
-      }
+      label={props.pending ? gt("Context handoff pending") : gt("Context handoff")}
       icon={ArrowRightLeftIcon}
       showDetailSeparator={false}
       tone={props.failed ? "danger" : "neutral"}

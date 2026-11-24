@@ -1,9 +1,9 @@
 import type { RepositoryIdentity } from "@t3tools/contracts";
 import { canonicalizeGitCafePullRequestUrl } from "@t3tools/source-control-definitions/registry";
 
-import { createTranslator, type Translate } from "./i18n/translate.ts";
-import { sourceControlClients } from "./sourceControlClients.ts";
-import { type ChangeRequestTerminology } from "./sourceControlClients.ts";
+import { sourceControlClients, type ChangeRequestTerminology } from "./sourceControlClients.ts";
+import { mFallback, msg } from "gt-i18n";
+import type { MFunctionType } from "gt-i18n/types";
 
 const PULL_REQUEST_NUMBER_PATTERN = /^#?(\d+)$/;
 
@@ -68,19 +68,19 @@ interface ResolvedLink {
   readonly url: string;
 }
 
-export function resolveLinkPullRequestInput(input: {
-  readonly reference: string;
-  readonly project: {
-    readonly host: string;
-    readonly repository: string;
-    readonly terminology: ChangeRequestTerminology;
-    readonly webUrl: (number: number) => string | null;
-  } | null;
-  readonly hasProject: (reference: ResolvedLink) => boolean;
-  /** Language of the error messages; English when omitted. */
-  readonly translate?: Translate;
-}): { link: ResolvedLink } | { error: string } | null {
-  const t = input.translate ?? createTranslator("en");
+export function resolveLinkPullRequestInput(
+  input: {
+    readonly reference: string;
+    readonly project: {
+      readonly host: string;
+      readonly repository: string;
+      readonly terminology: ChangeRequestTerminology;
+      readonly webUrl: (number: number) => string | null;
+    } | null;
+    readonly hasProject: (reference: ResolvedLink) => boolean;
+  },
+  resolve: MFunctionType = mFallback,
+): { link: ResolvedLink } | { error: string } | null {
   const parsed =
     sourceControlClients.parseChangeRequestUrl(input.reference.trim()) !== null
       ? input.reference.trim()
@@ -90,7 +90,12 @@ export function resolveLinkPullRequestInput(input: {
   if (url !== undefined) {
     if (!input.hasProject({ ...url, url: parsed })) {
       return {
-        error: t("pullRequest.noProjectCanRead", { host: url.host, repository: url.repository }),
+        error: resolve(
+          msg("No project in this environment can read {host}/{repository}.", {
+            host: url.host,
+            repository: url.repository,
+          }),
+        ),
       };
     }
     return {
@@ -106,8 +111,11 @@ export function resolveLinkPullRequestInput(input: {
   if (!Number.isSafeInteger(number) || number < 1) return null;
   if (input.project === null) {
     return {
-      error:
-        "Paste the full pull request URL; this thread has no repository to resolve the number against.",
+      error: resolve(
+        msg(
+          "Paste the full pull request URL; this thread has no repository to resolve the number against.",
+        ),
+      ),
     };
   }
   const webUrl = input.project.webUrl(number);
@@ -115,7 +123,11 @@ export function resolveLinkPullRequestInput(input: {
     webUrl === null ? undefined : sourceControlClients.parseChangeRequestUrl(webUrl)?.link;
   if (webUrl === null || webReference === undefined) {
     return {
-      error: `Paste a full URL; this project's host has no known ${input.project.terminology.singular} URL.`,
+      error: resolve(
+        msg("Paste a full URL; this project's host has no known {changeRequest} URL.", {
+          changeRequest: input.project.terminology.singular,
+        }),
+      ),
     };
   }
   return {

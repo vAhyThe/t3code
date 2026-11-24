@@ -1,7 +1,10 @@
 import { useAtomCommand } from "~/state/use-atom-command";
 import type { EnvironmentId, PullRequestLabelCandidate, PullRequestRef } from "@t3tools/contracts";
 import { CheckIcon, TagIcon } from "lucide-react";
+import { msg, useGT, useMessages } from "gt-react";
 import { useState } from "react";
+
+import { m } from "~/i18n/messages";
 
 import { pullRequestEnvironment } from "~/state/pullRequests";
 import { useEnvironmentQuery } from "~/state/query";
@@ -18,7 +21,6 @@ import { toastManager } from "../ui/toast";
 import { PullRequestCandidatePicker } from "./PullRequestCandidatePicker";
 import { readableFailure } from "./pullRequestDetail.logic";
 import { pullRequestLabelColor } from "./pullRequestList.logic";
-import { useT, currentTranslator } from "../../i18n/I18nProvider";
 
 function matches(candidate: PullRequestLabelCandidate, query: string): boolean {
   if (query.length === 0) return true;
@@ -38,13 +40,14 @@ export function PullRequestLabelPicker({
   reference: PullRequestRef;
   allowed: boolean;
 }) {
-  const t = useT();
+  const gt = useGT();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [draft, setDraft] = useState(emptySelection<PullRequestLabelCandidate>);
 
   const candidatesQuery = useEnvironmentQuery(
     open ? pullRequestEnvironment.labelCandidates({ environmentId, input: reference }) : null,
+    useMessages(),
   );
   const setLabels = useAtomCommand(pullRequestEnvironment.setLabels, {
     reportFailure: false,
@@ -67,17 +70,11 @@ export function PullRequestLabelPicker({
     toastManager.add({
       type: "error",
       title: applied
-        ? currentTranslator()("pullRequest.couldNotPutLabelsOn", {
-            count: names.length,
-            names: names.join(", "),
-          })
-        : currentTranslator()("pullRequest.couldNotTakeLabelsOff", {
-            count: names.length,
-            names: names.join(", "),
-          }),
+        ? m(msg("Could not put {names} on", { names: names.join(", ") }))
+        : m(msg("Could not take {names} off", { names: names.join(", ") })),
       description: readableFailure(
         squashAtomCommandFailure(result),
-        currentTranslator()("pullRequest.hostRefusedTriage"),
+        m(msg("The host refused it. Check that you have triage access on this repository.")),
       ),
     });
   };
@@ -98,22 +95,24 @@ export function PullRequestLabelPicker({
   return (
     <PullRequestCandidatePicker
       icon={<TagIcon className="size-3.5" />}
-      label={t("pullRequest.changeLabels")}
+      label={gt("Change labels")}
       allowed={allowed}
-      disabledReason={t("pullRequest.changingLabelsNeedsTriage")}
+      disabledReason={gt("Changing labels needs triage access on this repository")}
       open={open}
       onOpenChange={onOpenChange}
       query={query}
       onQueryChange={setQuery}
-      searchLabel={t("pullRequest.searchLabelsField")}
+      searchLabel={gt("Search labels")}
       isPending={candidatesQuery.isPending && candidatesQuery.data === null}
       error={candidatesQuery.data === null ? candidatesQuery.error : null}
       candidates={candidates}
-      emptyLabel={t("pullRequest.noLabelsInRepo")}
-      noMatchLabel={t("pullRequest.noLabelMatch")}
-      errorLabel={t("pullRequest.labelsNotRead")}
+      emptyLabel={gt("This repository has no labels.")}
+      noMatchLabel={gt("No label matches that.")}
+      errorLabel={gt("The labels could not be read.")}
       truncated={candidatesQuery.data?.truncated === true}
-      truncatedLabel={t("pullRequest.labelsTruncated")}
+      truncatedLabel={gt(
+        "This repository has more labels than are listed here. Apply the rest on the host.",
+      )}
       candidateKey={(candidate) => candidate.name}
       onSelect={(candidate) =>
         setDraft((current) =>
@@ -137,7 +136,10 @@ export function PullRequestLabelPicker({
               ) : null}
             </span>
             {isSelected(draft, candidate.name, candidate.isApplied) ? (
-              <CheckIcon aria-label={t("pullRequest.applied")} className="size-3.5 shrink-0" />
+              <CheckIcon
+                aria-label={gt("Applied", { $context: "label is applied" })}
+                className="size-3.5 shrink-0"
+              />
             ) : null}
           </>
         );

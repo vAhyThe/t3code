@@ -4,8 +4,9 @@ import {
   type ProviderOptionDescriptor,
 } from "@t3tools/contracts";
 import { type CustomModelDefinition, createModelCapabilities } from "@t3tools/shared/model";
+import { msg } from "gt-react";
 
-import { currentTranslator } from "../../i18n/I18nProvider";
+import { m, type MessageResolver } from "../../i18n/messages";
 
 export interface EditorChoice {
   readonly key: string;
@@ -39,10 +40,10 @@ export interface DescriptorPreset {
 }
 
 const EFFORT_CHOICES = [
-  { id: "low", label: "Low" }, // i18n-ignore: preset label saved into the model definition
-  { id: "medium", label: "Medium", isDefault: true }, // i18n-ignore: preset label saved into the model definition
-  { id: "high", label: "High" }, // i18n-ignore: preset label saved into the model definition
-  { id: "xhigh", label: "Extra High" }, // i18n-ignore: preset label saved into the model definition
+  { id: "low", label: msg("Low", { $context: "reasoning level" }) },
+  { id: "medium", label: msg("Medium", { $context: "reasoning level" }), isDefault: true },
+  { id: "high", label: msg("High", { $context: "reasoning level" }) },
+  { id: "xhigh", label: msg("Extra High", { $context: "reasoning level" }) },
 ] as const;
 
 export const DESCRIPTOR_PRESETS_BY_KIND: Partial<
@@ -51,88 +52,84 @@ export const DESCRIPTOR_PRESETS_BY_KIND: Partial<
   [ProviderDriverKind.make("codex")]: [
     {
       id: "reasoningEffort",
-      label: currentTranslator()("chat.traitsSavedOptionReasoning"),
+      label: msg("Reasoning", { $context: "model option name" }),
       type: "select",
       choices: EFFORT_CHOICES,
-    }, // i18n-ignore: preset label saved into the model definition
+    },
     {
       id: "serviceTier",
-      label: "Speed", // i18n-ignore: preset label saved into the model definition
+      label: msg("Speed", { $context: "model option name" }),
       type: "select",
       choices: [
-        {
-          id: "default",
-          label: currentTranslator()("settingsA.connectionsStandard"),
-          isDefault: true,
-        }, // i18n-ignore: preset label saved into the model definition
-        { id: "fast", label: currentTranslator()("chat.traitsSpeedFast") }, // i18n-ignore: preset label saved into the model definition
+        { id: "default", label: msg("Standard", { $context: "speed tier" }), isDefault: true },
+        { id: "fast", label: msg("Fast", { $context: "speed tier" }) },
       ],
     },
   ],
   [ProviderDriverKind.make("claudeAgent")]: [
     {
       id: "effort",
-      label: currentTranslator()("chat.traitsSavedOptionReasoning"), // i18n-ignore: preset label saved into the model definition
+      label: msg("Reasoning", { $context: "model option name" }),
       type: "select",
       choices: [
-        { id: "low", label: "Low" }, // i18n-ignore: preset label saved into the model definition
-        { id: "medium", label: "Medium" }, // i18n-ignore: preset label saved into the model definition
-        { id: "high", label: "High", isDefault: true }, // i18n-ignore: preset label saved into the model definition
-        { id: "xhigh", label: "Extra High" }, // i18n-ignore: preset label saved into the model definition
-        { id: "max", label: currentTranslator()("settingsB.diagnosticsColumnMax") }, // i18n-ignore: preset label saved into the model definition
+        { id: "low", label: msg("Low", { $context: "reasoning level" }) },
+        { id: "medium", label: msg("Medium", { $context: "reasoning level" }) },
+        { id: "high", label: msg("High", { $context: "reasoning level" }), isDefault: true },
+        { id: "xhigh", label: msg("Extra High", { $context: "reasoning level" }) },
+        { id: "max", label: msg("Max", { $context: "reasoning level" }) },
       ],
     },
-    { id: "fastMode", label: "Fast Mode", type: "boolean" }, // i18n-ignore: preset label saved into the model definition
-    { id: "thinking", label: currentTranslator()("chat.timelineThinking"), type: "boolean" }, // i18n-ignore: preset label saved into the model definition
+    { id: "fastMode", label: msg("Fast Mode", { $context: "model option name" }), type: "boolean" },
+    { id: "thinking", label: msg("Thinking", { $context: "model option name" }), type: "boolean" },
   ],
   [ProviderDriverKind.make("cursor")]: [
     {
       id: "reasoning",
-      label: currentTranslator()("chat.traitsSavedOptionReasoning"),
+      label: msg("Reasoning", { $context: "model option name" }),
       type: "select",
       choices: EFFORT_CHOICES,
-    }, // i18n-ignore: preset label saved into the model definition
-    { id: "fastMode", label: "Fast Mode", type: "boolean" }, // i18n-ignore: preset label saved into the model definition
-    { id: "thinking", label: currentTranslator()("chat.timelineThinking"), type: "boolean" }, // i18n-ignore: preset label saved into the model definition
+    },
+    { id: "fastMode", label: msg("Fast Mode", { $context: "model option name" }), type: "boolean" },
+    { id: "thinking", label: msg("Thinking", { $context: "model option name" }), type: "boolean" },
   ],
   [ProviderDriverKind.make("grok")]: [
     {
       id: "reasoningEffort",
-      label: currentTranslator()("chat.traitsSavedOptionReasoning"),
+      label: msg("Reasoning", { $context: "model option name" }),
       type: "select",
       choices: EFFORT_CHOICES,
-    }, // i18n-ignore: preset label saved into the model definition
+    },
   ],
   [ProviderDriverKind.make("pi")]: [
     {
       id: "thinking",
-      label: currentTranslator()("chat.timelineThinking"), // i18n-ignore: preset label saved into the model definition
+      label: msg("Thinking", { $context: "model option name" }),
       type: "select",
       choices: [
-        { id: "off", label: currentTranslator()("chat.traitsOff") }, // i18n-ignore: preset label saved into the model definition
-        { id: "minimal", label: "Minimal" }, // i18n-ignore: preset label saved into the model definition
-        { id: "low", label: "Low" }, // i18n-ignore: preset label saved into the model definition
-        { id: "medium", label: "Medium", isDefault: true }, // i18n-ignore: preset label saved into the model definition
-        { id: "high", label: "High" }, // i18n-ignore: preset label saved into the model definition
-        { id: "xhigh", label: "Extra High" }, // i18n-ignore: preset label saved into the model definition
-        { id: "max", label: currentTranslator()("settingsB.diagnosticsColumnMax") }, // i18n-ignore: preset label saved into the model definition
+        { id: "off", label: msg("Off", { $context: "reasoning level" }) },
+        { id: "minimal", label: msg("Minimal", { $context: "reasoning level" }) },
+        { id: "low", label: msg("Low", { $context: "reasoning level" }) },
+        { id: "medium", label: msg("Medium", { $context: "reasoning level" }), isDefault: true },
+        { id: "high", label: msg("High", { $context: "reasoning level" }) },
+        { id: "xhigh", label: msg("Extra High", { $context: "reasoning level" }) },
+        { id: "max", label: msg("Max", { $context: "reasoning level" }) },
       ],
     },
   ],
   [ProviderDriverKind.make("opencode")]: [
     {
       id: "variant",
-      label: currentTranslator()("chat.traitsSavedOptionReasoning"),
+      label: msg("Reasoning", { $context: "model option name" }),
       type: "select",
       choices: EFFORT_CHOICES,
-    }, // i18n-ignore: preset label saved into the model definition
+    },
     {
       id: "agent",
-      label: currentTranslator()("chat.traitsSavedOptionAgent"), // i18n-ignore: preset label saved into the model definition
+      label: msg("Agent", { $context: "model option name" }),
       type: "select",
       choices: [
-        { id: "build", label: currentTranslator()("chat.composerModeBuild"), isDefault: true }, // i18n-ignore: preset label saved into the model definition
-        { id: "plan", label: currentTranslator()("chat.compactModePlan") }, // i18n-ignore: preset label saved into the model definition
+        { id: "build", label: msg("Build", { $context: "OpenCode agent name" }), isDefault: true },
+        { id: "plan", label: msg("Plan", { $context: "OpenCode agent name" }) },
       ],
     },
   ],
@@ -220,26 +217,32 @@ export function descriptorsFromCapabilities(
     .map(descriptorToEditor);
 }
 
-export function validateDraft(draft: CustomModelDraft): string | null {
-  const t = currentTranslator();
+export function validateDraft(
+  draft: CustomModelDraft,
+  resolve: MessageResolver = m,
+): string | null {
   const seenIds = new Set<string>();
   for (const [index, descriptor] of draft.descriptors.entries()) {
-    const number = index + 1;
+    const position = index + 1;
     const id = descriptor.id.trim();
-    if (!id) return t("settingsB.customModelErrorNoId", { number });
-    if (seenIds.has(id)) return t("settingsB.customModelErrorDuplicateId", { number, id });
+    if (!id) return resolve(msg("Option {position} needs an id.", { position }));
+    if (seenIds.has(id))
+      return resolve(msg('Option {position}: id "{id}" is used twice.', { position, id }));
     seenIds.add(id);
-    if (!descriptor.label.trim()) return t("settingsB.customModelErrorNoLabel", { number });
+    if (!descriptor.label.trim())
+      return resolve(msg("Option {position} needs a label.", { position }));
     if (descriptor.type !== "select") continue;
-    if (descriptor.choices.length === 0) {
-      return t("settingsB.customModelErrorNoChoices", { number });
-    }
+    if (descriptor.choices.length === 0)
+      return resolve(msg("Option {position} needs at least one choice.", { position }));
     const seenChoices = new Set<string>();
     for (const choice of descriptor.choices) {
       const choiceId = choice.id.trim();
-      if (!choiceId) return t("settingsB.customModelErrorNoChoiceValue", { number });
+      if (!choiceId)
+        return resolve(msg("Option {position} has a choice without a value.", { position }));
       if (seenChoices.has(choiceId)) {
-        return t("settingsB.customModelErrorDuplicateChoice", { number, id: choiceId });
+        return resolve(
+          msg('Option {position}: choice "{choiceId}" is used twice.', { position, choiceId }),
+        );
       }
       seenChoices.add(choiceId);
     }

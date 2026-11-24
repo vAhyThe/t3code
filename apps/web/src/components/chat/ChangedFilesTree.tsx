@@ -1,5 +1,6 @@
 import { useSyncLayout } from "@legendapp/list/react";
 import { type OrchestrationV2CheckpointFileTotals, type RunId } from "@t3tools/contracts";
+import { T, useGT } from "gt-react";
 import { type MouseEvent, type ReactNode, memo, useLayoutEffect, useRef, useState } from "react";
 import { type TurnDiffFileChange } from "../../types";
 import { buildTurnDiffTree, type TurnDiffTreeNode } from "../../lib/turnDiffTree";
@@ -17,7 +18,6 @@ import { PierreEntryIcon } from "./PierreEntryIcon";
 import { Button } from "../ui/button";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { MiddleTruncate } from "../ui/middle-truncate";
-import { useT } from "~/i18n/I18nProvider";
 import { observeResize } from "~/lib/observeResize";
 
 const EMPTY_DIRECTORY_OVERRIDES: Record<string, boolean> = {};
@@ -42,7 +42,6 @@ export const ChangedFilesCard = memo(function ChangedFilesCard(props: {
   onOpenTurnDiff: (runId: RunId, filePath?: string) => void;
   onFileContextMenu?: ChangedFileContextMenuHandler | undefined;
 }) {
-  const t = useT();
   const {
     runId,
     files,
@@ -53,6 +52,7 @@ export const ChangedFilesCard = memo(function ChangedFilesCard(props: {
     onOpenTurnDiff,
     onFileContextMenu,
   } = props;
+  const gt = useGT();
   const syncTimelineLayout = useSyncLayout();
   const hiddenFileCount = totals.count - files.length;
   const hasDirectories = files.some((file) => /[/\\]/.test(file.path));
@@ -68,7 +68,10 @@ export const ChangedFilesCard = memo(function ChangedFilesCard(props: {
       >
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-foreground">
           <span>
-            {totals.count.toLocaleString()} changed file{totals.count === 1 ? "" : "s"}
+            {gt(
+              "{count, plural, one {{formattedCount} changed file} other {{formattedCount} changed files}}",
+              { count: totals.count, formattedCount: totals.count.toLocaleString() },
+            )}
           </span>
           {hasNonZeroStat(totals) && (
             <DiffStatLabel
@@ -89,9 +92,7 @@ export const ChangedFilesCard = memo(function ChangedFilesCard(props: {
                     size="icon-xs"
                     variant="ghost-muted"
                     aria-label={
-                      allDirectoriesExpanded
-                        ? t("chat.changedFilesCollapseAllFolders")
-                        : t("chat.changedFilesExpandAllFolders")
+                      allDirectoriesExpanded ? gt("Collapse all folders") : gt("Expand all folders")
                     }
                     data-scroll-anchor-ignore
                     onClick={() => {
@@ -108,9 +109,7 @@ export const ChangedFilesCard = memo(function ChangedFilesCard(props: {
                 )}
               </TooltipTrigger>
               <TooltipPopup side="top">
-                {allDirectoriesExpanded
-                  ? t("chat.changedFilesCollapseAllFolders")
-                  : t("chat.changedFilesExpandAllFolders")}
+                {allDirectoriesExpanded ? gt("Collapse all folders") : gt("Expand all folders")}
               </TooltipPopup>
             </Tooltip>
           )}
@@ -121,17 +120,19 @@ export const ChangedFilesCard = memo(function ChangedFilesCard(props: {
                   type="button"
                   size="xs"
                   variant="ghost-muted"
-                  aria-label={t("chat.changedFilesOpenDiff")}
+                  aria-label={gt("Open diff")}
                   onClick={() => onOpenTurnDiff(runId, files[0]?.path)}
                 />
               }
             >
               <FileDiffIcon className="size-3" />
               <span className="hidden @[24rem]/changed-files:inline">
-                {t("chat.changedFilesOpenDiff")}
+                <T>Open diff</T>
               </span>
             </TooltipTrigger>
-            <TooltipPopup side="top">{t("chat.changedFilesOpenFullDiff")}</TooltipPopup>
+            <TooltipPopup side="top">
+              <T>Open the full diff</T>
+            </TooltipPopup>
           </Tooltip>
         </div>
       </div>
@@ -152,8 +153,10 @@ export const ChangedFilesCard = memo(function ChangedFilesCard(props: {
             variant="ghost-muted"
             onClick={() => onOpenTurnDiff(runId, files[0]?.path)}
           >
-            {hiddenFileCount.toLocaleString()} more file{hiddenFileCount === 1 ? "" : "s"} in the
-            full diff
+            {gt(
+              "{count, plural, one {{formattedCount} more file in the full diff} other {{formattedCount} more files in the full diff}}",
+              { count: hiddenFileCount, formattedCount: hiddenFileCount.toLocaleString() },
+            )}
           </Button>
         </div>
       )}

@@ -8,7 +8,6 @@ import * as NodeURL from "node:url";
 import * as Schema from "effect/Schema";
 import type { DesktopCaptureHelperState } from "@t3tools/contracts";
 
-import { currentDesktopTranslator } from "../i18n/desktopTranslator.ts";
 import { escapeDesktopEntryExecArgument } from "../app/DesktopLinuxUrlHandler.ts";
 import type { LinuxWindowSnapshot } from "./LinuxSnapShot.ts";
 import { CaptureSetupRequiredError, readPortalPng } from "./linuxCaptureSession.ts";
@@ -109,32 +108,30 @@ export class KdeCaptureSetup {
       if (!installed || !entry)
         return {
           status: "not-installed",
-          message: currentDesktopTranslator()("desktop.kdeNotInstalled"),
+          message:
+            "Install the bundled helper to capture the window you're using without a picker.",
         };
       const bundle = await regularFile(this.paths.bundle);
       if (!bundle)
         return {
           status: "error",
-          message: currentDesktopTranslator()("desktop.kdeHelperMissing"),
+          message: "The capture helper is missing from this build. Update or reinstall T3 Code.",
         };
       if (!installed.equals(bundle) || entry.toString() !== kdeCaptureDesktopEntry(executable))
         return {
           status: "update-required",
-          message: currentDesktopTranslator()("desktop.captureHelperUpdateRequired"),
+          message: "Update the bundled capture helper to continue.",
         };
       const capabilities = decodeCapabilities(await run(executable, ["check"]));
       return {
         status: "ready",
-        message: currentDesktopTranslator()("desktop.kdeReady"),
+        message: "KDE capture access is ready. Next, choose your shortcut.",
         feedbackAvailable: capabilities.feedbackAvailable ?? false,
       };
     } catch (error) {
       return {
         status: "error",
-        message:
-          error instanceof Error
-            ? error.message
-            : currentDesktopTranslator()("desktop.kdeCheckFailed"),
+        message: error instanceof Error ? error.message : "Couldn't check KDE capture access.",
       };
     }
   }
@@ -161,7 +158,10 @@ export class KdeCaptureSetup {
       });
     } else {
       const bundle = await regularFile(this.paths.bundle);
-      if (!bundle) throw new Error(currentDesktopTranslator()("desktop.kdeHelperMissing"));
+      if (!bundle)
+        throw new Error(
+          "The capture helper is missing from this build. Update or reinstall T3 Code.",
+        );
       await NodeFSP.mkdir(directory, { recursive: true });
       await NodeFSP.mkdir(NodePath.dirname(desktop), { recursive: true });
       const staging = await NodeFSP.mkdtemp(NodePath.join(directory, ".install-"));

@@ -1,7 +1,7 @@
 import type { ContextMenuItem } from "@t3tools/contracts";
-import type { MessageKey } from "@t3tools/client-runtime/i18n";
+import { msg } from "gt-react";
 
-import { currentTranslator } from "~/i18n/I18nProvider";
+import { m } from "../../i18n/messages";
 
 type ExternalLinkContextMenuAction =
   | "open-in-preview"
@@ -27,32 +27,28 @@ const FAILURE_OPERATION_BY_ACTION = {
 } as const satisfies Record<ExternalLinkContextMenuAction, ExternalLinkContextMenuFailureOperation>;
 
 const EXTERNAL_LINK_CONTEXT_MENU_ITEMS = [
-  { id: "open-in-preview", labelKey: "chat.linkMenuOpenInPreview" },
-  { id: "open-external", labelKey: "chat.linkMenuOpenExternal" },
-  { id: "copy-link", labelKey: "chat.linkMenuCopyLink" },
-] as const satisfies readonly {
-  readonly id: ExternalLinkContextMenuAction;
-  readonly labelKey: MessageKey;
-}[];
+  { id: "open-in-preview", label: msg("Open in integrated browser") },
+  { id: "open-external", label: msg("Open in system browser") },
+  { id: "copy-link", label: msg("Copy Link") },
+] as const satisfies readonly ContextMenuItem<ExternalLinkContextMenuAction>[];
 
 function externalLinkContextMenuItems(options: {
   readonly canOpenInPreview: boolean;
   readonly threadLinkAction?: "link-to-thread" | "unlink-from-thread" | undefined;
 }): readonly ContextMenuItem<ExternalLinkContextMenuAction>[] {
-  const t = currentTranslator();
-  const entries = options.canOpenInPreview
-    ? EXTERNAL_LINK_CONTEXT_MENU_ITEMS
-    : EXTERNAL_LINK_CONTEXT_MENU_ITEMS.filter((item) => item.id !== "open-in-preview");
-  const items = entries.map((item) => ({ id: item.id, label: t(item.labelKey) }));
+  const items = (
+    options.canOpenInPreview
+      ? EXTERNAL_LINK_CONTEXT_MENU_ITEMS
+      : EXTERNAL_LINK_CONTEXT_MENU_ITEMS.filter((item) => item.id !== "open-in-preview")
+  ).map((item) => ({ id: item.id, label: m(item.label) }));
   if (options.threadLinkAction === undefined) return items;
   return [
     {
       id: options.threadLinkAction,
-      label: t(
+      label:
         options.threadLinkAction === "link-to-thread"
-          ? "chat.linkMenuLinkToThread"
-          : "chat.linkMenuUnlinkFromThread",
-      ),
+          ? m(msg("Link to thread"))
+          : m(msg("Unlink from thread")),
     },
     ...items,
   ];

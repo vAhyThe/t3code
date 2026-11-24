@@ -1,19 +1,22 @@
 import type { ProviderDriverKind, ProviderOptionDescriptor } from "@t3tools/contracts";
 import { getProviderOptionCurrentValue } from "@t3tools/shared/model";
+import { msg, T } from "gt-react";
 import { ZapIcon } from "lucide-react";
+import { m, type MessageResolver } from "~/i18n/messages";
 import { UltrafastIcon } from "../Icons";
 import { cn } from "~/lib/utils";
-import { currentTranslator, useT } from "~/i18n/I18nProvider";
 import { ComposerControlIcon, type ComposerControlSize } from "./ComposerControl";
 
 export function getTraitsSpeedDisplay(
   descriptor: ProviderOptionDescriptor,
+  resolve: MessageResolver = m,
 ): { label: string; speedIcon: "fast" | "ultrafast" | null } | null {
-  const t = currentTranslator();
   if (descriptor.id === "fastMode" && descriptor.type === "boolean") {
     return {
       label:
-        descriptor.currentValue === true ? t("chat.traitsSpeedFast") : t("chat.traitsSpeedNormal"),
+        descriptor.currentValue === true
+          ? resolve(msg("Fast", { $context: "model speed" }))
+          : resolve(msg("Normal", { $context: "model speed" })),
       speedIcon: descriptor.currentValue === true ? "fast" : null,
     };
   }
@@ -21,8 +24,8 @@ export function getTraitsSpeedDisplay(
     return null;
   }
   const currentValue = getProviderOptionCurrentValue(descriptor);
-  const fastTier = descriptor.options.find(({ label }) => label === "Fast"); // i18n-ignore: provider option label compared in code
-  const ultrafastTier = descriptor.options.find(({ label }) => label === "Ultrafast"); // i18n-ignore: provider option label compared in code
+  const fastTier = descriptor.options.find(({ label }) => label === "Fast");
+  const ultrafastTier = descriptor.options.find(({ label }) => label === "Ultrafast");
   if (
     ((fastTier || ultrafastTier) && currentValue === "default") ||
     (fastTier && currentValue === fastTier.id) ||
@@ -31,7 +34,7 @@ export function getTraitsSpeedDisplay(
     return {
       label:
         descriptor.options.find(({ id }) => id === currentValue)?.label ??
-        t("chat.traitsSpeedNormal"),
+        resolve(msg("Normal", { $context: "model speed" })),
       speedIcon:
         ultrafastTier && currentValue === ultrafastTier.id
           ? "ultrafast"
@@ -52,7 +55,6 @@ export function TraitsSpeedIcon({
   speedIcon: "fast" | "ultrafast";
   size?: ComposerControlSize;
 }) {
-  const t = useT();
   return (
     <>
       <ComposerControlIcon
@@ -68,9 +70,7 @@ export function TraitsSpeedIcon({
         )}
       />
       <span className="sr-only">
-        {speedIcon === "ultrafast"
-          ? t("chat.traitsSpeedUltrafastModeOn")
-          : t("chat.traitsSpeedFastModeOn")}
+        {speedIcon === "ultrafast" ? <T>Ultrafast mode on</T> : <T>Fast mode on</T>}
       </span>
     </>
   );

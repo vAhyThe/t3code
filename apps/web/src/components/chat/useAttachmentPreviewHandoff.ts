@@ -1,8 +1,6 @@
-import { type EnvironmentId, type MessageId } from "@t3tools/contracts";
-import { useEffect } from "react";
-import { type ThreadId } from "@t3tools/contracts";
+import { type EnvironmentId, type MessageId, type ThreadId } from "@t3tools/contracts";
 import { useAtomValue } from "@effect/atom-react";
-import { type Dispatch, type SetStateAction } from "react";
+import { type Dispatch, type SetStateAction, useEffect } from "react";
 import { selectHandoffImageResources } from "../../session-logic";
 import type { useQuietThreadVisibleTurnItems } from "../../state/entities";
 import { useAssetUrls } from "../../assets/assetUrls";

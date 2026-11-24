@@ -5,21 +5,21 @@ import {
   AuthMcpClientAccess,
   AuthMcpAuthorizationRequest,
   isRuntimeModeAbove,
-  managedRuntimeModeCeilingMessage,
   parseMcpApprovalCode,
 } from "@t3tools/contracts";
+import { managedRuntimeModeCeilingMessage } from "@t3tools/client-runtime/contract-labels";
 import { Radio as RadioPrimitive } from "@base-ui/react/radio";
 import { isLoopbackHost } from "@t3tools/shared/preview";
-import type { MessageKey } from "@t3tools/client-runtime/i18n";
 import { EyeIcon, type LucideIcon } from "lucide-react";
 import type * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
+import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { type ReactNode, useEffect, useState } from "react";
 
+import { m, type MessageResolver } from "../../i18n/messages";
+
 import { PrimaryEnvironmentHttpClient } from "~/environments/primary/httpClient";
-import { currentTranslator, useT } from "~/i18n/I18nProvider";
-import { Trans } from "~/i18n/Trans";
 import { runPrimaryHttp } from "~/lib/runtime";
 import { cn } from "~/lib/utils";
 import {
@@ -37,18 +37,18 @@ import { StandalonePage, StandalonePageHeader } from "../ui/standalone-page";
 
 export const accessConfig: Record<
   AuthMcpClientAccess,
-  { readonly labelKey: MessageKey; readonly descriptionKey: MessageKey; readonly icon: LucideIcon }
+  { readonly label: string; readonly description: string; readonly icon: LucideIcon }
 > = {
   "read-only": {
-    labelKey: "shellDevice.authAccessReadOnly",
-    descriptionKey: "shellDevice.authAccessReadOnlyDescription",
+    label: msg("Read only"),
+    description: msg("Read projects and threads. Cannot start, message or change anything."),
     icon: EyeIcon,
   },
   ...runtimeModeConfig,
 };
 
 const ARM_DELAY_MS = 700;
-const unsafeRedirectMessage = () => currentTranslator()("shellDevice.authUnsafeRedirect");
+const UNSAFE_REDIRECT = msg("The environment returned an address this page will not open.");
 
 function followRedirect(url: string): boolean {
   const safe = agentRedirectUrl(url);
@@ -65,6 +65,7 @@ type Loaded =
   | { readonly status: "invalid"; readonly message: string }
   | { readonly status: "ready"; readonly details: AuthMcpApprovalDetails };
 
+const UNREACHABLE = msg("Could not reach this environment. Try again.");
 const isApprovalError = Schema.is(AuthMcpApprovalError);
 
 export type McpApprovalAnswer<A> =
@@ -99,16 +100,11 @@ function runApproval<A>(
       Effect.catch((error) =>
         Effect.succeed<McpApprovalAnswer<A>>({
           kind: "error",
-          message: isApprovalError(error)
-            ? error.message
-            : currentTranslator()("shellDevice.authUnreachable"),
+          message: isApprovalError(error) ? error.message : m(UNREACHABLE),
         }),
       ),
     ),
-  ).catch((): McpApprovalAnswer<A> => ({
-    kind: "error",
-    message: currentTranslator()("shellDevice.authUnreachable"),
-  }));
+  ).catch((): McpApprovalAnswer<A> => ({ kind: "error", message: m(UNREACHABLE) }));
 }
 
 /** This environment's own page, approving with a code or this browser's session. */
@@ -152,7 +148,8 @@ export function McpConsent({
   readonly environmentLabel?: string | undefined;
   readonly footer?: ReactNode;
 }) {
-  const t = useT();
+  const gt = useGT();
+  const messages = useMessages();
   const [loaded, setLoaded] = useState<Loaded>({ status: "loading" });
   const [requestedAccess, setAccess] = useState<AuthMcpClientAccess | null>(null);
   const [pairingCode, setPairingCode] = useState("");
@@ -174,8 +171,9 @@ export function McpConsent({
     void transport.load(authorization).then((answer) => {
       if (cancelled) return;
       if (answer.kind === "redirect") {
-        if (!followRedirect(answer.url))
-          setLoaded({ status: "invalid", message: unsafeRedirectMessage() });
+        if (!followRedirect(answer.url)) {
+          setLoaded({ status: "invalid", message: m(UNSAFE_REDIRECT) });
+        }
         return;
       }
       setLoaded(
@@ -224,8 +222,8 @@ export function McpConsent({
       answer.kind === "error"
         ? answer.message
         : answer.kind === "redirect"
-          ? unsafeRedirectMessage()
-          : currentTranslator()("shellDevice.authSignInNotContinued"),
+          ? messages(UNSAFE_REDIRECT)
+          : gt("The sign-in could not continue."),
     );
   };
 
@@ -233,8 +231,8 @@ export function McpConsent({
     return (
       <StandalonePage>
         <ConnectAgentHeading
-          title={t("shellDevice.authCheckingRequest")}
-          description={t("shellDevice.authCheckingRequestDescription")}
+          title={gt("Checking the sign-in request")}
+          description={gt("One moment while this environment verifies the agent's request.")}
         />
         <Spinner className="mt-6" size="lg" tone="muted" />
       </StandalonePage>
@@ -245,11 +243,11 @@ export function McpConsent({
     return (
       <StandalonePage>
         <ConnectAgentHeading
-          title={currentTranslator()("shellDevice.authSignInCannotContinue")}
+          title={gt("This sign-in cannot continue")}
           description={loaded.message}
         />
         <p className="mt-4 text-sm text-muted-foreground">
-          {currentTranslator()("shellDevice.authCloseAndRestart")}
+          <T>Close this page and start the sign-in again from your agent.</T>
         </p>
         {footer}
       </StandalonePage>
@@ -269,46 +267,62 @@ export function McpConsent({
   return (
     <StandalonePage>
       <ConnectAgentHeading
-        title={t("shellDevice.authConnectClient", { name: details.clientName })}
+        title={gt("Connect {app}", { app: details.clientName })}
         description={
-          <Trans
-            k={
-              environmentLabel
-                ? "shellDevice.authAgentWantsThreadsLabeled"
-                : "shellDevice.authAgentWantsThreads"
-            }
-            params={{ host: details.environmentHost, label: environmentLabel ?? "" }}
-            components={{
-              // oxlint-disable-next-line react/no-unstable-nested-components -- Trans invokes this render callback directly.
-              host: (children) => <span className="font-medium text-foreground">{children}</span>,
-            }}
-          />
+          environmentLabel ? (
+            <T>
+              This agent wants to use the threads in every project on{" "}
+              <span className="font-medium text-foreground">
+                <Var>{environmentLabel}</Var>
+              </span>{" "}
+              (<Var>{details.environmentHost}</Var>).
+            </T>
+          ) : (
+            <T>
+              This agent wants to use the threads in every project on{" "}
+              <span className="font-medium text-foreground">
+                <Var>{environmentLabel ?? details.environmentHost}</Var>
+              </span>
+              .
+            </T>
+          )
         }
       />
       <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm">
-        <dt className="text-muted-foreground">{t("shellDevice.authAppLabel")}</dt>
+        <dt className="text-muted-foreground">
+          <T context="the app requesting access">App</T>
+        </dt>
         <dd className="min-w-0 break-words">
-          {details.clientName}{" "}
-          <span className="text-muted-foreground">{t("shellDevice.authNameSetByApp")}</span>
+          <T>
+            <Var>{details.clientName}</Var>{" "}
+            <span className="text-muted-foreground">· name set by the app</span>
+          </T>
         </dd>
-        <dt className="text-muted-foreground">{t("shellDevice.authAccessGoesTo")}</dt>
+        <dt className="text-muted-foreground">
+          <T>Access goes to</T>
+        </dt>
         <dd className="min-w-0 break-words font-medium">
-          {details.redirectHost}
           {redirectsToThisComputer(details.redirectHost) ? (
-            <span className="font-normal text-muted-foreground">
-              {" "}
-              {t("shellDevice.authRedirectThisComputer")}
-            </span>
+            <T>
+              <Var>{details.redirectHost}</Var>
+              <span className="font-normal text-muted-foreground">
+                {" "}
+                on the computer that opened this page
+              </span>
+            </T>
           ) : (
-            <span className="font-normal text-muted-foreground">
-              {" "}
-              {t("shellDevice.authRedirectWhoeverRuns")}
-            </span>
+            <T>
+              <Var>{details.redirectHost}</Var>
+              <span className="font-normal text-muted-foreground">
+                {" "}
+                · whoever runs it gets this access
+              </span>
+            </T>
           )}
         </dd>
       </dl>
       <p className="mt-2 text-xs text-muted-foreground">
-        {t("shellDevice.authOnlyApproveJustStarted")}
+        <T>Only approve a sign-in you just started.</T>
       </p>
 
       <form
@@ -321,7 +335,7 @@ export function McpConsent({
         {acceptsCode ? (
           <div className="space-y-2">
             <label className="text-sm font-medium" htmlFor="connect-agent-pairing-code">
-              {t("shellDevice.authPairingCodeLabel")}
+              <T>Sign-in code</T>
             </label>
             <Input
               id="connect-agent-pairing-code"
@@ -331,31 +345,30 @@ export function McpConsent({
               disabled={pending !== null}
               nativeInput
               onChange={(event) => setPairingCode(event.currentTarget.value)}
-              placeholder={t("shellDevice.authPairingCodePlaceholder")}
+              placeholder={gt("Paste a code")}
               spellCheck={false}
               value={pairingCode}
             />
             <p className="text-xs text-muted-foreground">
-              <Trans
-                k="shellDevice.authPairingCodeHelp"
-                components={{
-                  // oxlint-disable-next-line react/no-unstable-nested-components -- Trans invokes this render callback directly.
-                  code: (children) => <code>{children}</code>,
-                }}
-              />
+              <T>
+                Get one from Use T3 Code in another app (MCP), Settings → Sharing & access, or{" "}
+                <code>t3 auth pairing create</code> on this machine.
+              </T>
             </p>
           </div>
         ) : null}
 
         {codeAccess ? (
           <p className="text-sm">
-            <span className="text-muted-foreground">{t("shellDevice.authAccessHeading")}</span>{" "}
-            <span className="font-medium">{t(accessConfig[codeAccess].labelKey)}</span>
+            <span className="text-muted-foreground">
+              <T context="access level">Access</T>
+            </span>{" "}
+            <span className="font-medium">{messages(accessConfig[codeAccess].label)}</span>
           </p>
         ) : (
           <div className="space-y-2">
             <span id="connect-agent-access-label" className="text-sm font-medium">
-              {t("shellDevice.authAccessLabel")}
+              <T>What it may do</T>
             </span>
             <RadioGroup
               aria-labelledby="connect-agent-access-label"
@@ -367,11 +380,16 @@ export function McpConsent({
                   key={option}
                   access={option}
                   selected={option === access}
-                  disabledReason={ceilingReason(details, option)}
+                  disabledReason={ceilingReason(details, option, messages)}
                 />
               ))}
             </RadioGroup>
-            <p className="text-xs text-muted-foreground">{t("shellDevice.authAccessNote")}</p>
+            <p className="text-xs text-muted-foreground">
+              <T>
+                Beyond read only, it can start, message and stop threads, and none of them can run
+                with more than the mode you pick.
+              </T>
+            </p>
           </div>
         )}
 
@@ -384,12 +402,10 @@ export function McpConsent({
         <div className="flex flex-wrap gap-2">
           <Button disabled={!canApprove} type="submit">
             {pending === "approve"
-              ? t("shellDevice.authApproving")
+              ? gt("Approving…")
               : approveLevel === null
-                ? t("shellDevice.authChooseAccess")
-                : t("shellDevice.authApproveLevel", {
-                    level: t(accessConfig[approveLevel].labelKey),
-                  })}
+                ? gt("Choose what it may do")
+                : gt("Approve {level}", { level: messages(accessConfig[approveLevel].label) })}
           </Button>
           <Button
             disabled={pending !== null}
@@ -397,7 +413,7 @@ export function McpConsent({
             type="button"
             variant="outline"
           >
-            {pending === "deny" ? t("shellDevice.authDenying") : t("shellDevice.authDeny")}
+            {pending === "deny" ? gt("Denying…") : gt("Deny")}
           </Button>
         </div>
       </form>
@@ -413,24 +429,24 @@ function ConnectAgentHeading({
   readonly title: string;
   readonly description: ReactNode;
 }) {
-  const t = useT();
+  const gt = useGT();
   return (
-    <StandalonePageHeader
-      context={t("shellDevice.authAgentSignIn")}
-      title={title}
-      description={description}
-    />
+    <StandalonePageHeader context={gt("Agent sign-in")} title={title} description={description} />
   );
 }
 
 /** Why a managed policy keeps `access` from being granted, or undefined when it may be. */
-function ceilingReason(details: AuthMcpApprovalDetails, access: AuthMcpClientAccess) {
+function ceilingReason(
+  details: AuthMcpApprovalDetails,
+  access: AuthMcpClientAccess,
+  resolve: MessageResolver,
+) {
   const ceiling = details.runtimeModeCeiling;
   return ceiling === undefined ||
     access === "read-only" ||
     !isRuntimeModeAbove(access, ceiling.maxRuntimeMode)
     ? undefined
-    : managedRuntimeModeCeilingMessage(ceiling.organization, ceiling.maxRuntimeMode);
+    : managedRuntimeModeCeilingMessage(ceiling.organization, ceiling.maxRuntimeMode, resolve);
 }
 
 /** One access level in a radio group; `description` replaces the level's own, null hides it. */
@@ -445,10 +461,11 @@ export function AccessOption({
   readonly disabledReason: string | undefined;
   readonly description?: string | null;
 }) {
-  const t = useT();
-  const { labelKey, descriptionKey, icon: Icon } = accessConfig[access];
-  const label = t(labelKey);
-  const detail = disabledReason ?? (description === undefined ? t(descriptionKey) : description);
+  const messages = useMessages();
+  const { label, icon: Icon } = accessConfig[access];
+  const detail =
+    disabledReason ??
+    (description === undefined ? messages(accessConfig[access].description) : description);
   return (
     <RadioPrimitive.Root
       value={access}
@@ -469,7 +486,7 @@ export function AccessOption({
         )}
       />
       <span className="min-w-0">
-        <span className="block text-sm font-medium text-foreground">{label}</span>
+        <span className="block text-sm font-medium text-foreground">{messages(label)}</span>
         {detail === null ? null : (
           <span className="block text-xs text-muted-foreground">{detail}</span>
         )}

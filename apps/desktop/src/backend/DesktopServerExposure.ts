@@ -26,8 +26,6 @@ import * as DesktopManagedPolicy from "../app/DesktopManagedPolicy.ts";
 import * as DesktopAppSettings from "../settings/DesktopAppSettings.ts";
 import * as DesktopConfig from "../app/DesktopConfig.ts";
 import * as DesktopNetworkInterfaces from "./DesktopNetworkInterfaces.ts";
-import type { Translate } from "@t3tools/client-runtime/i18n";
-import { currentDesktopTranslator } from "../i18n/desktopTranslator.ts";
 import { resolveTailscaleAdvertisedEndpoints } from "./tailscaleEndpointProvider.ts";
 
 const TAILSCALE_STATUS_CACHE_TTL = Duration.seconds(60);
@@ -48,22 +46,21 @@ interface DesktopAdvertisedEndpointInput {
   readonly port: number;
   readonly exposure: ResolvedDesktopServerExposure;
   readonly customHttpsEndpointUrls?: readonly string[];
-  readonly translate: Translate;
 }
 
 const DESKTOP_CORE_ENDPOINT_PROVIDER: AdvertisedEndpointProvider = {
   id: "desktop-core",
-  label: "Desktop", // i18n-ignore: product name, the same word in Czech
+  label: "Desktop",
   kind: "core",
   isAddon: false,
 };
 
-const desktopManualEndpointProvider = (translate: Translate): AdvertisedEndpointProvider => ({
+const DESKTOP_MANUAL_ENDPOINT_PROVIDER: AdvertisedEndpointProvider = {
   id: "manual",
-  label: translate("desktop.exposureManualProvider"),
+  label: "Manual",
   kind: "manual",
   isAddon: false,
-});
+};
 
 const normalizeOptionalHost = (value: string | undefined): string | undefined => {
   const normalized = value?.trim();
@@ -155,11 +152,10 @@ const createDesktopEndpoint = (
 
 const createManualEndpoint = (
   input: Omit<CreateAdvertisedEndpointInput, "provider" | "source">,
-  translate: Translate,
 ): AdvertisedEndpoint =>
   createAdvertisedEndpoint({
     ...input,
-    provider: desktopManualEndpointProvider(translate),
+    provider: DESKTOP_MANUAL_ENDPOINT_PROVIDER,
     source: "user",
   });
 
@@ -169,11 +165,11 @@ const resolveDesktopCoreAdvertisedEndpoints = (
   const endpoints: AdvertisedEndpoint[] = [
     createDesktopEndpoint({
       id: `desktop-loopback:${input.port}`,
-      label: input.translate("desktop.exposureThisMachine"),
+      label: "This machine",
       httpBaseUrl: input.exposure.localHttpUrl,
       reachability: "loopback",
       status: "available",
-      description: input.translate("desktop.exposureLoopbackDescription"),
+      description: "Loopback endpoint for this desktop app.",
     }),
   ];
 
@@ -181,12 +177,12 @@ const resolveDesktopCoreAdvertisedEndpoints = (
     endpoints.push(
       createDesktopEndpoint({
         id: `desktop-lan:${input.exposure.endpointUrl}`,
-        label: input.translate("desktop.exposureLocalNetwork"),
+        label: "Local network",
         httpBaseUrl: input.exposure.endpointUrl,
         reachability: "lan",
         status: "available",
         isDefault: true,
-        description: input.translate("desktop.exposureLocalNetworkDescription"),
+        description: "Reachable from devices on the same network.",
       }),
     );
   }
@@ -195,24 +191,17 @@ const resolveDesktopCoreAdvertisedEndpoints = (
     try {
       const isHttpsEndpoint = isHttpsEndpointUrl(customEndpointUrl);
       endpoints.push(
-        createManualEndpoint(
-          {
-            id: `manual:${customEndpointUrl}`,
-            label: input.translate(
-              isHttpsEndpoint ? "desktop.exposureCustomHttps" : "desktop.exposureCustomEndpoint",
-            ),
-            httpBaseUrl: customEndpointUrl,
-            reachability: "public",
-            ...(isHttpsEndpoint ? ({ hostedHttpsCompatibility: "compatible" } as const) : {}),
-            status: "unknown",
-            description: input.translate(
-              isHttpsEndpoint
-                ? "desktop.exposureCustomHttpsDescription"
-                : "desktop.exposureCustomEndpointDescription",
-            ),
-          },
-          input.translate,
-        ),
+        createManualEndpoint({
+          id: `manual:${customEndpointUrl}`,
+          label: isHttpsEndpoint ? "Custom HTTPS" : "Custom endpoint",
+          httpBaseUrl: customEndpointUrl,
+          reachability: "public",
+          ...(isHttpsEndpoint ? ({ hostedHttpsCompatibility: "compatible" } as const) : {}),
+          status: "unknown",
+          description: isHttpsEndpoint
+            ? "User-configured HTTPS endpoint for this desktop backend."
+            : "User-configured endpoint for this desktop backend.",
+        }),
       );
     } catch {}
   }
@@ -619,7 +608,6 @@ export const make = Effect.gen(function* () {
       port: state.port,
       exposure: toResolvedExposure(state),
       customHttpsEndpointUrls: config.desktopHttpsEndpointUrls,
-      translate: currentDesktopTranslator(),
     });
 
     // Spawning Mac App Store Tailscale can prompt for TCC access even when exposure is disabled.
@@ -632,7 +620,6 @@ export const make = Effect.gen(function* () {
       serveEnabled: state.tailscaleServeEnabled,
       servePort: state.tailscaleServePort,
       networkInterfaces: currentNetworkInterfaces,
-      translate: currentDesktopTranslator(),
       readStatus: Cache.get(
         tailscaleStatusCache,
         tailscaleIpv4AddressKey(currentNetworkInterfaces),

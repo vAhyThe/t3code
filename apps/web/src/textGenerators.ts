@@ -1,6 +1,6 @@
+import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import { useAtomValue } from "@effect/atom-react";
 import { providerClients } from "@t3tools/client-runtime/provider-clients";
-import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import {
   type EnvironmentId,
   type ModelSelection,
@@ -15,6 +15,7 @@ import {
   type TextGeneratorModel,
 } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
+import { msg, useMessages } from "gt-react";
 import * as Option from "effect/Option";
 import { AsyncResult, Atom } from "effect/reactivity";
 
@@ -23,6 +24,7 @@ import {
   type ProviderInstanceEntry,
   providerInstanceEntriesFor,
 } from "./providerInstances";
+import { m, type MessageResolver } from "./i18n/messages";
 import { appAtomRegistry } from "./rpc/atomRegistry";
 import { formatEnvironmentQueryError } from "./state/query";
 import { serverEnvironment } from "./state/server";
@@ -36,30 +38,36 @@ export interface TextGeneratorPreset {
 }
 
 export const TEXT_GENERATOR_PRESETS: ReadonlyArray<TextGeneratorPreset> = [
-  // i18n-ignore: brand name
   { id: "openai", label: "OpenAI", kind: "openaiCompatible", baseUrl: "https://api.openai.com/v1" },
   {
     id: "openrouter",
-    label: "OpenRouter", // i18n-ignore: brand name
+    label: "OpenRouter",
     kind: "openaiCompatible",
     baseUrl: "https://openrouter.ai/api/v1",
   },
   {
     id: "anthropic",
-    label: "Anthropic", // i18n-ignore: brand name
+    label: "Anthropic",
     kind: "anthropic",
     baseUrl: "https://api.anthropic.com/v1",
   },
-  // i18n-ignore: saved generators fall back to this label outside React, so it stays in English
-  { id: "custom", label: "Custom (OpenAI-compatible)", kind: "openaiCompatible", baseUrl: "" },
+  {
+    id: "custom",
+    label: msg("Custom (OpenAI-compatible)"),
+    kind: "openaiCompatible",
+    baseUrl: "",
+  },
 ];
 
-export function textGeneratorDisplayName(config: TextGeneratorConfig): string {
+export function textGeneratorDisplayName(
+  config: TextGeneratorConfig,
+  resolve: MessageResolver = m,
+): string {
   if (config.label) return config.label;
   const preset = TEXT_GENERATOR_PRESETS.find(
     (candidate) => candidate.baseUrl === config.baseUrl && candidate.kind === config.kind,
   );
-  if (preset) return preset.label;
+  if (preset) return resolve(preset.label);
   try {
     return new URL(config.baseUrl).host;
   } catch {
@@ -127,20 +135,12 @@ const textGeneratorModelsAtom = Atom.family((key: string) => {
   return Atom.make((get) => {
     // Read again after a refresh; the server's cache already holds the new list by then.
     get(refreshCountAtom(`${environmentId}:${id}`));
-    return Effect.promise(() =>
-      runAtomCommand(
-        get.registry,
-        serverEnvironment.listTextGeneratorModels,
-        { environmentId, input: { id } },
-        { reportFailure: false },
-      ),
-    ).pipe(
-      Effect.flatMap((result) =>
-        result._tag === "Success"
-          ? Effect.succeed(result.value.models)
-          : Effect.fail(formatEnvironmentQueryError(result.cause)),
-      ),
-    );
+    return serverEnvironment.listTextGeneratorModels
+      .run(get.registry, { environmentId, input: { id } })
+      .pipe(
+        Effect.map((result) => result.models),
+        Effect.catchCause((cause) => Effect.fail(formatEnvironmentQueryError(cause))),
+      );
   }).pipe(Atom.setIdleTTL(5 * 60_000), Atom.withLabel(`text-generator-models:${key}`));
 });
 
@@ -243,6 +243,7 @@ function textGeneratorSnapshot(
   config: TextGeneratorConfig,
   result: AsyncResult.AsyncResult<ReadonlyArray<TextGeneratorModel>, string>,
   selectedModels: ReadonlyArray<string>,
+  resolve: MessageResolver,
 ): ServerProvider {
   const discovered = AsyncResult.isSuccess(result) ? result.value.map(toProviderModel) : [];
   const missing = [...new Set(selectedModels)]
@@ -257,7 +258,7 @@ function textGeneratorSnapshot(
   return {
     instanceId: id,
     driver: textGeneratorBrand(config),
-    displayName: textGeneratorDisplayName(config),
+    displayName: textGeneratorDisplayName(config, resolve),
     supportsTextGeneration: true,
     enabled: config.enabled,
     installed: true,
@@ -291,6 +292,7 @@ export function useTextGenerationTargets(input: {
   readonly entries: ReadonlyArray<ProviderInstanceEntry>;
 } {
   const { environmentId, settings } = input;
+  const resolve = useMessages();
   const generators =
     environmentId === null
       ? []
@@ -322,6 +324,7 @@ export function useTextGenerationTargets(input: {
       input.selections.flatMap((selection) =>
         selection?.instanceId === id && selection.model ? [selection.model] : [],
       ),
+      resolve,
     ),
   );
   const providers = input.providers.filter(

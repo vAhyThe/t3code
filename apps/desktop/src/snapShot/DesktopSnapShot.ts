@@ -38,7 +38,6 @@ import * as Semaphore from "effect/Semaphore";
 
 import * as Electron from "electron";
 
-import { currentDesktopTranslator } from "../i18n/desktopTranslator.ts";
 import * as DesktopEnvironment from "../app/DesktopEnvironment.ts";
 import * as DesktopClientSettings from "../settings/DesktopClientSettings.ts";
 import * as DesktopWindow from "../window/DesktopWindow.ts";
@@ -147,23 +146,23 @@ export class DesktopSnapShotError extends Schema.TaggedError<DesktopSnapShotErro
   override get message(): string {
     switch (this.operation) {
       case "list-pending":
-        return currentDesktopTranslator()("desktop.snapShotErrListPending");
+        return "Could not list pending snapshots.";
       case "read":
-        return currentDesktopTranslator()("desktop.snapShotErrRead");
+        return "Could not read the snapshot.";
       case "acknowledge":
-        return currentDesktopTranslator()("desktop.snapShotErrAcknowledge");
+        return "Could not remove the snapshot.";
       case "unsupported":
-        return currentDesktopTranslator()("desktop.snapShotErrUnsupported");
+        return "SnapShots are not supported here.";
       case "disabled":
-        return currentDesktopTranslator()("desktop.snapShotErrDisabled");
+        return "Enable SnapShots in Settings first.";
       case "no-window-selected":
-        return currentDesktopTranslator()("desktop.snapShotErrNoWindow");
+        return "No window was selected.";
       case "window-unavailable":
         return "The active window is not available for capture.";
       case "setup-required":
         return "Finish SnapShot setup in Settings → SnapShots.";
       case "capture":
-        return currentDesktopTranslator()("desktop.snapShotErrCapture");
+        return "Could not capture the active window.";
     }
   }
 }
@@ -262,27 +261,26 @@ export class DesktopSnapShotSetupError extends Schema.TaggedError<DesktopSnapSho
     }
     if (this.action === "preview-config" || this.action === "apply-config") {
       if (this.reason === "unsupported-session")
-        return currentDesktopTranslator()("desktop.snapShotConfigUnsupportedSession");
+        return "Config setup requires a Niri or Hyprland session.";
       return this.action === "preview-config"
-        ? currentDesktopTranslator()("desktop.snapShotConfigPrepareFailed")
-        : currentDesktopTranslator()("desktop.snapShotConfigSaveFailed");
+        ? "Couldn't prepare your capture shortcut changes."
+        : "Couldn't save your capture shortcut.";
     }
     const kde = this.action === "install-kde-helper" || this.action === "remove-kde-helper";
     const hyprland =
       this.action === "install-hyprland-helper" || this.action === "remove-hyprland-helper";
     if (this.reason === "unsupported-session")
       return hyprland
-        ? currentDesktopTranslator()("desktop.snapShotHelperWaylandHyprland")
+        ? "Helper setup requires a Hyprland Wayland session outside a sandbox."
         : kde
-          ? currentDesktopTranslator()("desktop.snapShotHelperWaylandKde")
-          : currentDesktopTranslator()("desktop.snapShotExtensionWaylandGnome");
-    if (this.reason === "shortcut-permissions")
-      return currentDesktopTranslator()("desktop.snapShotShortcutPermissionsFailed");
+          ? "Helper setup requires a KDE Plasma Wayland session outside a sandbox."
+          : "Extension setup requires a GNOME Wayland session outside a sandbox.";
+    if (this.reason === "shortcut-permissions") return "Could not open shortcut permissions.";
     return hyprland
-      ? currentDesktopTranslator()("desktop.snapShotSetupHyprlandFailed")
+      ? "Could not set up Hyprland capture."
       : kde
-        ? currentDesktopTranslator()("desktop.snapShotSetupKdeFailed")
-        : currentDesktopTranslator()("desktop.snapShotSetupGnomeFailed");
+        ? "Could not set up KDE capture."
+        : "Could not set up the GNOME extension.";
   }
 }
 
@@ -361,7 +359,7 @@ function snapShotAppName(
   sourceName: string,
 ): string {
   const appName =
-    active?.owner.name.trim() || linuxWindow?.appName.trim() || sourceName.trim() || "Window"; // i18n-ignore: fallback name saved with the snapshot
+    active?.owner.name.trim() || linuxWindow?.appName.trim() || sourceName.trim() || "Window";
   if (active?.platform !== "windows") return appName;
   return appName.replace(/\.exe$/i, "").trim() || appName;
 }
@@ -529,7 +527,7 @@ async function captureSource({
         linuxFeedback = snapshot.feedback;
         if (linuxFeedback) onLinuxFeedback(linuxFeedback);
         linuxWindow = snapshot.window;
-        source = { name: linuxWindow?.title || "Active window" }; // i18n-ignore: fallback name saved with the snapshot
+        source = { name: linuxWindow?.title || "Active window" };
         png = snapshot.png;
       } else {
         const [selected] = await Electron.desktopCapturer.getSources({
@@ -747,16 +745,13 @@ function probeGlobalShortcut(accelerator: string): DesktopSnapShotShortcutAvaila
     if (!Electron.globalShortcut.register(accelerator, () => undefined)) {
       return {
         available: false,
-        message: currentDesktopTranslator()("desktop.snapShotShortcutTaken"),
+        message: "This shortcut is already used by the system or another app.",
       };
     }
     Electron.globalShortcut.unregister(accelerator);
     return { available: true, message: null };
   } catch {
-    return {
-      available: false,
-      message: currentDesktopTranslator()("desktop.snapShotShortcutRegisterFailed"),
-    };
+    return { available: false, message: "The system could not register this shortcut." };
   }
 }
 
@@ -995,7 +990,7 @@ export const make = Effect.gen(function* () {
           capturedAt,
           appName:
             boundedSnapShotString(snapShotAppName(active, linuxWindow, source.name), 255) ??
-            "Window", // i18n-ignore: fallback name saved with the snapshot
+            "Window",
           windowTitle:
             boundedSnapShotString(
               active?.title.trim() || linuxWindow?.title.trim() || source.name,
@@ -1067,21 +1062,18 @@ export const make = Effect.gen(function* () {
   ) {
     const mode = captureMode(environment.platform);
     if (mode === "unavailable") {
-      return {
-        available: false,
-        message: currentDesktopTranslator()("desktop.snapShotUnsupportedPlatform"),
-      };
+      return { available: false, message: "SnapShots are not supported on this platform." };
     }
     if (mode === "portal" && niriSocketPath()) {
       return {
         available: false,
-        message: currentDesktopTranslator()("desktop.snapShotNiriConfig"),
+        message: "Configure the capture shortcut in your Niri config, not in T3 Code.",
       };
     }
     if (mode === "portal" && isHyprlandCaptureSession()) {
       return {
         available: false,
-        message: currentDesktopTranslator()("desktop.snapShotHyprlandConfig"),
+        message: "Change the capture binding in your Hyprland config, then save it.",
       };
     }
     if (isModifierPairShortcut(shortcut)) {
@@ -1118,14 +1110,11 @@ export const make = Effect.gen(function* () {
         Effect.match({
           onSuccess: () => ({
             available: true,
-            message: currentDesktopTranslator()("desktop.snapShotPortalConfirm"),
+            message: "Your desktop will confirm this shortcut when you save it.",
           }),
           onFailure: (error) => ({
             available: false,
-            message:
-              error.cause instanceof Error
-                ? error.cause.message
-                : currentDesktopTranslator()("desktop.snapShotUnsupportedShortcut"),
+            message: error.cause instanceof Error ? error.cause.message : "Unsupported shortcut.",
           }),
         }),
       );
@@ -1204,8 +1193,8 @@ export const make = Effect.gen(function* () {
         message:
           mode === "unavailable"
             ? environment.platform === "linux"
-              ? currentDesktopTranslator()("desktop.snapShotRequiresWayland")
-              : currentDesktopTranslator()("desktop.snapShotUnsupportedPlatform")
+              ? "SnapShots require a Wayland session. X11 capture is not supported."
+              : "SnapShots are not supported on this platform."
             : null,
       });
       return;
@@ -1255,8 +1244,8 @@ export const make = Effect.gen(function* () {
         shortcutConfigPath: niriCaptureConfigPath(home),
         shortcutActionRegistered: registered,
         shortcutMessage: registered
-          ? currentDesktopTranslator()("desktop.snapShotNiriShortcutSetUp")
-          : currentDesktopTranslator()("desktop.snapShotNiriEndpointBusy"),
+          ? "Set up the shortcut to add it to your Niri config."
+          : "Could not start the Niri capture endpoint. Another T3 Code instance may be using it.",
         message: null,
       });
       return;
@@ -1640,7 +1629,7 @@ export const make = Effect.gen(function* () {
                   message:
                     error.cause instanceof Error
                       ? error.cause.message
-                      : currentDesktopTranslator()("desktop.snapShotCaptureCheckFailed"),
+                      : "Could not check desktop capture support. Check your desktop session and try again.",
                 }),
               ),
             )

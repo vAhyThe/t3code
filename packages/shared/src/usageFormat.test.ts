@@ -183,7 +183,7 @@ describe("hourly usage formatting", () => {
 
   it("adds the year to a short day only when asked", () => {
     expect(formatDayShort("2025-03-01")).toBe("Mar 1");
-    expect(formatDayShort("2025-03-01", true)).toBe("Mar 1, 2025");
+    expect(formatDayShort("2025-03-01", undefined, true)).toBe("Mar 1, 2025");
   });
 
   it("degrades an unknown resolved zone to UTC instead of crashing", () => {

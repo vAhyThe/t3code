@@ -1,8 +1,8 @@
+import { useGT } from "gt-react";
 import type { ReactNode } from "react";
 import { Smartphone } from "lucide-react";
 
 import { Spinner } from "~/components/ui/spinner";
-import { useT } from "~/i18n/I18nProvider";
 
 export function DeviceLoadingView(props: {
   readonly name: string;
@@ -12,7 +12,7 @@ export function DeviceLoadingView(props: {
   readonly error?: boolean;
   readonly children?: ReactNode;
 }) {
-  const t = useT();
+  const gt = useGT();
   return (
     <div
       role={props.error ? "alert" : "status"}
@@ -38,8 +38,8 @@ export function DeviceLoadingView(props: {
             className="flex w-24 gap-1"
             aria-label={
               props.stage === "opening"
-                ? t("shellDevice.deviceStepOpen")
-                : t("shellDevice.deviceStepConnectVideo")
+                ? gt("Step 1 of 2: open device")
+                : gt("Step 2 of 2: connect video")
             }
           >
             <span className="h-1 flex-1 rounded-full bg-foreground/60" />

@@ -1,6 +1,3 @@
-import { createTranslator } from "@t3tools/client-runtime/i18n";
-import { settingsSearchTitles } from "./settingsSearch";
-
 import { describe, expect, it, vi } from "vite-plus/test";
 import {
   EnvironmentId,
@@ -9,6 +6,7 @@ import {
 } from "@t3tools/contracts";
 import { UNKNOWN_SOURCE_CONTROL_CLIENT } from "@t3tools/client-runtime/source-control-clients";
 import * as Schema from "effect/Schema";
+import { decodeMsg } from "gt-react";
 
 import {
   filterAvailableSettingsSearchItems,
@@ -339,7 +337,7 @@ describe("source control host search items", () => {
 
   it("lists a host by its label, its keywords, and its settings fields", () => {
     const items = sourceControlHostSearchItems([UNKNOWN_SOURCE_CONTROL_CLIENT, definition]);
-    expect(items.map((item) => item.title)).toEqual(["Example credentials"]);
+    expect(items.map((item) => decodeMsg(item.title))).toEqual(["Example credentials"]);
     expect(searchSettings("sample apitoken", items).map((item) => item.id)).toEqual([
       sourceControlHostSettingsSearchId("example"),
     ]);
@@ -359,7 +357,7 @@ describe("source control host search items", () => {
         },
       },
     ]);
-    expect(items.map((item) => item.title)).toEqual(["Example accounts and token"]);
+    expect(items.map((item) => decodeMsg(item.title))).toEqual(["Example accounts and token"]);
     expect(searchSettings("ex switch accounts", items)).toHaveLength(1);
   });
 
@@ -395,18 +393,5 @@ describe("movedSettingsPath", () => {
     expect(movedSettingsPath("/settings/projects", "project-defaults")).toBeNull();
     expect(movedSettingsPath("/settings/connections", "remote-environments")).toBeNull();
     expect(movedSettingsPath("/settings/appearance", "theme")).toBeNull();
-  });
-});
-
-describe("searchSettings with a translated interface", () => {
-  const czech = createTranslator("cs");
-
-  it.each(["zkratky", "keybindings"])("finds Keybindings by %s in Czech", (query) => {
-    expect(searchSettings(query, SETTINGS_SEARCH_ITEMS, czech)[0]?.id).toBe("keybindings");
-  });
-
-  it("shows the translated title first", () => {
-    const item = SETTINGS_SEARCH_ITEMS.find((candidate) => candidate.id === "keybindings")!;
-    expect(settingsSearchTitles(item, czech)).toEqual(["Klávesové zkratky", "Keybindings"]);
   });
 });

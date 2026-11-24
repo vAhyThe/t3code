@@ -1,4 +1,3 @@
-import { currentTranslator } from "~/i18n/I18nProvider";
 import {
   DESKTOP_PREVIEW_RECORDING_CAPTURE_TRIGGER,
   PreviewCaptureFailure,
@@ -105,10 +104,7 @@ export class BrowserRecordingOperationError extends Schema.TaggedError<BrowserRe
       return (
         "Unable to start the preview video source. Make sure the capture host is unlocked " +
         "and its display is on, then retry. " +
-        currentTranslator()("settingsD.modeWithLabel", {
-          mode: captureCause.name,
-          label: captureCause.message,
-        })
+        `${captureCause.name}: ${captureCause.message}`
       );
     }
     return `Browser recording operation ${this.operation} failed for tab ${this.tabId}.`;

@@ -7,6 +7,7 @@ import {
   type EnvironmentId,
   type ServerProvider,
 } from "@t3tools/contracts";
+import { T, useGT } from "gt-react";
 import { useState, type ReactNode } from "react";
 import { usesChatGptSharing } from "@t3tools/shared/usageLimits";
 
@@ -20,7 +21,6 @@ import { Input } from "../ui/input";
 import { WizardFooter, WizardHeader, WizardPanel, WizardPopup } from "../ui/wizard";
 import { MultipleAccountsNote } from "./MultipleAccountsNote";
 import { SettingsRow } from "./settingsLayout";
-import { useT } from "../../i18n/I18nProvider";
 
 const CODEX_DRIVER_KIND = ProviderDriverKind.make("codex");
 
@@ -38,13 +38,14 @@ export function AddCodexAccountDialog({
     | undefined;
   readonly renderSetup: (instanceId: ProviderInstanceId, provider: ServerProvider) => ReactNode;
 }) {
-  const t = useT();
+  const gt = useGT();
   const canManageProviders = useEnvironmentScope(environmentId, AuthProvidersManageScope);
   const settings = useEnvironmentSettings(environmentId);
   const providers = useAtomValue(serverEnvironment.providersValueAtom(environmentId));
-  // i18n-ignore: atom command id and log label, not UI text
   const update = useAtomCommand(serverEnvironment.updateSettings, "Add ChatGPT account");
-  const [name, setName] = useState(t("settingsA.codexDefaultAccountName"));
+  const [name, setName] = useState(() =>
+    gt("Personal", { $context: "default name for a ChatGPT account" }),
+  );
   const displayName = `ChatGPT - ${name.trim()}`;
   const [instanceId, setInstanceId] = useState<ProviderInstanceId | null>(null);
   const [pending, setPending] = useState(false);
@@ -93,8 +94,10 @@ export function AddCodexAccountDialog({
     >
       <WizardPopup size="wide">
         <WizardHeader
-          title={instanceId ? displayName : t("settingsA.codexAddAccountTitle")}
-          description={t("settingsA.codexAddAccountDescription")}
+          title={instanceId ? displayName : gt("Add ChatGPT account")}
+          description={gt(
+            "Each account has its own Codex instance and sign-in. Choose the other account on the sign-in page.",
+          )}
         />
         <WizardPanel>
           {instanceId ? (
@@ -102,8 +105,8 @@ export function AddCodexAccountDialog({
               renderSetup(instanceId, provider)
             ) : (
               <SettingsRow
-                title={t("settingsA.codexRuntimeTitle")}
-                description={t("settingsA.codexRuntimePreparing")}
+                title={gt("Codex runtime")}
+                description={gt("Preparing managed setup.")}
               />
             )
           ) : (
@@ -116,15 +119,15 @@ export function AddCodexAccountDialog({
               }}
             >
               <SettingsRow
-                title={t("settingsA.codexAccountName")}
-                description={t("settingsA.codexAccountNameDescription")}
+                title={gt("Account name")}
+                description={gt("Shown in the provider list and model picker.")}
                 control={
                   <Input
-                    aria-label={t("settingsA.codexAccountName")}
+                    aria-label={gt("Account name")}
                     value={name}
                     disabled={pending}
                     onChange={(event) => setName(event.target.value)}
-                    placeholder={t("settingsA.codexAccountNamePlaceholder")}
+                    placeholder={gt("e.g. Personal or Work")}
                   />
                 }
               />
@@ -135,19 +138,19 @@ export function AddCodexAccountDialog({
         <WizardFooter>
           {instanceId ? (
             <Button variant="outline" onClick={onClose}>
-              {t("settingsA.codexFinishLater")}
+              <T>Finish later</T>
             </Button>
           ) : (
             <>
               <Button variant="outline" disabled={pending} onClick={onClose}>
-                {t("common.cancel")}
+                <T>Cancel</T>
               </Button>
               <Button
                 type="submit"
                 form="add-codex-account"
                 disabled={pending || !name.trim() || !canManageProviders}
               >
-                {pending ? t("settingsA.codexAddingAccount") : t("common.continue")}
+                {pending ? gt("Adding account…") : gt("Continue")}
               </Button>
             </>
           )}

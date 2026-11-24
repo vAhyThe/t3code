@@ -1,13 +1,13 @@
 import type { EnvironmentId } from "@t3tools/contracts";
 import type { SourceControlDefinition } from "@t3tools/client-runtime/source-control-clients";
 import * as Equal from "effect/Equal";
+import { T } from "gt-react";
 import { useState } from "react";
 
 import { useEnvironmentSettings } from "../../hooks/useSettings";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { Button } from "../ui/button";
-import { useT } from "~/i18n/I18nProvider";
 import { ProviderSettingsForm } from "./ProviderSettingsForm";
 
 export function SourceControlHostSettings({
@@ -21,13 +21,11 @@ export function SourceControlHostSettings({
   };
   readonly onSaved: () => void;
 }) {
-  const t = useT();
   const saved = useEnvironmentSettings(
     environmentId,
     (settings) => settings.sourceControlHosts[definition.kind],
   );
   const updateSettings = useAtomCommand(serverEnvironment.updateSettings, {
-    // i18n-ignore: internal command label, not shown on screen
     label: `save ${definition.label} settings`,
   });
   const [saving, setSaving] = useState(false);
@@ -71,7 +69,7 @@ export function SourceControlHostSettings({
               void save(Object.fromEntries(Object.keys(saved ?? {}).map((key) => [key, ""])))
             }
           >
-            {t("settingsD.remove")}
+            <T>Remove</T>
           </Button>
         </div>
       ) : null}

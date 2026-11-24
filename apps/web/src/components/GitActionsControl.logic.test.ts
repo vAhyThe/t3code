@@ -1,5 +1,3 @@
-import { createTranslator } from "@t3tools/client-runtime/i18n";
-import { localeStore } from "~/i18n/I18nProvider";
 import { SourceControlProviderKind, type VcsStatusResult } from "@t3tools/contracts";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 import { resolveAutoFeatureBranchName } from "@t3tools/shared/git";
@@ -7,7 +5,6 @@ import { assert, describe, it } from "vite-plus/test";
 import {
   buildMenuItems,
   type DefaultBranchConfirmableAction,
-  gitActionLabelText,
   hasUsableGitMenuContent,
   requiresDefaultBranchConfirmation,
   resolveChangesTotals,
@@ -308,13 +305,26 @@ describe("resolveChangesTotals", () => {
           hasWorkingTreeChanges: true,
           branchChanges: { baseRef: "main", insertions: 0, deletions: 0 },
           workingTree: {
-            files: [{ path: "a.ts", insertions: 5, deletions: 1 }],
+            files: [
+              { path: "a.ts", insertions: 4, deletions: 1 },
+              { path: "README.md", insertions: 1, deletions: 0 },
+            ],
             insertions: 5,
             deletions: 1,
           },
         }),
       ),
-      { insertions: 5, deletions: 1 },
+      {
+        insertions: 5,
+        deletions: 1,
+        breakdown: {
+          code: { additions: 4, deletions: 1 },
+          tests: { additions: 0, deletions: 0 },
+          mocks: { additions: 0, deletions: 0 },
+          generated: { additions: 0, deletions: 0 },
+          docs: { additions: 1, deletions: 0 },
+        },
+      },
     );
   });
 
@@ -330,7 +340,7 @@ describe("resolveChangesTotals", () => {
           },
         }),
       ),
-      { insertions: 20, deletions: 3, baseRef: "origin/master" },
+      { insertions: 20, deletions: 3, baseRef: "origin/master", breakdown: null },
     );
   });
 
@@ -353,15 +363,27 @@ describe("resolveChangesTotals", () => {
         ...source,
         files: [
           { path: "a.ts", previousPath: null, additions: 4, deletions: 1 },
-          { path: "b.ts", previousPath: null, additions: 2, deletions: 0 },
+          { path: "a.test.ts", previousPath: null, additions: 2, deletions: 0 },
         ],
       }),
-      { insertions: 6, deletions: 1, baseRef: "release" },
+      {
+        insertions: 6,
+        deletions: 1,
+        baseRef: "release",
+        breakdown: {
+          code: { additions: 4, deletions: 1 },
+          tests: { additions: 2, deletions: 0 },
+          mocks: { additions: 0, deletions: 0 },
+          generated: { additions: 0, deletions: 0 },
+          docs: { additions: 0, deletions: 0 },
+        },
+      },
     );
     assert.deepEqual(resolveChangesTotals(dirty, source), {
       insertions: 20,
       deletions: 3,
       baseRef: "main",
+      breakdown: null,
     });
   });
 
@@ -379,27 +401,4 @@ describe("resolveChangesTotals", () => {
       { insertions: 2, deletions: 0 },
     );
   });
-});
-
-it("keeps action identifiers stable while rendering Czech labels", () => {
-  const previousLocale = localeStore.getLocale();
-  localeStore.sync({ hydrated: true, preference: "cs" });
-  try {
-    const quick = resolveQuickAction(
-      status({ hasWorkingTreeChanges: true, hasPrimaryRemote: false, hasUpstream: false }),
-      false,
-    );
-    assert.strictEqual(quick.label, "Commit, push & PR");
-    const t = createTranslator("cs");
-    assert.strictEqual(
-      gitActionLabelText(t, quick.label),
-      t("pullRequest.gitCommitPushTerm", { term: "PR" }),
-    );
-    assert.strictEqual(
-      gitActionLabelText(t, "Create PR"),
-      t("pullRequest.gitCreateTerm", { term: "PR" }),
-    );
-  } finally {
-    localeStore.sync({ hydrated: true, preference: previousLocale });
-  }
 });

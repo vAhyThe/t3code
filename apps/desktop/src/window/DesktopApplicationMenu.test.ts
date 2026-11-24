@@ -1,11 +1,9 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
-import { ClientSettingsSchema } from "@t3tools/contracts";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
-import * as Schema from "effect/Schema";
 
 import type { DesktopUpdateCheckResult, DesktopUpdateState } from "@t3tools/contracts";
 import * as Electron from "electron";
@@ -21,12 +19,9 @@ import * as ElectronMenu from "../electron/ElectronMenu.ts";
 import * as DesktopApplicationMenu from "./DesktopApplicationMenu.ts";
 import * as DesktopConfig from "../app/DesktopConfig.ts";
 import * as DesktopEnvironment from "../app/DesktopEnvironment.ts";
-import * as DesktopClientSettings from "../settings/DesktopClientSettings.ts";
 import * as DesktopUpdates from "../updates/DesktopUpdates.ts";
 import { createInitialDesktopUpdateState } from "../updates/updateMachine.ts";
 import * as DesktopWindow from "./DesktopWindow.ts";
-
-const decodeClientSettings = Schema.decodeEffect(ClientSettingsSchema);
 
 const environmentInput = {
   dirname: "/repo/apps/desktop/dist-electron",
@@ -132,7 +127,6 @@ const configureMenu = (
   applicationMenuTemplate: Deferred.Deferred<readonly Electron.MenuItemConstructorOptions[]>,
   environment: Partial<DesktopEnvironment.MakeDesktopEnvironmentInput> = {},
   services: MenuServices = {},
-  clientSettingsLayer: Layer.Layer<DesktopClientSettings.DesktopClientSettings> = DesktopClientSettings.layerTest(),
 ) =>
   Effect.gen(function* () {
     const menu = yield* DesktopApplicationMenu.DesktopApplicationMenu;
@@ -145,7 +139,6 @@ const configureMenu = (
         Layer.provideMerge(layerDesktopUpdates(services)),
         Layer.provideMerge(layerElectronDialog(services)),
         Layer.provideMerge(layerElectronApp),
-        Layer.provideMerge(clientSettingsLayer),
         Layer.provideMerge(
           DesktopEnvironment.layer({ ...environmentInput, ...environment }).pipe(
             Layer.provide(Layer.mergeAll(NodeServices.layer, DesktopConfig.layerTest({}))),
@@ -354,38 +347,6 @@ describe("DesktopApplicationMenu", () => {
       assert.equal(yield* Deferred.await(selectedAction), "main-reload");
     }),
   );
-  it.effect("rebuilds the menu in the interface language saved after startup", () =>
-    Effect.gen(function* () {
-      const selectedAction = yield* Deferred.make<string>();
-      const englishTemplate =
-        yield* Deferred.make<readonly Electron.MenuItemConstructorOptions[]>();
-      const czechTemplate = yield* Deferred.make<readonly Electron.MenuItemConstructorOptions[]>();
-      const defaultSettings = yield* decodeClientSettings({});
-      const stored = { current: defaultSettings };
-      const settingsLayer = Layer.succeed(DesktopClientSettings.DesktopClientSettings, {
-        get: Effect.sync(() => Option.some(stored.current)),
-        set: (next) =>
-          Effect.sync(() => {
-            stored.current = next;
-          }),
-      } satisfies DesktopClientSettings.DesktopClientSettings["Service"]);
-
-      yield* configureMenu(selectedAction, englishTemplate, {}, {}, settingsLayer);
-      const englishFileMenu = (yield* Deferred.await(englishTemplate)).find(
-        (item) => item.label === "File",
-      );
-      assert.isDefined(englishFileMenu);
-
-      // Same effect as a settings save from the renderer, which then rebuilds the menu.
-      stored.current = { ...defaultSettings, interfaceLanguage: "cs" };
-      yield* configureMenu(selectedAction, czechTemplate, {}, {}, settingsLayer);
-
-      const template = yield* Deferred.await(czechTemplate);
-      assert.isDefined(template.find((item) => item.label === "Soubor"));
-      assert.isUndefined(template.find((item) => item.label === "File"));
-    }),
-  );
-
   it.effect("tells the user which update the menu check found", () =>
     Effect.gen(function* () {
       const dialog = yield* checkForUpdatesFromMacMenu({
@@ -405,6 +366,31 @@ describe("DesktopApplicationMenu", () => {
         downloadPercent: 100,
       });
       assert.include(`${dialog.title ?? ""} ${dialog.message} ${dialog.detail ?? ""}`, "0.1.7");
+    }),
+  );
+
+  it.effect("labels every role item so the menu follows the UI language", () =>
+    Effect.gen(function* () {
+      // Electron's role defaults are English on every platform, so each role item needs a label.
+      for (const platform of ["darwin", "linux", "win32"] as const) {
+        const applicationMenuTemplate =
+          yield* Deferred.make<readonly Electron.MenuItemConstructorOptions[]>();
+        yield* configureMenu(yield* Deferred.make<string>(), applicationMenuTemplate, {
+          platform,
+        });
+
+        const unlabeled: string[] = [];
+        const collect = (template: readonly Electron.MenuItemConstructorOptions[]) => {
+          for (const item of template) {
+            if (item.role !== undefined && typeof item.label !== "string") {
+              unlabeled.push(item.role);
+            }
+            if (Array.isArray(item.submenu)) collect(item.submenu);
+          }
+        };
+        collect(yield* Deferred.await(applicationMenuTemplate));
+        assert.deepStrictEqual(unlabeled, [], platform);
+      }
     }),
   );
 });

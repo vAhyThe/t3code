@@ -1,6 +1,8 @@
-import { currentTranslator } from "~/i18n/I18nProvider";
 import type { EnvironmentId } from "@t3tools/contracts";
 import { splitFilePathPosition } from "@t3tools/shared/fileLinks";
+import { msg } from "gt-react";
+
+import { m } from "../../i18n/messages";
 
 import type { MarkdownFileLinkMeta } from "../../markdown-links";
 import type { RemoteOpenMode } from "../../remoteOpen";
@@ -34,18 +36,18 @@ export function markdownFileCopyMenuItems({
   const items = [
     {
       id: "copy-full",
-      label: currentTranslator()("chat.markdownCopyFullPath"),
+      label: m(msg("Copy full path")),
       value: targetPath,
-      title: currentTranslator()("chat.markdownFullPath"),
+      title: m(msg("Full path")),
     },
   ];
   if (workspaceRelativePath !== null) {
     const position = targetPath.slice(splitFilePathPosition(targetPath).path.length);
     items.unshift({
       id: "copy-relative",
-      label: currentTranslator()("chat.markdownCopyRelativePath"),
+      label: m(msg("Copy relative path")),
       value: `${workspaceRelativePath}${position}`,
-      title: currentTranslator()("chat.markdownRelativePath"),
+      title: m(msg("Relative path")),
     });
   }
   return items;

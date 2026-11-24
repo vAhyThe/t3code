@@ -1,4 +1,5 @@
-import { useT } from "~/i18n/I18nProvider";
+import { T, Var, msg, useGT, useLocale } from "gt-react";
+import { m } from "~/i18n/messages";
 import { useStableCallback } from "~/hooks/useStableCallback";
 import {
   listBrowserMicrophones,
@@ -46,9 +47,11 @@ export function VoiceInputSetup(props: {
   onCancelDownload(): void;
   onStartRecording(): void;
 }) {
-  const t = useT();
+  const gt = useGT();
+  const locale = useLocale();
   const navigate = useNavigate();
   const environment = useEnvironment(props.environmentId);
+  const languageName = props.language ? languageLabel(props.language, locale) : null;
   const canManage = useEnvironmentScope(props.environmentId, AuthSettingsWriteScope);
   const order = useClientSettings(microphoneOrder);
   const [microphones, setMicrophones] = useState<BrowserMicrophone[]>([]);
@@ -62,7 +65,7 @@ export function VoiceInputSetup(props: {
       setMicrophones(await listBrowserMicrophones());
       setMicrophoneError(null);
     } catch {
-      setMicrophoneError(t("voice.couldNotListMicrophones"));
+      setMicrophoneError(m(msg("Couldn’t list microphones. The system default still works.")));
     }
     setLoadingMicrophones(false);
   });
@@ -79,8 +82,8 @@ export function VoiceInputSetup(props: {
   );
   const selectedMicrophoneLabel = selectedMicrophone
     ? (microphones.find((device) => device.deviceId === selectedMicrophone)?.label ??
-      t("voice.selectedMicUnavailable"))
-    : t("voice.systemDefault");
+      gt("Selected microphone (Unavailable)"))
+    : gt("System default");
   const status = props.status?.supported ? props.status : null;
   const model = props.model;
   const progress =
@@ -90,17 +93,21 @@ export function VoiceInputSetup(props: {
     void navigate({ to: "/settings/voice", hash });
   };
 
-  const destination = environment?.label ?? t("voice.yourTranscriptionEnvironment");
-
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
       <WizardPopup>
         <WizardHeader
-          title={props.step === 0 ? t("voice.setupTitle") : t("voice.setupReadyTitle")}
+          title={props.step === 0 ? gt("Set up voice input") : gt("Voice input is ready")}
           description={
             props.step === 0
-              ? t("voice.setupDescription", { environment: destination })
-              : t("voice.setupReadyDescription")
+              ? environment?.label != null
+                ? gt("Download a speech model once. Your audio is transcribed on {destination}.", {
+                    destination: environment.label,
+                  })
+                : gt(
+                    "Download a speech model once. Your audio is transcribed on your transcription environment.",
+                  )
+              : gt("Pick a microphone, then start talking.")
           }
         />
         <WizardPanel>
@@ -111,22 +118,24 @@ export function VoiceInputSetup(props: {
                   <div className="flex items-baseline justify-between gap-3">
                     <h3 className="min-w-0 truncate font-medium">{model.name}</h3>
                     <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                      {t("voice.modelSizeMb", { size: Math.round(model.size / 1024 / 1024) })}
+                      {gt("{size} MB", { size: Math.round(model.size / 1024 / 1024) })}
                     </span>
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    {model.recommended && props.language
-                      ? `${t("voice.recommendedFor", {
-                          language: languageLabel(props.language),
-                        })}. `
-                      : ""}
-                    {t("voice.sileroNote")}
+                    {model.recommended && props.language ? (
+                      <T>
+                        Recommended for <Var>{languageName}</Var>. Includes a 1.2 MB silence
+                        detector.
+                      </T>
+                    ) : (
+                      <T>Includes a 1.2 MB silence detector.</T>
+                    )}
                   </p>
                   {props.downloading ? (
                     <div role="status" className="space-y-1.5">
                       <div
                         role="progressbar"
-                        aria-label={t("voice.downloadProgressLabel")}
+                        aria-label={gt("Speech model download progress")}
                         aria-valuemin={0}
                         aria-valuemax={100}
                         aria-valuenow={progress ?? undefined}
@@ -139,17 +148,17 @@ export function VoiceInputSetup(props: {
                       </div>
                       <p className="text-xs text-muted-foreground tabular-nums">
                         {model.state === "verifying"
-                          ? t("voice.verifyingDownload")
+                          ? gt("Verifying…")
                           : progress === null
-                            ? t("voice.startingDownload")
-                            : t("voice.percentDownloaded", { progress })}
+                            ? gt("Starting download…")
+                            : gt("{progress}% downloaded", { progress })}
                       </p>
                     </div>
                   ) : null}
                 </div>
               ) : !props.error ? (
                 <p role="status" className="text-muted-foreground">
-                  {t("voice.loadingModels")}
+                  <T>Loading transcription models…</T>
                 </p>
               ) : null}
               {props.error ? (
@@ -162,7 +171,7 @@ export function VoiceInputSetup(props: {
           ) : (
             <section className="space-y-2 text-sm">
               <label className="sr-only" htmlFor="voice-setup-microphone">
-                {t("voice.microphone")}
+                <T>Microphone</T>
               </label>
               <div className="flex items-center gap-2">
                 <Select
@@ -186,17 +195,19 @@ export function VoiceInputSetup(props: {
                   <SelectTrigger
                     id="voice-setup-microphone"
                     size="sm"
-                    aria-label={t("voice.microphone")}
+                    aria-label={gt("Microphone")}
                     className="min-w-0 flex-1"
                   >
                     <MicIcon aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
                     <SelectValue>{selectedMicrophoneLabel}</SelectValue>
                   </SelectTrigger>
                   <SelectPopup align="end" alignItemWithTrigger={false}>
-                    <SelectItem value="system-default">{t("voice.systemDefault")}</SelectItem>
+                    <SelectItem value="system-default">
+                      <T>System default</T>
+                    </SelectItem>
                     {selectedIsUnavailable ? (
                       <SelectItem value={`device:${selectedMicrophone}`}>
-                        {t("voice.selectedMicUnavailable")}
+                        <T>Selected microphone (Unavailable)</T>
                       </SelectItem>
                     ) : null}
                     {microphones.map((device) => (
@@ -211,14 +222,16 @@ export function VoiceInputSetup(props: {
                   variant="ghost"
                   size="icon-sm"
                   disabled={loadingMicrophones}
-                  aria-label={t("voice.refreshMicrophones")}
+                  aria-label={gt("Refresh microphones")}
                   onClick={() => void refreshMicrophones()}
                 >
                   <RefreshCwIcon className="size-3.5" />
                 </Button>
               </div>
               {selectedIsUnavailable ? (
-                <p className="text-xs text-destructive">{t("voice.selectedMicUnavailableHint")}</p>
+                <p className="text-xs text-destructive">
+                  <T>That microphone is unplugged. Pick another one.</T>
+                </p>
               ) : null}
               {microphoneError ? (
                 <p role="alert" className="text-xs text-muted-foreground">
@@ -232,16 +245,18 @@ export function VoiceInputSetup(props: {
           <WizardFooter
             leading={
               <Button variant="ghost" onClick={() => openSettings("speech-models")}>
-                {model ? t("voice.chooseAnotherModel") : t("voice.chooseModel")}
+                {model ? gt("Other models") : gt("Choose a model")}
               </Button>
             }
           >
             {props.onRetryCatalog ? (
-              <Button onClick={props.onRetryCatalog}>{t("voice.retryLoadingModels")}</Button>
+              <Button onClick={props.onRetryCatalog}>
+                <T>Retry loading models</T>
+              </Button>
             ) : null}
             {props.downloading ? (
               <Button variant="outline" disabled={!canManage} onClick={props.onCancelDownload}>
-                {t("voice.cancelDownload")}
+                <T>Cancel download</T>
               </Button>
             ) : null}
             {model ? (
@@ -250,12 +265,12 @@ export function VoiceInputSetup(props: {
                 onClick={props.onDownload}
               >
                 {props.downloading
-                  ? t("voice.downloading")
+                  ? gt("Downloading…")
                   : props.error
-                    ? t("voice.tryAgain")
+                    ? gt("Try again")
                     : canManage
-                      ? t("voice.downloadModel")
-                      : t("voice.askAdminToDownload")}
+                      ? gt("Download model")
+                      : gt("Needs an admin to download")}
               </Button>
             ) : null}
           </WizardFooter>
@@ -263,13 +278,13 @@ export function VoiceInputSetup(props: {
           <WizardFooter
             leading={
               <Button variant="ghost" onClick={() => openSettings("")}>
-                {t("voice.customizeInSettings")}
+                <T>Voice settings</T>
               </Button>
             }
           >
             <Button onClick={props.onStartRecording}>
               <MicIcon />
-              {t("voice.startDictating")}
+              <T>Start dictating</T>
             </Button>
           </WizardFooter>
         )}

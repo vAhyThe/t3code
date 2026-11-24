@@ -1,3 +1,6 @@
+import { T, msg, useGT } from "gt-react";
+import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
+import { m, type MessageResolver } from "~/i18n/messages";
 import {
   type OrchestrationV2LimitRecovery,
   type OrchestrationV2LimitRecoveryUpdate,
@@ -20,7 +23,6 @@ import { formatUpcomingTimestamp } from "../../timestampFormat";
 import { toastManager } from "../ui/toast";
 import type { ComposerBannerStackItem } from "./ComposerBannerStack";
 import { copyAdminRequest } from "./ThreadErrorBanner";
-import { currentTranslator, useT } from "~/i18n/I18nProvider";
 
 type RecoveryProps = {
   runId: RunId;
@@ -35,7 +37,10 @@ type RecoveryProps = {
   onChange: (recovery: OrchestrationV2LimitRecoveryUpdate) => Promise<void>;
 };
 
-export function usageLimitRecoveryBannerItem(props: RecoveryProps): ComposerBannerStackItem {
+export function usageLimitRecoveryBannerItem(
+  props: RecoveryProps,
+  resolve: MessageResolver = m,
+): ComposerBannerStackItem {
   const {
     runId,
     errorCode,
@@ -47,7 +52,6 @@ export function usageLimitRecoveryBannerItem(props: RecoveryProps): ComposerBann
     snoozedUntil,
     timestampFormat,
   } = props;
-  const t = currentTranslator();
   // The server refuses recovery changes while a request is pending.
   const canSchedule =
     !settled && !requestPending && resetAt !== null && Date.parse(resetAt) > Date.parse(stoppedAt);
@@ -63,17 +67,37 @@ export function usageLimitRecoveryBannerItem(props: RecoveryProps): ComposerBann
       ? snoozedUntil
       : resetAt;
   const resetDescription = displayAt
-    ? t(resumes ? "shellRest.usageLimitRecoveryResumes" : "chat.usageLimitRecoveryResets", {
-        time: formatUpcomingTimestamp(displayAt, timestampFormat),
-      })
-    : t("chat.usageLimitRecoveryResetUnknown");
+    ? resumes
+      ? resolve(
+          msg("Resumes {time}", {
+            time: formatUpcomingTimestamp(
+              displayAt,
+              timestampFormat,
+              undefined,
+              undefined,
+              resolve,
+            ),
+          }),
+        )
+      : resolve(
+          msg("Resets {time}", {
+            time: formatUpcomingTimestamp(
+              displayAt,
+              timestampFormat,
+              undefined,
+              undefined,
+              resolve,
+            ),
+          }),
+        )
+    : resolve(msg("Reset time unavailable; retry manually"));
   if (!chatGptLimit) {
     return {
       id: `usage-limit-recovery:${runId}`,
       variant: "warning",
       group: "environment",
       icon: <GaugeIcon />,
-      title: t("chat.usageLimitRecoveryTitle"),
+      title: resolve(msg("Usage limit reached")),
       description: resetDescription,
       actions: recoveryActions,
     };
@@ -84,14 +108,18 @@ export function usageLimitRecoveryBannerItem(props: RecoveryProps): ComposerBann
     variant: "warning",
     group: "environment",
     icon: <OpenAI aria-hidden="true" />,
-    title: t("chat.chatGptUsageLimitReached"),
-    description: workspaceLimit ? t("shellRest.chatGptWorkspaceLimitReached") : resetDescription,
+    title: resolve(msg("ChatGPT usage limit reached")),
+    description: workspaceLimit
+      ? resolve(
+          msg("You've reached your workspace's limit for using your ChatGPT plan in other apps."),
+        )
+      : resetDescription,
     actions: (
       <>
         {recoveryActions}
         {workspaceLimit ? (
           <Button size="xs" variant="ghost" onClick={copyAdminRequest}>
-            {t("updates.copyRequestForAdmin")}
+            <T>Copy request for admin</T>
           </Button>
         ) : (
           <ChatGptUsageButton size="xs" variant="ghost" />
@@ -102,7 +130,7 @@ export function usageLimitRecoveryBannerItem(props: RecoveryProps): ComposerBann
 }
 
 function RecoveryActions({ runId, resetAt, recovery, snoozedUntil, onChange }: RecoveryProps) {
-  const t = useT();
+  const gt = useGT();
   const [pending, setPending] = useState(false);
 
   const scheduled =
@@ -117,8 +145,8 @@ function RecoveryActions({ runId, resetAt, recovery, snoozedUntil, onChange }: R
     if (action === "snooze" && !snoozed && Date.parse(resetAt) <= Date.now()) {
       toastManager.add({
         type: "error",
-        title: currentTranslator()("chat.couldNotSnooze"),
-        description: currentTranslator()("chat.usageLimitRecoveryResetPassed"),
+        title: m(msg("Could not snooze thread")),
+        description: m(msg("The reset time has passed. Retry the thread manually.")),
       });
       // The deadline timer can lag after a throttled tab or sleep; disable now.
       deadlineStore(Date.parse(resetAt)).refresh();
@@ -136,10 +164,9 @@ function RecoveryActions({ runId, resetAt, recovery, snoozedUntil, onChange }: R
         type: "error",
         title:
           action === "resume"
-            ? currentTranslator()("chat.couldNotChangeResume")
-            : currentTranslator()("chat.couldNotSnooze"),
-        description:
-          cause instanceof Error ? cause.message : currentTranslator()("shellRest.genericError"),
+            ? m(msg("Could not change auto-resume"))
+            : m(msg("Could not snooze thread")),
+        description: thrownErrorMessage(cause, m) ?? m(msg("An error occurred.")),
       });
     }
     setPending(false);
@@ -148,22 +175,14 @@ function RecoveryActions({ runId, resetAt, recovery, snoozedUntil, onChange }: R
   return (
     <span className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1">
       <InlineButton touchTarget="padded" disabled={pending} onClick={() => void toggle("resume")}>
-        {pending
-          ? t("chat.usageLimitRecoverySaving")
-          : scheduled
-            ? t("chat.usageLimitRecoveryCancelAutoResume")
-            : t("chat.usageLimitRecoveryResumeAtReset")}
+        {pending ? gt("Saving...") : scheduled ? gt("Cancel auto-resume") : gt("Resume at reset")}
       </InlineButton>
       <InlineButton
         touchTarget="padded"
         disabled={pending || (!snoozed && resetPassed)}
         onClick={() => void toggle("snooze")}
       >
-        {pending
-          ? t("chat.usageLimitRecoverySaving")
-          : snoozed
-            ? t("shellNav.wakeNow")
-            : t("chat.usageLimitRecoverySnooze")}
+        {pending ? gt("Saving...") : snoozed ? gt("Wake now") : gt("Snooze until reset")}
       </InlineButton>
     </span>
   );

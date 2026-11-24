@@ -1,3 +1,4 @@
+import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { useNavigate } from "@tanstack/react-router";
 import {
   type AtomCommandResult,
@@ -7,8 +8,9 @@ import {
 import { AuthAccessWriteScope, type EnvironmentId } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
 import { useEffect, useRef, useState } from "react";
+import { msg } from "gt-react";
 
-import { currentTranslator } from "~/i18n/I18nProvider";
+import { m } from "../i18n/messages";
 import { authEnvironment } from "../state/auth";
 import { useEnvironments } from "../state/environments";
 import { useEnvironmentQuery } from "../state/query";
@@ -54,8 +56,7 @@ async function reportFailure(
       stackedThreadToast({
         type: "error",
         title,
-        description:
-          error instanceof Error ? error.message : currentTranslator()("shellNav.errorOccurred"),
+        description: thrownErrorMessage(error, m) ?? m(msg("An error occurred.")),
       }),
     );
   }
@@ -94,7 +95,6 @@ function ConnectDeviceRequestToasts({
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- opens, updates and closes imperative toastManager toasts to match the pending requests
   useEffect(() => {
     if (requests === null) return;
-    const t = currentTranslator();
     // The server publishes no event when a request expires, so the toast ends itself then.
     const now = Date.now();
     const live = requests.flatMap((entry) => {
@@ -118,19 +118,21 @@ function ConnectDeviceRequestToasts({
       };
       const options = stackedThreadToast({
         type: "info",
-        title: t("shellNav.deviceWantsToConnect", { environment: environmentLabel }),
-        description: t("shellNav.deviceApproveOnlyIfCode", {
-          device,
-          code: request.verificationCode,
-        }),
+        title: m(msg("A device wants to connect to {environmentLabel}", { environmentLabel })),
+        description: m(
+          msg("{device}. Approve only if it shows code {code}.", {
+            device,
+            code: request.verificationCode,
+          }),
+        ),
         timeout: remainingMs,
         actionProps: {
-          children: t("shellDevice.authApprove"),
+          children: m(msg("Approve")),
           onClick: () => {
             close();
             void settle(
               id,
-              reportFailure(t("settingsE.connectCouldNotApprove"), () =>
+              reportFailure(m(msg("Could not approve the device")), () =>
                 approve({ environmentId, input: { pairingLinkId: id } }),
               ),
             );
@@ -139,12 +141,12 @@ function ConnectDeviceRequestToasts({
         data: {
           hideCopyButton: true,
           secondaryActionProps: {
-            children: t("shellDevice.authDeny"),
+            children: m(msg("Deny")),
             onClick: () => {
               close();
               void settle(
                 id,
-                reportFailure(t("settingsE.connectCouldNotDeny"), () =>
+                reportFailure(m(msg("Could not deny the device")), () =>
                   deny({ environmentId, input: { id } }),
                 ),
               );
@@ -154,7 +156,7 @@ function ConnectDeviceRequestToasts({
             {
               id: "review",
               props: {
-                children: t("pullRequest.review"),
+                children: m(msg("Review", { $context: "verb, opens the device in settings" })),
                 onClick: () =>
                   void navigate({ to: "/settings/access", search: { machine: environmentId } }),
               },

@@ -1,3 +1,4 @@
+import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { useParams } from "@tanstack/react-router";
 import { scopeProjectRef } from "@t3tools/client-runtime/environment";
 import {
@@ -7,13 +8,15 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import {
   projectCloneDisplayName,
-  projectCloneProgressSummary,
   type EnvironmentId,
   type ProjectCloneSnapshot,
   type ProjectId,
 } from "@t3tools/contracts";
+import { projectCloneProgressSummary } from "@t3tools/client-runtime/contract-labels";
 import { useEffect, useRef } from "react";
+import { msg } from "gt-react";
 
+import { m } from "../i18n/messages";
 import { useNewThreadHandler } from "../hooks/useHandleNewThread";
 import { useRemoveClonedProject } from "../hooks/useRemoveClonedProject";
 import { useEnvironments } from "../state/environments";
@@ -27,7 +30,6 @@ import { useAtomCommand } from "../state/use-atom-command";
 import { type DraftId, useComposerDraftStore } from "../composerDraftStore";
 import { toastManager } from "./ui/toast";
 import { stackedThreadToast } from "./ui/toastHelpers";
-import { currentTranslator } from "~/i18n/I18nProvider";
 
 export function ProjectCloneToastCoordinator() {
   const { environments } = useEnvironments();
@@ -60,8 +62,7 @@ async function runCloneAction(
       stackedThreadToast({
         type: "error",
         title,
-        description:
-          error instanceof Error ? error.message : currentTranslator()("shellRest.genericError"),
+        description: thrownErrorMessage(error, m) ?? m(msg("An error occurred.")),
       }),
     );
   }
@@ -122,13 +123,13 @@ function EnvironmentCloneToasts({ environmentId }: { environmentId: EnvironmentI
       if (clone.phase === "running") {
         const options = stackedThreadToast({
           type: "loading",
-          title: currentTranslator()("shellRest.cloningProject", { name }),
-          description: projectCloneProgressSummary(clone),
+          title: m(msg("Cloning {name}", { name })),
+          description: projectCloneProgressSummary(clone, m),
           timeout: 0,
           actionProps: {
-            children: "Cancel",
+            children: m(msg("Cancel")),
             onClick: () => {
-              void runCloneAction(currentTranslator()("shellRest.failedToCancelClone"), () =>
+              void runCloneAction(m(msg("Failed to cancel clone")), () =>
                 cancelClone({ environmentId, input: { projectId: clone.projectId } }),
               );
             },
@@ -148,11 +149,11 @@ function EnvironmentCloneToasts({ environmentId }: { environmentId: EnvironmentI
       if (clone.phase === "done") {
         const options = stackedThreadToast({
           type: "success",
-          title: currentTranslator()("shellRest.clonedProject", { name }),
+          title: m(msg("Cloned {name}", { name })),
           description: clone.destinationPath,
           timeout: 8_000,
           actionProps: {
-            children: currentTranslator()("shellRest.openProject"),
+            children: m(msg("Open project")),
             onClick: () => {
               closeToast();
               openProject(clone.projectId);
@@ -174,16 +175,16 @@ function EnvironmentCloneToasts({ environmentId }: { environmentId: EnvironmentI
       const options = stackedThreadToast({
         type: cancelled ? "info" : "error",
         title: cancelled
-          ? currentTranslator()("shellRest.cancelledCloning", { name })
-          : currentTranslator()("shellRest.failedToCloneProject", { name }),
+          ? m(msg("Cancelled cloning {name}", { name }))
+          : m(msg("Failed to clone {name}", { name })),
         description: cancelled
           ? clone.destinationPath
-          : (clone.error ?? currentTranslator()("shellRest.cloneFailed")),
+          : (clone.error ?? m(msg("The clone failed."))),
         timeout: 0,
         actionProps: {
-          children: "Retry",
+          children: m(msg("Retry")),
           onClick: () => {
-            void runCloneAction(currentTranslator()("shellRest.failedToRetryClone"), () =>
+            void runCloneAction(m(msg("Failed to retry clone")), () =>
               retryClone({ environmentId, input: { projectId: clone.projectId } }),
             );
           },
@@ -191,7 +192,7 @@ function EnvironmentCloneToasts({ environmentId }: { environmentId: EnvironmentI
         data: {
           ...(cancelled ? { hideCopyButton: true } : {}),
           secondaryActionProps: {
-            children: currentTranslator()("shellRest.removeProject"),
+            children: m(msg("Remove project")),
             onClick: () => {
               void removeClonedProject({ environmentId, projectId: clone.projectId });
             },

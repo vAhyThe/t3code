@@ -4,9 +4,9 @@ import {
 } from "@t3tools/contracts";
 import * as Schema from "effect/Schema";
 import { FolderPlusIcon } from "lucide-react";
+import { useGT } from "gt-react";
 import { useState, type DragEvent, type ReactNode } from "react";
 
-import { useT } from "~/i18n/I18nProvider";
 import { useOpenLocalWorkspace } from "../../hooks/useOpenLocalWorkspace";
 import { randomUUID } from "../../lib/utils";
 import { resolveDroppedFolderPath } from "../chat/folderDrop";
@@ -28,7 +28,7 @@ function isFileDrag(event: DragEvent) {
  * Browsers expose no absolute paths, so only the desktop app can add them.
  */
 export function SidebarFolderDrop(props: { children: ReactNode }) {
-  const t = useT();
+  const gt = useGT();
   const [isActive, setIsActive] = useState(false);
   const openLocalWorkspace = useOpenLocalWorkspace();
   const bridge = window.desktopBridge;
@@ -39,8 +39,10 @@ export function SidebarFolderDrop(props: { children: ReactNode }) {
       toastManager.add(
         stackedThreadToast({
           type: "info",
-          title: t("shellNav.folderDropNeedsDesktop"),
-          description: t("shellNav.folderDropBrowserNoPaths"),
+          title: gt("Dropping folders needs the desktop app"),
+          description: gt(
+            "Browsers do not share folder paths. Use Add project to choose a folder.",
+          ),
         }),
       );
       return;
@@ -50,8 +52,8 @@ export function SidebarFolderDrop(props: { children: ReactNode }) {
       toastManager.add(
         stackedThreadToast({
           type: "error",
-          title: t("shellNav.folderDropServerNotConnected"),
-          description: t("shellNav.folderDropTryAgain"),
+          title: gt("This computer's server is not connected yet"),
+          description: gt("Try again when it connects."),
         }),
       );
       return;
@@ -73,8 +75,8 @@ export function SidebarFolderDrop(props: { children: ReactNode }) {
       toastManager.add(
         stackedThreadToast({
           type: "error",
-          title: t("shellNav.folderDropCouldNotAdd", { name: folder.name }),
-          description: response?.message ?? t("shellNav.folderDropNoPath"),
+          title: gt('Could not add "{name}"', { name: folder.name }),
+          description: response?.message ?? gt("T3 Code could not read the folder's path."),
         }),
       );
     }
@@ -112,8 +114,8 @@ export function SidebarFolderDrop(props: { children: ReactNode }) {
           toastManager.add(
             stackedThreadToast({
               type: "info",
-              title: t("shellNav.folderDropOnlyFolders"),
-              description: t("shellNav.folderDropFilesOnThread"),
+              title: gt("Only folders can be added as projects"),
+              description: gt("Drop files on a thread to attach them."),
             }),
           );
         }
@@ -127,8 +129,8 @@ export function SidebarFolderDrop(props: { children: ReactNode }) {
         >
           <FolderPlusIcon className="size-5 text-sidebar-muted-foreground" />
           {bridge === undefined
-            ? t("shellNav.folderDropNeedsDesktop")
-            : t("shellNav.folderDropOverlay")}
+            ? gt("Dropping folders needs the desktop app")
+            : gt("Drop folders to add projects")}
         </div>
       ) : null}
     </div>

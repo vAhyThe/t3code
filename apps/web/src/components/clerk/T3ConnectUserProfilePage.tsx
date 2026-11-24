@@ -1,6 +1,4 @@
-import type { Translate } from "@t3tools/client-runtime/i18n";
-import { currentTranslator, useT } from "~/i18n/I18nProvider";
-import { findErrorTraceId } from "@t3tools/client-runtime/errors";
+import { findErrorTraceId, thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
@@ -8,6 +6,7 @@ import {
 import type { EnvironmentId } from "@t3tools/contracts";
 import type { RelayClientEnvironmentRecord } from "@t3tools/contracts/relay";
 import { ServerIcon } from "lucide-react";
+import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { useRef, useState } from "react";
 
 import {
@@ -29,21 +28,25 @@ import {
   ClerkUserProfileRefreshButton,
   ClerkUserProfileRow,
 } from "./ClerkUserProfilePage";
+import { m, type MessageResolver } from "../../i18n/messages";
 import { useT3ChatLink } from "./useT3ChatLink";
 
 const linkedAtFormatter = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
 
-function linkedAtLabel(value: string, t: Translate): string {
+function linkedAtLabel(value: string, resolve: MessageResolver): string {
   const linkedAt = new Date(value);
   return Number.isNaN(linkedAt.getTime())
-    ? t("shellDevice.clerkLinkDateUnavailable")
-    : t("shellDevice.clerkLinkedAt", { date: linkedAtFormatter.format(linkedAt) });
+    ? resolve(msg("Link date unavailable"))
+    : resolve(msg("Linked {date}", { date: linkedAtFormatter.format(linkedAt) }));
 }
 
-function endpointLabel(environment: RelayClientEnvironmentRecord, t: Translate): string {
+function endpointLabel(
+  environment: RelayClientEnvironmentRecord,
+  resolve: MessageResolver,
+): string {
   return environment.endpoint.providerKind === "cloudflare_tunnel"
-    ? t("shellDevice.clerkManagedTunnel")
-    : t("shellDevice.clerkActivityOnly");
+    ? resolve(msg("Managed tunnel"))
+    : resolve(msg("Activity publishing only"));
 }
 
 function T3ConnectEnvironmentRow(props: {
@@ -53,8 +56,9 @@ function T3ConnectEnvironmentRow(props: {
   readonly onConfirmationChange: (open: boolean) => void;
   readonly onDeregister: (environment: RelayClientEnvironmentRecord) => void;
 }) {
-  const t = useT();
   const { environment } = props;
+  const gt = useGT();
+  const m = useMessages();
   return (
     <ClerkUserProfileRow icon={<ServerIcon className="size-4" />}>
       <Collapsible open={props.confirmationOpen} onOpenChange={props.onConfirmationChange}>
@@ -64,13 +68,13 @@ function T3ConnectEnvironmentRow(props: {
               {environment.label}
             </h3>
             <p className="mt-1 text-xs leading-4.5 text-muted-foreground">
-              {linkedAtLabel(environment.linkedAt, t)} · {endpointLabel(environment, t)}
+              {linkedAtLabel(environment.linkedAt, m)} · {endpointLabel(environment, m)}
             </p>
           </div>
           <CollapsibleTrigger
             render={
               <Button size="sm" variant="destructive-outline" disabled={props.mutationPending}>
-                {t("shellDevice.clerkDeregister")}
+                <T>Deregister</T>
               </Button>
             }
           />
@@ -81,16 +85,23 @@ function T3ConnectEnvironmentRow(props: {
             <div
               className="rounded-lg border border-input bg-muted/32 px-5 py-4 shadow-xs/5"
               role="group"
-              aria-label={t("shellDevice.clerkConfirmDeregistration", { label: environment.label })}
+              aria-label={gt("Confirm deregistration of {environment}", {
+                environment: environment.label,
+              })}
             >
               <h4 className="text-sm leading-4.5 font-semibold text-foreground">
-                {t("shellDevice.clerkDeregisterServer")}
+                <T>Deregister server</T>
               </h4>
               <p className="mt-1 text-xs leading-4.5 text-muted-foreground">
-                {t("shellDevice.clerkWillBeRemoved", { label: environment.label })}
+                <T>
+                  “<Var>{environment.label}</Var>” will be removed from this account.
+                </T>
               </p>
               <p className="mt-4 max-w-xl text-xs leading-4.5 text-muted-foreground">
-                {t("shellDevice.clerkRevokeDetail")}
+                <T>
+                  T3 Connect access will be revoked, any managed tunnel will be removed, and a host
+                  space will become available. Local connections on your devices are not changed.
+                </T>
               </p>
               <div className="mt-4 flex justify-end gap-2">
                 <Button
@@ -99,7 +110,7 @@ function T3ConnectEnvironmentRow(props: {
                   disabled={props.mutationPending}
                   onClick={() => props.onConfirmationChange(false)}
                 >
-                  {t("common.cancel")}
+                  <T>Cancel</T>
                 </Button>
                 <Button
                   size="sm"
@@ -107,9 +118,7 @@ function T3ConnectEnvironmentRow(props: {
                   disabled={props.mutationPending}
                   onClick={() => props.onDeregister(environment)}
                 >
-                  {props.mutationPending
-                    ? t("shellDevice.clerkDeregistering")
-                    : t("shellDevice.clerkDeregister")}
+                  {props.mutationPending ? gt("Deregistering…") : gt("Deregister")}
                 </Button>
               </div>
             </div>
@@ -123,6 +132,8 @@ function T3ConnectEnvironmentRow(props: {
 function T3ConnectTunnelUsage() {
   const usage = useManagedTunnelUsage();
   const t3Chat = useT3ChatLink();
+  const gt = useGT();
+  const m = useMessages();
   if (usage.used === null || usage.limit === null) return null;
   return (
     <div className="border-t py-4">
@@ -130,7 +141,7 @@ function T3ConnectTunnelUsage() {
       {usage.upgrade ? (
         <p className="mt-2 text-xs leading-4.5 text-muted-foreground">
           {usage.upgrade === "link" && t3Chat.linkUrl ? (
-            <>
+            <T>
               Confirm on{" "}
               <a
                 className="underline"
@@ -141,13 +152,13 @@ function T3ConnectTunnelUsage() {
                 t3.chat
               </a>
               , then select Refresh.
-            </>
+            </T>
           ) : (
             <>
-              {tunnelUpgradeCopy(usage.upgrade)}{" "}
+              {tunnelUpgradeCopy(usage.upgrade, m)}{" "}
               {usage.upgrade === "link" ? (
                 <InlineButton disabled={t3Chat.pending !== null} onClick={() => void t3Chat.link()}>
-                  {t3Chat.pending === "link" ? "Opening…" : "Link T3 Chat"}
+                  {t3Chat.pending === "link" ? gt("Opening…") : gt("Link T3 Chat")}
                 </InlineButton>
               ) : (
                 <a
@@ -156,7 +167,7 @@ function T3ConnectTunnelUsage() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Upgrade on T3 Chat
+                  <T>Upgrade on T3 Chat</T>
                 </a>
               )}
             </>
@@ -168,8 +179,8 @@ function T3ConnectTunnelUsage() {
 }
 
 export function T3ConnectUserProfilePage() {
-  const t = useT();
   const environmentsState = useManagedRelayEnvironments();
+  const gt = useGT();
   const deregisterEnvironment = useAtomCommand(deregisterManagedRelayEnvironmentCommand, {
     reportFailure: false,
   });
@@ -211,8 +222,8 @@ export function T3ConnectUserProfilePage() {
       void refreshRelayEnvironments();
       toastManager.add({
         type: "success",
-        title: currentTranslator()("shellDevice.clerkDeregisteredTitle"),
-        description: currentTranslator()("shellDevice.clerkDeregisteredDescription"),
+        title: gt("Server deregistered"),
+        description: gt("T3 Connect access was revoked and a host space is now available."),
       });
       return;
     }
@@ -221,10 +232,7 @@ export function T3ConnectUserProfilePage() {
     // The relay may have removed it before failing.
     environmentsState.refresh();
     const cause = squashAtomCommandFailure(result);
-    const message =
-      cause instanceof Error
-        ? cause.message
-        : currentTranslator()("shellDevice.clerkDeregisterFallback");
+    const message = thrownErrorMessage(cause, m) ?? gt("Could not deregister the server.");
     const traceId = findErrorTraceId(cause);
     console.error("[t3-connect] Could not deregister environment", {
       environmentId: environment.environmentId,
@@ -235,12 +243,12 @@ export function T3ConnectUserProfilePage() {
     toastManager.add(
       stackedThreadToast({
         type: "error",
-        title: currentTranslator()("shellDevice.clerkDeregisterFailed"),
+        title: gt("Could not deregister server"),
         description: relayFailureReason(cause) ?? message,
         ...(traceId
           ? {
               actionProps: {
-                children: currentTranslator()("shellDevice.copyTraceId"),
+                children: gt("Copy trace ID"),
                 onClick: () => void navigator.clipboard?.writeText(traceId),
               },
               actionVariant: "outline",
@@ -266,8 +274,10 @@ export function T3ConnectUserProfilePage() {
 
   return (
     <ClerkUserProfilePage
-      title={t("shellDevice.clerkT3ConnectTitle")}
-      description={t("shellDevice.clerkEnvironmentsDescription")}
+      title="T3 Connect"
+      description={gt(
+        "Environments registered to your account. Connections on this device are managed in Settings.",
+      )}
       action={
         <ClerkUserProfileRefreshButton
           disabled={deregisteringEnvironmentId !== null}
@@ -281,7 +291,7 @@ export function T3ConnectUserProfilePage() {
         {environmentsState.error ? (
           <div className="mb-4 border-t border-destructive/35 py-3 text-xs" role="alert">
             <p className="font-medium text-destructive-foreground">
-              {t("shellDevice.cloudEnvLoadFailed")}
+              <T>Could not load T3 Connect environments</T>
             </p>
             <p className="mt-1 text-xs text-muted-foreground">{environmentsState.error}</p>
           </div>
@@ -289,7 +299,7 @@ export function T3ConnectUserProfilePage() {
 
         {isInitialLoad ? (
           <p className="border-t py-4 text-xs text-muted-foreground" role="status">
-            {t("shellDevice.clerkLoadingEnvironments")}
+            <T>Loading environments…</T>
           </p>
         ) : environments.length > 0 ? (
           <ul className="border-t">
@@ -313,8 +323,15 @@ export function T3ConnectUserProfilePage() {
                 <ServerIcon />
               </EmptyMedia>
               <EmptyHeader>
-                <EmptyTitle>{t("shellDevice.clerkNoEnvironments")}</EmptyTitle>
-                <EmptyDescription>{t("shellDevice.clerkLinkEnvironment")}</EmptyDescription>
+                <EmptyTitle>
+                  <T>No T3 Connect environments</T>
+                </EmptyTitle>
+                <EmptyDescription>
+                  <T>
+                    Link an environment from its local Settings to make it available through T3
+                    Connect.
+                  </T>
+                </EmptyDescription>
               </EmptyHeader>
             </Empty>
           </div>

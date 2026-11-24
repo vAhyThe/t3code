@@ -1,5 +1,3 @@
-import { currentTranslator } from "~/i18n/I18nProvider";
-
 import { RefreshIcon } from "~/components/ui/refresh-icon";
 import {
   ArrowLeft,
@@ -16,6 +14,7 @@ import {
   type RefObject,
   useState,
 } from "react";
+import { T, useGT } from "gt-react";
 
 import { Button } from "~/components/ui/button";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "~/components/ui/input-group";
@@ -80,6 +79,7 @@ export function PreviewChromeRow({
   trailingActions,
   leadingActions,
 }: Props) {
+  const gt = useGT();
   const [draft, setDraft] = useState(url);
   const [inputFocused, setInputFocused] = useState(false);
 
@@ -98,11 +98,7 @@ export function PreviewChromeRow({
         className="flex h-10 min-h-10 shrink-0 items-center gap-1 border-b border-border/60 bg-background px-2 in-data-[preview-panel-mode=inline]:mb-3 in-data-[preview-panel-mode=inline]:h-7 in-data-[preview-panel-mode=inline]:min-h-7 in-data-[preview-panel-mode=inline]:border-b-transparent"
         data-surface-subheader
       >
-        <div
-          className="flex items-center gap-0.5"
-          role="group"
-          aria-label={currentTranslator()("shellDevice.previewNavigation")}
-        >
+        <div className="flex items-center gap-0.5" role="group" aria-label={gt("Navigation")}>
           <Tooltip>
             <TooltipTrigger
               render={
@@ -111,14 +107,16 @@ export function PreviewChromeRow({
                   size="icon-xs"
                   onClick={canGoBack ? onBack : NOOP}
                   disabled={!canGoBack}
-                  aria-label={currentTranslator()("shellDevice.previewBack")}
+                  aria-label={gt("Back", { $context: "browser navigation" })}
                   type="button"
                 />
               }
             >
               <ArrowLeft />
             </TooltipTrigger>
-            <TooltipPopup>{currentTranslator()("shellDevice.previewBack")}</TooltipPopup>
+            <TooltipPopup>
+              <T context="browser navigation">Back</T>
+            </TooltipPopup>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger
@@ -128,14 +126,16 @@ export function PreviewChromeRow({
                   size="icon-xs"
                   onClick={canGoForward ? onForward : NOOP}
                   disabled={!canGoForward}
-                  aria-label={currentTranslator()("shellDevice.previewForward")}
+                  aria-label={gt("Forward", { $context: "browser navigation" })}
                   type="button"
                 />
               }
             >
               <ArrowRight />
             </TooltipTrigger>
-            <TooltipPopup>{currentTranslator()("shellDevice.previewForward")}</TooltipPopup>
+            <TooltipPopup>
+              <T context="browser navigation">Forward</T>
+            </TooltipPopup>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger
@@ -146,9 +146,7 @@ export function PreviewChromeRow({
                   onClick={refreshDisabled ? NOOP : loading ? onStopLoading : onRefresh}
                   disabled={refreshDisabled}
                   aria-label={
-                    loading
-                      ? currentTranslator()("shellDevice.previewStop")
-                      : currentTranslator()("common.refresh")
+                    loading ? gt("Stop", { $context: "stop loading the page" }) : gt("Refresh")
                   }
                   type="button"
                 />
@@ -157,9 +155,7 @@ export function PreviewChromeRow({
               <RefreshIcon refreshing={loading} />
             </TooltipTrigger>
             <TooltipPopup>
-              {loading
-                ? currentTranslator()("shellDevice.previewStop")
-                : currentTranslator()("common.refresh")}
+              {loading ? gt("Stop", { $context: "stop loading the page" }) : gt("Refresh")}
             </TooltipPopup>
           </Tooltip>
         </div>
@@ -195,8 +191,8 @@ export function PreviewChromeRow({
                       inputRef.current?.blur();
                     }
                   }}
-                  placeholder={currentTranslator()("shellDevice.previewUrlPlaceholder")}
-                  aria-label={currentTranslator()("shellDevice.previewUrlPlaceholder")}
+                  placeholder={gt("Search or enter URL")}
+                  aria-label={gt("Search or enter URL")}
                   data-workspace-focus-default
                   spellCheck={false}
                   disabled={inputDisabled}
@@ -217,7 +213,7 @@ export function PreviewChromeRow({
                         variant="ghost"
                         size="icon-xs"
                         onClick={onOpenInBrowser}
-                        aria-label={currentTranslator()("shellDevice.previewOpenInBrowser")}
+                        aria-label={gt("Open in system browser")}
                         type="button"
                       />
                     }
@@ -225,7 +221,7 @@ export function PreviewChromeRow({
                     <ExternalLink />
                   </TooltipTrigger>
                   <TooltipPopup>
-                    {currentTranslator()("shellDevice.previewOpenInBrowser")}
+                    <T>Open in system browser</T>
                   </TooltipPopup>
                 </Tooltip>
               </span>
@@ -242,11 +238,7 @@ export function PreviewChromeRow({
                   size="icon-xs"
                   onClick={onPickElement}
                   disabled={pickDisabled}
-                  aria-label={
-                    pickActive
-                      ? currentTranslator()("shellDevice.previewCancelAnnotation")
-                      : currentTranslator()("shellDevice.previewAnnotate")
-                  }
+                  aria-label={pickActive ? gt("Cancel annotation") : gt("Annotate preview")}
                   aria-pressed={pickActive ? "true" : "false"}
                   type="button"
                 />
@@ -258,8 +250,8 @@ export function PreviewChromeRow({
               {pickDisabled && pickDisabledReason
                 ? pickDisabledReason
                 : pickActive
-                  ? currentTranslator()("shellDevice.previewCancelAnnotationEsc")
-                  : currentTranslator()("shellDevice.previewAnnotateHint")}
+                  ? gt("Cancel annotation (Esc)")
+                  : gt("Annotate elements, regions, and drawings")}
             </TooltipPopup>
           </Tooltip>
         ) : null}
@@ -271,11 +263,7 @@ export function PreviewChromeRow({
                   variant={recording ? "secondary" : "ghost"}
                   size="icon-xs"
                   onClick={(event) => onCapture(event.shiftKey)}
-                  aria-label={
-                    recording
-                      ? currentTranslator()("shellDevice.previewStopRecording")
-                      : currentTranslator()("shellDevice.previewCaptureScreenshot")
-                  }
+                  aria-label={recording ? gt("Stop recording") : gt("Capture screenshot")}
                   type="button"
                   className="relative"
                   disabled={captureDisabled}
@@ -288,9 +276,7 @@ export function PreviewChromeRow({
               ) : null}
             </TooltipTrigger>
             <TooltipPopup>
-              {recording
-                ? currentTranslator()("shellDevice.previewStopRecording")
-                : currentTranslator()("shellDevice.previewScreenshotHint")}
+              {recording ? gt("Stop recording") : gt("Screenshot · Shift-click to record")}
             </TooltipPopup>
           </Tooltip>
         ) : null}
@@ -303,9 +289,7 @@ export function PreviewChromeRow({
                   size="icon-xs"
                   onClick={onPictureInPicture}
                   aria-label={
-                    pictureInPicture
-                      ? currentTranslator()("shellDevice.previewCloseFloating")
-                      : currentTranslator()("shellDevice.previewFloatOverChat")
+                    pictureInPicture ? gt("Close floating preview") : gt("Float preview over chat")
                   }
                   aria-pressed={pictureInPicture ? "true" : "false"}
                   type="button"
@@ -316,9 +300,7 @@ export function PreviewChromeRow({
               <PictureInPicture2 className={cn(pictureInPicture && "text-primary")} />
             </TooltipTrigger>
             <TooltipPopup>
-              {pictureInPicture
-                ? currentTranslator()("shellDevice.previewCloseFloating")
-                : currentTranslator()("shellDevice.previewFloatOverChat")}
+              {pictureInPicture ? gt("Close floating preview") : gt("Float preview over chat")}
             </TooltipPopup>
           </Tooltip>
         ) : null}

@@ -1,4 +1,3 @@
-import { currentTranslator } from "~/i18n/I18nProvider";
 import {
   applyCommandOutputFrame,
   EMPTY_COMMAND_OUTPUT,
@@ -17,6 +16,9 @@ import * as Queue from "effect/Queue";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 import { Atom } from "effect/reactivity";
+import { msg } from "gt-react";
+
+import { m } from "~/i18n/messages";
 
 import type { TurnItemSource } from "../chat/timelineRowContext";
 
@@ -50,8 +52,7 @@ const guestItemDetailAtom = Atom.family((key: string) => {
   return Atom.make(
     Effect.tryPromise({
       try: () => fetchGuestItemDetail(shareId, itemId),
-      catch: () =>
-        new GuestItemReadError({ message: currentTranslator()("updates.couldNotLoadThisItem") }),
+      catch: () => new GuestItemReadError({ message: m(msg("Could not load this item.")) }),
     }),
   );
 });
@@ -78,9 +79,7 @@ const guestCommandOutputAtom = Atom.family((key: string) => {
             Queue.failCauseUnsafe(
               queue,
               Cause.fail(
-                new GuestItemReadError({
-                  message: currentTranslator()("chat.inspectorOutputUnavailable"),
-                }),
+                new GuestItemReadError({ message: m(msg("Output is no longer available.")) }),
               ),
             );
           }

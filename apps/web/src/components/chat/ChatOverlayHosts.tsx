@@ -1,4 +1,3 @@
-import { currentTranslator } from "~/i18n/I18nProvider";
 import type {
   DeviceServiceState,
   EnvironmentId,
@@ -8,11 +7,9 @@ import type {
   ThreadId,
 } from "@t3tools/contracts";
 import { useAtomValue } from "@effect/atom-react";
+import { T, Var } from "gt-react";
 import { Atom } from "effect/reactivity";
-import { type ReactNode } from "react";
 
-import { Trans } from "~/i18n/Trans";
-import { useT } from "~/i18n/I18nProvider";
 import { appAtomRegistry } from "~/rpc/atomRegistry";
 import { useRightPanelStore } from "~/rightPanelStore";
 import { DeviceSetup } from "../device/DeviceSetup";
@@ -144,17 +141,12 @@ export function openBranchRestoreConfirm(threadKey: string): void {
   appAtomRegistry.set(branchRestoreConfirmAtom, { threadKey, value: true });
 }
 
-function branchCode(children: ReactNode) {
-  return <code className="font-medium">{children}</code>;
-}
-
 export function BranchRestoreConfirmHost(props: {
   readonly threadKey: string | null;
   readonly threadBranch: string;
   readonly canWriteSourceControl: boolean;
   readonly onConfirm: () => void;
 }) {
-  const t = useT();
   const open = useThreadOverlay(branchRestoreConfirmAtom, props.threadKey) !== null;
   return (
     <AlertDialog
@@ -166,17 +158,24 @@ export function BranchRestoreConfirmHost(props: {
       <AlertDialogPopup>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            <Trans
-              k="shellNav.switchToBranch"
-              params={{ branch: props.threadBranch }}
-              components={{ branch: branchCode }}
-            />
+            <T>
+              Switch to{" "}
+              <code className="font-medium">
+                <Var>{props.threadBranch}</Var>
+              </code>
+              ?
+            </T>
           </AlertDialogTitle>
-          <AlertDialogDescription>{t("shellNav.uncommittedChangesCarry")}</AlertDialogDescription>
+          <AlertDialogDescription>
+            <T>
+              You have uncommitted changes. They'll carry over to the other branch, or block the
+              switch if they conflict.
+            </T>
+          </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogClose render={<Button variant="outline" />}>
-            {t("common.cancel")}
+            <T>Cancel</T>
           </AlertDialogClose>
           <Button
             variant="default"
@@ -186,7 +185,7 @@ export function BranchRestoreConfirmHost(props: {
               props.onConfirm();
             }}
           >
-            {t("shellNav.switchBranch")}
+            <T>Switch branch</T>
           </Button>
         </AlertDialogFooter>
       </AlertDialogPopup>
@@ -211,7 +210,6 @@ export function RevertConfirmHost(props: {
   readonly worktreePath: string | null;
   readonly onConfirm: (turnCount: number, messageId: MessageId, restoreFiles: boolean) => void;
 }) {
-  const t = useT();
   const pending = useThreadOverlay(revertConfirmAtom, props.threadKey);
   // The server refuses file restore outside an isolated worktree.
   const canRestoreFiles =
@@ -232,23 +230,30 @@ export function RevertConfirmHost(props: {
     >
       <AlertDialogPopup>
         <AlertDialogHeader>
-          <AlertDialogTitle>{currentTranslator()("shellNav.editFromHere")}</AlertDialogTitle>
+          <AlertDialogTitle>
+            <T>Edit from here?</T>
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            {currentTranslator()("updates.rewindChatToBeforeThisMessageYourPrompt")}
+            <T>
+              Rewind chat to before this message. Your prompt and attachments return to the
+              composer. “Revert files too” also undoes your own edits.
+            </T>
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogClose render={<Button variant="outline" />}>
-            {currentTranslator()("chat.approvalOptionCancel")}
+            <T>Cancel</T>
           </AlertDialogClose>
           <Button
             variant="destructive-outline"
             disabled={!canRestoreFiles}
             onClick={() => confirm(true)}
           >
-            {currentTranslator()("shellNav.revertFilesToo")}
+            <T>Revert files too</T>
           </Button>
-          <Button onClick={() => confirm(false)}>{t("shellNav.revertAndKeepChanges")}</Button>
+          <Button onClick={() => confirm(false)}>
+            <T>Revert and keep changes</T>
+          </Button>
         </AlertDialogFooter>
       </AlertDialogPopup>
     </AlertDialog>

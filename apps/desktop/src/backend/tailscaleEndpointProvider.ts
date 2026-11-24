@@ -18,12 +18,11 @@ import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
-import { createTranslator, type Translate } from "@t3tools/client-runtime/i18n";
 import type { NetworkInterfaces } from "./DesktopNetworkInterfaces.ts";
 
 const TAILSCALE_ENDPOINT_PROVIDER: AdvertisedEndpointProvider = {
   id: "tailscale",
-  label: "Tailscale", // i18n-ignore: brand name, the same word in Czech
+  label: "Tailscale",
   kind: "private-network",
   isAddon: true,
 };
@@ -31,7 +30,6 @@ const TAILSCALE_ENDPOINT_PROVIDER: AdvertisedEndpointProvider = {
 function resolveTailscaleIpAdvertisedEndpoints(input: {
   readonly port: number;
   readonly networkInterfaces: NetworkInterfaces;
-  readonly translate: Translate;
   readonly status: TailscaleStatus | null;
 }): readonly AdvertisedEndpoint[] {
   const seen = new Set<string>();
@@ -65,11 +63,11 @@ function resolveTailscaleIpAdvertisedEndpoints(input: {
           provider: TAILSCALE_ENDPOINT_PROVIDER,
           source: "desktop-addon",
           id: `tailscale-ip:http://${address.address}:${input.port}`,
-          label: input.translate("desktop.tailscaleIpLabel"),
+          label: "Tailscale IP",
           httpBaseUrl: `http://${address.address}:${input.port}`,
           reachability: "private-network",
           status: "available",
-          description: input.translate("desktop.tailscaleIpDescription"),
+          description: "Reachable from devices on the same Tailnet.",
         }),
       );
     }
@@ -94,7 +92,6 @@ const resolveTailscaleMagicDnsAdvertisedEndpoint = Effect.fn(
   readonly localHttpUrl: string;
   readonly serveEnabled: boolean;
   readonly servePort?: number;
-  readonly translate: Translate;
   readonly probe?: (baseUrl: string) => Effect.Effect<boolean, never, HttpClient.HttpClient>;
 }): Effect.fn.Return<Option.Option<AdvertisedEndpoint>, never, HttpClient.HttpClient> {
   if (!input.dnsName) {
@@ -113,14 +110,14 @@ const resolveTailscaleMagicDnsAdvertisedEndpoint = Effect.fn(
       provider: TAILSCALE_ENDPOINT_PROVIDER,
       source: "desktop-addon",
       id: `tailscale-magicdns:${httpBaseUrl}`,
-      label: input.translate("desktop.tailscaleHttpsLabel"),
+      label: "Tailscale HTTPS",
       httpBaseUrl,
       reachability: "private-network",
       hostedHttpsCompatibility: isReachable ? "compatible" : "requires-configuration",
       status: isReachable ? "available" : "unavailable",
       description: isReachable
-        ? input.translate("desktop.tailscaleHttpsDescription")
-        : input.translate("desktop.tailscaleMagicDnsDescription"),
+        ? "HTTPS endpoint served by Tailscale Serve."
+        : "MagicDNS hostname. Configure Tailscale Serve for HTTPS access.",
     }),
   );
 });
@@ -138,14 +135,11 @@ export const resolveTailscaleAdvertisedEndpoints = Effect.fn("resolveTailscaleAd
       ChildProcessSpawner.ChildProcessSpawner
     >;
     readonly probe?: (baseUrl: string) => Effect.Effect<boolean, never, HttpClient.HttpClient>;
-    /** Defaults to English, for callers without a user locale such as tests. */
-    readonly translate?: Translate;
   }): Effect.fn.Return<
     readonly AdvertisedEndpoint[],
     never,
     ChildProcessSpawner.ChildProcessSpawner | HttpClient.HttpClient
   > {
-    const translate = input.translate ?? createTranslator("en");
     const readStatus =
       input.readStatus ?? readTailscaleStatus.pipe(Effect.orElseSucceed(() => null));
     const status =
@@ -154,10 +148,9 @@ export const resolveTailscaleAdvertisedEndpoints = Effect.fn("resolveTailscaleAd
         : input.statusJson
           ? yield* parseTailscaleStatus(input.statusJson).pipe(Effect.orElseSucceed(() => null))
           : null;
-    const ipEndpoints = resolveTailscaleIpAdvertisedEndpoints({ ...input, status, translate });
+    const ipEndpoints = resolveTailscaleIpAdvertisedEndpoints({ ...input, status });
     const magicDnsEndpoint = yield* resolveTailscaleMagicDnsAdvertisedEndpoint({
       dnsName: status?.magicDnsName ?? null,
-      translate,
       localHttpUrl: `http://127.0.0.1:${input.port}`,
       serveEnabled: input.serveEnabled === true,
       ...(input.servePort === undefined ? {} : { servePort: input.servePort }),

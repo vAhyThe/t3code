@@ -1,20 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { EnvironmentId, ProviderInstanceId } from "@t3tools/contracts";
+import { useGT } from "gt-react";
 
 import { ProviderSettingsPanel } from "../components/settings/ProviderSettingsPanel";
 import { useSettingsScope } from "../components/settings/SettingsScopeContext";
-import { useT } from "../i18n/I18nProvider";
 
 function SettingsProvidersRoute() {
-  const t = useT();
   const target = Route.useSearch();
   const { environment, scope } = useSettingsScope();
+  const gt = useGT();
   if (!environment) {
     return (
       <p className="p-8 text-sm text-muted-foreground">
         {scope.kind === "environment"
-          ? t("shellNav.reconnectToSetUpProviders", { scope: scope.label })
-          : t("shellNav.connectToSetUpProviders")}
+          ? gt("Reconnect {label} to set up its providers.", { label: scope.label })
+          : gt("Connect an environment to set up its providers.")}
       </p>
     );
   }

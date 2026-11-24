@@ -1,3 +1,6 @@
+import { msg } from "gt-react";
+import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
+import { m } from "~/i18n/messages";
 import { RegistryContext } from "@effect/atom-react";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import {
@@ -6,7 +9,6 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import { useContext } from "react";
 
-import { currentTranslator } from "~/i18n/I18nProvider";
 import { type ComposerThreadTarget, useComposerDraftStore } from "../../composerDraftStore";
 import { environmentThreadShells, threadEnvironment } from "../../state/threads";
 import { useOrchestrationCommand } from "../../state/use-orchestration-command";
@@ -16,7 +18,7 @@ import { stackedThreadToast, toastManager } from "../ui/toast";
 export function useApplyThreadModelPick() {
   const registry = useContext(RegistryContext);
   const setModelSelection = useOrchestrationCommand(threadEnvironment.setModelSelection, {
-    label: "change model", // i18n-ignore: command label for logs
+    label: "change model",
   });
   return async (target: ComposerThreadTarget) => {
     if (typeof target === "string") return;
@@ -40,13 +42,12 @@ export function useApplyThreadModelPick() {
       toastManager.add(
         stackedThreadToast({
           type: "error",
-          title: currentTranslator()("chat.modelPickFailedTitle"),
-          description: currentTranslator()("chat.modelPickNotSaved", {
-            message:
-              error instanceof Error
-                ? error.message
-                : currentTranslator()("chat.modelPickTryAgain"),
-          }),
+          title: m(msg("Could not apply model selection")),
+          description: m(
+            msg("This model pick was not saved. {detail}", {
+              detail: thrownErrorMessage(error, m) ?? m(msg("Try again.")),
+            }),
+          ),
         }),
       );
     }

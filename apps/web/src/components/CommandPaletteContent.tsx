@@ -1,5 +1,4 @@
-import { currentTranslator } from "~/i18n/I18nProvider";
-
+import { T } from "gt-react";
 import { ArrowDownIcon, ArrowUpIcon } from "lucide-react";
 import { type ComponentProps, type ReactNode, type RefObject } from "react";
 
@@ -55,7 +54,7 @@ type CommandPaletteContentProps = Omit<ComponentProps<typeof Command>, "children
 
 export function CommandPaletteContent({
   children,
-  escapeLabel = "Close",
+  escapeLabel,
   footerActionLabel,
   footerTrailing,
   inputAccessory,
@@ -101,26 +100,27 @@ export function CommandPaletteContent({
               <Kbd>
                 <ArrowDownIcon />
               </Kbd>
-              <span>{currentTranslator()("shellRest.commandPaletteNavigate")}</span>
+              <span>
+                <T>Navigate</T>
+              </span>
             </KbdGroup>
             {footerActionLabel !== undefined ? (
               <KbdGroup>
-                {/* i18n-ignore: key name shown on the key cap */}
-                <Kbd>{currentTranslator()("settingsC.enterKey")}</Kbd>
+                <Kbd>Enter</Kbd>
                 <span>{footerActionLabel}</span>
               </KbdGroup>
             ) : null}
             {showBackHint ? (
               <KbdGroup>
-                {/* i18n-ignore: key name shown on the key cap */}
                 <Kbd>Backspace</Kbd>
-                <span>{currentTranslator()("shellRest.commandPaletteBack")}</span>
+                <span>
+                  <T>Back</T>
+                </span>
               </KbdGroup>
             ) : null}
             <KbdGroup>
-              {/* i18n-ignore: key name shown on the key cap */}
               <Kbd>Esc</Kbd>
-              <span>{escapeLabel}</span>
+              <span>{escapeLabel ?? <T>Close</T>}</span>
             </KbdGroup>
           </div>
           {footerTrailing}

@@ -1,3 +1,5 @@
+import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
+import { m } from "~/i18n/messages";
 import {
   cancelEnvironmentSpeechModelDownload,
   downloadEnvironmentSpeechModel,
@@ -28,10 +30,13 @@ import {
   type SpeechModelUnloadTimeout,
   type VoiceShortcutMode,
 } from "@t3tools/contracts";
-import type { MessageKey } from "@t3tools/client-runtime/i18n";
 import { createModelSelection, pickModelSelection } from "@t3tools/shared/model";
 import { resolveSpeechPostProcessingModelSelection } from "@t3tools/shared/serverSettings";
-import { cloudSpeechLanguages } from "@t3tools/shared/speech";
+import {
+  cloudSpeechLanguages,
+  recommendSpeechModels,
+  type SpeechRecommendationRole,
+} from "@t3tools/shared/speech";
 import {
   ArrowDownUpIcon,
   AudioLinesIcon,
@@ -51,9 +56,9 @@ import {
   XIcon,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { msg, T, useGT, useLocale, useMessages, Var } from "gt-react";
 
 import { useStableCallback } from "~/hooks/useStableCallback";
-import { useT } from "~/i18n/I18nProvider";
 import { cn } from "~/lib/utils";
 import {
   listAudioInputs,
@@ -135,7 +140,7 @@ import {
   SettingsSearchTarget,
   SettingsSection,
 } from "./settingsLayout";
-import { searchableSetting } from "./settingsSearch";
+import { useSearchableSetting } from "./settingsSearch";
 import { useOptionalSettingsScope, useSettingsScope } from "./SettingsScopeContext";
 import { useScopedModelDisabledReason } from "./useScopedModelAvailability";
 import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
@@ -153,22 +158,28 @@ function CloudSpeechLogo({ provider }: { provider: CloudSpeechProvider }) {
   );
 }
 const formatSize = (bytes: number) => `${Math.round(bytes / 1024 / 1024)} MB`;
-const SHORTCUT_MODES: Record<VoiceShortcutMode, { label: MessageKey; hint: MessageKey }> = {
-  auto: { label: "voiceSettings.shortcutModeAuto", hint: "voiceSettings.shortcutModeAutoHint" },
-  hold: { label: "voiceSettings.shortcutModeHold", hint: "voiceSettings.shortcutModeHoldHint" },
+const SHORTCUT_MODES: Record<VoiceShortcutMode, { label: string; hint: string }> = {
+  auto: {
+    label: msg("Auto", { $context: "dictation shortcut mode" }),
+    hint: msg("Tap to toggle, hold to talk"),
+  },
+  hold: {
+    label: msg("Hold", { $context: "dictation shortcut mode: record while the key is held" }),
+    hint: msg("Record while held"),
+  },
   toggle: {
-    label: "voiceSettings.shortcutModeToggle",
-    hint: "voiceSettings.shortcutModeToggleHint",
+    label: msg("Toggle", { $context: "dictation shortcut mode: tap to start and stop" }),
+    hint: msg("Tap to start, tap to stop"),
   },
 };
-const UNLOAD_LABELS: Record<SpeechModelUnloadTimeout, MessageKey> = {
-  never: "voiceSettings.unloadNever",
-  immediately: "voiceSettings.unloadImmediately",
-  min_2: "voiceSettings.unloadMin2",
-  min_5: "voiceSettings.unloadMin5",
-  min_10: "voiceSettings.unloadMin10",
-  min_15: "voiceSettings.unloadMin15",
-  hour_1: "voiceSettings.unloadHour1",
+const UNLOAD_LABELS: Record<SpeechModelUnloadTimeout, string> = {
+  never: msg("Never", { $context: "unload the speech model" }),
+  immediately: msg("Immediately"),
+  min_2: msg("After 2 minutes"),
+  min_5: msg("After 5 minutes"),
+  min_10: msg("After 10 minutes"),
+  min_15: msg("After 15 minutes"),
+  hour_1: msg("After 1 hour"),
 };
 const normalizeTerm = (value: string) => value.replace(/\s+/g, " ").trim().normalize("NFC");
 const spellingsOf = (words: SpeechCustomWords) =>
@@ -181,7 +192,8 @@ const spellingsOf = (words: SpeechCustomWords) =>
 type ModelCardProps = {
   readonly model: EnvironmentSpeechModel;
   readonly comparisonLanguages: readonly string[];
-  readonly benchmarkTier: SpeechBenchmarkTier;
+  readonly recommendation: SpeechRecommendationRole | undefined;
+  readonly benchmarkTier: SpeechBenchmarkTier | undefined;
   readonly busy: boolean;
   readonly canCancel: boolean;
   readonly onDownload: () => void;
@@ -207,7 +219,8 @@ function ModelBadge(props: { icon: ReactNode; label: string; tooltip: string }) 
 }
 
 function ModelCard(props: ModelCardProps) {
-  const t = useT();
+  const gt = useGT();
+  const locale = useLocale();
   const { model } = props;
   const downloading = model.state === "downloading" || model.state === "verifying";
   const progress = model.downloaded === undefined ? 0 : (model.downloaded / model.size) * 100;
@@ -223,25 +236,45 @@ function ModelCard(props: ModelCardProps) {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-sm font-medium leading-5">{model.name}</span>
-            {model.recommended ? (
+            {props.recommendation ? (
               <ModelBadge
                 icon={<StarIcon className="mr-1 size-3" />}
-                label={t("voiceSettings.modelRecommended")}
-                tooltip={t("voiceSettings.modelRecommendedTooltip")}
+                label={
+                  props.recommendation === "recommended"
+                    ? gt("Recommended")
+                    : props.recommendation === "faster"
+                      ? gt("Faster", { $context: "speech model badge, quicker than Recommended" })
+                      : gt("More accurate")
+                }
+                tooltip={
+                  props.recommendation === "recommended"
+                    ? gt(
+                        "Balanced accuracy and speed for your selected languages on Handy’s reference benchmarks.",
+                      )
+                    : props.recommendation === "faster"
+                      ? gt("Quicker than Recommended on this reference tier, with useful accuracy.")
+                      : gt(
+                          "Higher accuracy with a longer reference processing budget for your selected languages.",
+                        )
+                }
               />
             ) : null}
             {model.supportsStreaming ? (
               <ModelBadge
                 icon={<AudioLinesIcon className="mr-1 size-3" />}
-                label={t("voiceSettings.modelLivePreview")}
-                tooltip={t("voiceSettings.modelLivePreviewTooltip")}
+                label={gt("Live preview")}
+                tooltip={gt(
+                  "Shows words in your draft as you speak, before the recording finishes.",
+                )}
               />
             ) : null}
             {model.supportsTranslation ? (
               <ModelBadge
                 icon={<LanguagesIcon className="mr-1 size-3" />}
-                label={t("voiceSettings.modelTranslate")}
-                tooltip={t("voiceSettings.modelTranslateTooltip")}
+                label={gt("Translate")}
+                tooltip={gt(
+                  "Can write English text from speech in another language. Turn on Translate to English to use it.",
+                )}
               />
             ) : null}
           </div>
@@ -252,7 +285,9 @@ function ModelCard(props: ModelCardProps) {
           ) : null}
           {model.linkedFrom ? (
             <p className="mt-0.5 break-all text-2xs text-muted-foreground">
-              {t("voiceSettings.modelLinkedFrom", { path: model.linkedFrom })}
+              <T>
+                Using your file at <Var>{model.linkedFrom}</Var>
+              </T>
             </p>
           ) : null}
           <ModelBenchmarks
@@ -261,10 +296,14 @@ function ModelCard(props: ModelCardProps) {
             tier={props.benchmarkTier}
             facts={[
               ...(model.languages.length > 1
-                ? [t("voiceSettings.modelLanguageCount", { count: model.languages.length })]
+                ? [
+                    gt("{count, plural, one {{count} language} other {{count} languages}}", {
+                      count: model.languages.length,
+                    }),
+                  ]
                 : model.benchmark
                   ? []
-                  : [languageLabel(model.languages[0] ?? "")]),
+                  : [languageLabel(model.languages[0] ?? "", locale)]),
               formatSize(model.size),
             ]}
           />
@@ -272,7 +311,7 @@ function ModelCard(props: ModelCardProps) {
             <div className="mt-2">
               <div
                 role="progressbar"
-                aria-label={t("voiceSettings.modelDownloadProgressAria", { name: model.name })}
+                aria-label={gt("{name} download progress", { name: model.name })}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={Math.round(progress)}
@@ -285,8 +324,8 @@ function ModelCard(props: ModelCardProps) {
               </div>
               <p className="mt-1 text-2xs text-muted-foreground">
                 {model.state === "verifying"
-                  ? t("voiceSettings.modelVerifying")
-                  : t("voiceSettings.modelPercentDownloaded", { percent: Math.round(progress) })}
+                  ? gt("Verifying download…")
+                  : gt("{percent}% downloaded", { percent: Math.round(progress) })}
               </p>
             </div>
           ) : null}
@@ -297,7 +336,7 @@ function ModelCard(props: ModelCardProps) {
             <Button
               size="icon-sm"
               variant="outline"
-              aria-label={t("voiceSettings.modelCancelDownloadAria", { name: model.name })}
+              aria-label={gt("Cancel {name} download", { name: model.name })}
               disabled={!props.canCancel}
               onClick={props.onCancel}
             >
@@ -306,16 +345,16 @@ function ModelCard(props: ModelCardProps) {
           ) : model.state === "downloadable" ? (
             <Button size="sm" variant="outline" disabled={props.busy} onClick={props.onDownload}>
               <DownloadIcon />
-              {t("voiceSettings.modelDownload")}
+              <T>Download</T>
             </Button>
           ) : model.active ? (
             <Button size="sm" variant="secondary" disabled>
               <CheckIcon />
-              {t("voiceSettings.modelSelected")}
+              <T>Selected</T>
             </Button>
           ) : (
             <Button size="sm" variant="outline" disabled={props.busy} onClick={props.onSelect}>
-              {t("voiceSettings.modelUse")}
+              <T>Use model</T>
             </Button>
           )}
           {model.state === "installed" ? (
@@ -325,8 +364,8 @@ function ModelCard(props: ModelCardProps) {
               disabled={props.busy}
               aria-label={
                 model.linkedFrom
-                  ? t("voiceSettings.modelStopUsingFileAria", { name: model.name })
-                  : t("voiceSettings.modelDeleteAria", { name: model.name })
+                  ? gt("Stop using your {name} file; the file stays on disk", { name: model.name })
+                  : gt("Delete {name}", { name: model.name })
               }
               onClick={props.onDelete}
             >
@@ -346,7 +385,7 @@ function DictionaryEditor(props: {
   readonly disabled?: boolean;
   readonly onChange: (words: SpeechCustomWords) => void;
 }) {
-  const t = useT();
+  const gt = useGT();
   const { words, label, disabled = false, onChange } = props;
   const [termDraft, setTermDraft] = useState("");
   const [aliasDraft, setAliasDraft] = useState<{ term: string; value: string } | null>(null);
@@ -394,8 +433,8 @@ function DictionaryEditor(props: {
             rows={1}
             maxLength={5_100}
             disabled={disabled}
-            placeholder={t("voiceSettings.dictionaryAddPlaceholder")}
-            aria-label={t("voiceSettings.dictionaryAddAria", { label })}
+            placeholder={gt("Add words, separated by commas")}
+            aria-label={gt("Add a word or phrase to the {label}", { label })}
             onChange={(event) => setTermDraft(event.target.value)}
             onKeyDown={(event) => {
               if (event.nativeEvent.isComposing || event.keyCode === 229) return;
@@ -407,12 +446,12 @@ function DictionaryEditor(props: {
         </div>
         <Button type="button" variant="outline" disabled={!canAddTerm} onClick={addTerm}>
           <PlusIcon />
-          {t("voiceSettings.dictionaryAdd")}
+          <T>Add</T>
         </Button>
       </div>
       {words.length > 0 ? (
         <ul
-          aria-label={t("voiceSettings.dictionaryEntriesAria", { label })}
+          aria-label={`${label} entries`}
           className="mt-2.5 flex flex-col gap-1.5 @min-[32rem]/settings-row:flex-row @min-[32rem]/settings-row:flex-wrap"
         >
           {words.map(({ term, aliases }) => (
@@ -429,8 +468,8 @@ function DictionaryEditor(props: {
                   autoFocus
                   value={aliasDraft.value}
                   maxLength={50}
-                  aria-label={t("voiceSettings.dictionaryAliasAria", { term })}
-                  placeholder={t("voiceSettings.dictionaryMisspelling")}
+                  aria-label={gt("Alias for {term}", { term })}
+                  placeholder={gt("Misspelling")}
                   className="ms-auto w-32"
                   onChange={(event) => setAliasDraft({ term, value: event.target.value })}
                   onBlur={() => setAliasDraft(null)}
@@ -449,10 +488,10 @@ function DictionaryEditor(props: {
                   variant="ghost-muted"
                   className="ms-auto"
                   disabled={disabled || aliases.length >= 8}
-                  aria-label={t("voiceSettings.dictionaryAddAliasAria", { term })}
+                  aria-label={gt("Add an alias for {term}", { term })}
                   onClick={() => setAliasDraft({ term, value: "" })}
                 >
-                  {t("voiceSettings.dictionaryAlias")}
+                  <T>Alias</T>
                 </Button>
               )}
               <Button
@@ -460,7 +499,7 @@ function DictionaryEditor(props: {
                 size="icon-xs"
                 variant="ghost-muted"
                 disabled={disabled}
-                aria-label={t("voiceSettings.dictionaryRemoveAria", { term })}
+                aria-label={gt("Remove {term}", { term })}
                 onClick={() => onChange(words.filter((entry) => entry.term !== term))}
               >
                 <XIcon />
@@ -475,7 +514,8 @@ function DictionaryEditor(props: {
 
 /** Vocabulary stored on the environment with the project, read by everyone who dictates there. */
 function ProjectDictionaryRow() {
-  const t = useT();
+  const setting = useSearchableSetting();
+  const gt = useGT();
   const scope = useOptionalSettingsScope();
   const words = useScopedSettings((settings) => settings.speechProjectCustomWords);
   const updateScopedSettings = useUpdateScopedSettings();
@@ -485,25 +525,17 @@ function ProjectDictionaryRow() {
     <SettingsRow
       serverScoped
       settingKeys={["speechProjectCustomWords"]}
-      {...searchableSetting("speech-project-dictionary")}
-      title={
-        isProjectScope
-          ? t("voiceSettings.dictionaryProjectTitle")
-          : t("voiceSettings.dictionarySharedTitle")
-      }
+      {...setting("speech-project-dictionary")}
+      title={isProjectScope ? gt("Project dictionary") : gt("Shared dictionary")}
       description={
         isProjectScope
-          ? t("voiceSettings.dictionaryProjectDescription", { scope: scope.scope.label })
-          : t("voiceSettings.dictionarySharedDescription")
+          ? gt("Used by everyone who dictates in {label}.", { label: scope.scope.label })
+          : gt("Used by everyone who dictates on this environment.")
       }
     >
       <div className="mt-3 pb-2">
         <DictionaryEditor
-          label={
-            isProjectScope
-              ? t("voiceSettings.dictionaryLabelProject")
-              : t("voiceSettings.dictionaryLabelShared")
-          }
+          label={isProjectScope ? gt("project dictionary") : gt("shared dictionary")}
           words={words}
           disabled={scope.connectedEnvironments.length === 0}
           onChange={(next) => updateScopedSettings({ speechProjectCustomWords: next })}
@@ -515,7 +547,8 @@ function ProjectDictionaryRow() {
 
 /** Cleanup runs on the draft's environment, so its model is an environment setting there. */
 function CleanupModelRow() {
-  const t = useT();
+  const setting = useSearchableSetting();
+  const gt = useGT();
   const { environment, connectedEnvironments } = useSettingsScope();
   const settings = useScopedSettings();
   const updateSettings = useUpdateScopedSettings();
@@ -561,7 +594,7 @@ function CleanupModelRow() {
     if (reason) {
       toastManager.add({
         type: "error",
-        title: t("voiceSettings.cleanupModelNotSaved"),
+        title: gt("Cleanup model not saved"),
         description: reason,
       });
       return;
@@ -572,19 +605,21 @@ function CleanupModelRow() {
     <SettingsRow
       serverScoped
       settingKeys={["speechPostProcessingModelSelection"]}
-      {...searchableSetting("speech-post-processing-model")}
-      title={t("voiceSettings.cleanupModelTitle")}
-      description={t("voiceSettings.cleanupModelDescription")}
+      {...setting("speech-post-processing-model")}
+      title={gt("Cleanup model")}
+      description={gt(
+        "Model for transcript cleanup, such as a cheaper or faster one. When disabled, use the text generation model configured for this environment.",
+      )}
       control={
         connectedEnvironments.length === 0 ? (
           <span className="text-sm text-muted-foreground">
-            {t("voiceSettings.cleanupConnectEnvironment")}
+            <T>Connect an environment first.</T>
           </span>
         ) : (
           <div className="flex min-w-0 flex-wrap items-center gap-2 @min-[32rem]/settings-row:justify-end">
             {dedicated && (!hasProvider || !instanceEntry) ? (
               <span className="text-sm text-muted-foreground">
-                {t("voiceSettings.cleanupNoProviders")}
+                <T>No text generation providers available.</T>
               </span>
             ) : null}
             {dedicated && hasProvider && instanceEntry ? (
@@ -629,7 +664,7 @@ function CleanupModelRow() {
                     : null,
                 })
               }
-              aria-label={t("voiceSettings.cleanupSeparateModelAria")}
+              aria-label={gt("Use a separate cleanup model")}
             />
           </div>
         )
@@ -639,7 +674,7 @@ function CleanupModelRow() {
 }
 
 function useVoiceModels(prepared: PreparedConnection | null) {
-  const t = useT();
+  const gt = useGT();
   const canManage = useEnvironmentScope(prepared?.environmentId ?? null, AuthSettingsWriteScope);
   const [models, setModels] = useState<readonly EnvironmentSpeechModel[]>([]);
   const [status, setStatus] = useState<EnvironmentSpeechStatus | null>(null);
@@ -679,8 +714,11 @@ function useVoiceModels(prepared: PreparedConnection | null) {
         if (current !== epoch.current || revision !== refreshRevision.current) return;
         toastManager.add({
           type: "error",
-          title: t("voiceSettings.loadModelsFailed"),
-          description: error instanceof Error ? error.message : String(error),
+          title: gt("Could not load transcription models"),
+          description:
+            error instanceof Error
+              ? (thrownErrorMessage(error, m) ?? error.message)
+              : String(error),
         });
       }
     },
@@ -724,7 +762,10 @@ function useVoiceModels(prepared: PreparedConnection | null) {
         toastManager.add({
           type: "error",
           title: label,
-          description: error instanceof Error ? error.message : String(error),
+          description:
+            error instanceof Error
+              ? (thrownErrorMessage(error, m) ?? error.message)
+              : String(error),
         });
     }
     if (current === epoch.current) {
@@ -752,29 +793,28 @@ function AdvancedSpeechSettings({
   prepared: PreparedConnection;
   catalog: VoiceModels;
 }) {
-  const t = useT();
+  const messages = useMessages();
+  const setting = useSearchableSetting();
+  const gt = useGT();
   const settings = useClientSettings();
   const { run, controlsDisabled, status } = catalog;
   if (!status?.supported) return null;
   const supported = status;
   return (
-    <AdvancedSettings
-      targetIds={[
-        searchableSetting("speech-streaming").id,
-        searchableSetting("speech-hardware").id,
-      ]}
-    >
+    <AdvancedSettings targetIds={[setting("speech-streaming").id, setting("speech-hardware").id]}>
       <SettingsRow
-        {...searchableSetting("speech-streaming")}
-        title={t("voiceSettings.streamingTitle")}
+        {...setting("speech-streaming")}
+        title={gt("Streaming transcription")}
         description={
           supported.supportsStreaming
-            ? t("voiceSettings.streamingDescription")
-            : t("voiceSettings.streamingUnsupported")
+            ? gt(
+                "Transcribe while recording. Turn off to transcribe after stopping, which may help when live transcription falls behind.",
+              )
+            : gt("This model doesn’t support native streaming.")
         }
         control={
           <Switch
-            aria-label={t("voiceSettings.streamingTitle")}
+            aria-label={gt("Streaming transcription")}
             disabled={!supported.supportsStreaming}
             checked={settings.speechStreaming}
             onCheckedChange={(checked) => void updateClientSettings({ speechStreaming: checked })}
@@ -782,40 +822,40 @@ function AdvancedSpeechSettings({
         }
       />
       <SettingsRow
-        {...searchableSetting("speech-hardware")}
-        title={t("voiceSettings.hardwareTitle")}
-        description={t("voiceSettings.hardwareDescription")}
+        {...setting("speech-hardware")}
+        title={gt("Hardware")}
+        description={gt("Auto uses the environment’s GPU when it has one.")}
         control={
           <Select
             value={supported.acceleration}
             disabled={controlsDisabled}
             onValueChange={(value) => {
               if (value)
-                void run(t("voiceSettings.changeHardwareFailed"), () =>
+                void run(gt("Could not change transcription hardware"), () =>
                   runEnvironmentSpeech(
                     updateEnvironmentSpeechAcceleration(prepared, value as SpeechAcceleration),
                   ),
                 );
             }}
           >
-            <SelectTrigger
-              size="sm"
-              aria-label={t("voiceSettings.hardwareAria")}
-              className="max-w-72"
-            >
+            <SelectTrigger size="sm" aria-label={gt("Transcription hardware")} className="max-w-72">
               <SelectValue>
                 {supported.acceleration === "auto"
-                  ? t("voiceSettings.hardwareAuto")
+                  ? gt("Auto")
                   : supported.acceleration === "cpu"
-                    ? t("voiceSettings.hardwareCpu")
+                    ? gt("CPU")
                     : (supported.gpuDevices.find(
                         (device) => `gpu:${device.id}` === supported.acceleration,
-                      )?.name ?? t("voiceSettings.hardwareSelectedGpu"))}
+                      )?.name ?? gt("Selected GPU"))}
               </SelectValue>
             </SelectTrigger>
             <SelectPopup align="end" alignItemWithTrigger={false}>
-              <SelectItem value="auto">{t("voiceSettings.hardwareAuto")}</SelectItem>
-              <SelectItem value="cpu">{t("voiceSettings.hardwareCpu")}</SelectItem>
+              <SelectItem value="auto">
+                <T>Auto</T>
+              </SelectItem>
+              <SelectItem value="cpu">
+                <T>CPU</T>
+              </SelectItem>
               {supported.gpuDevices.map((device) => (
                 <SelectItem key={device.id} value={`gpu:${device.id}`}>
                   {device.name}
@@ -826,15 +866,15 @@ function AdvancedSpeechSettings({
         }
       />
       <SettingsRow
-        title={t("voiceSettings.unloadTitle")}
-        description={t("voiceSettings.unloadDescription")}
+        title={gt("Unload model")}
+        description={gt("Release the model’s memory on the environment after it sits idle.")}
         control={
           <Select
             value={supported.modelUnloadTimeout}
             disabled={controlsDisabled}
             onValueChange={(value) => {
               if (value)
-                void run(t("voiceSettings.changeUnloadFailed"), () =>
+                void run(gt("Could not change when the model unloads"), () =>
                   runEnvironmentSpeech(
                     updateEnvironmentSpeechModelUnloadTimeout(
                       prepared,
@@ -844,17 +884,13 @@ function AdvancedSpeechSettings({
                 );
             }}
           >
-            <SelectTrigger
-              size="sm"
-              aria-label={t("voiceSettings.unloadTitle")}
-              className="max-w-72"
-            >
-              <SelectValue>{t(UNLOAD_LABELS[supported.modelUnloadTimeout])}</SelectValue>
+            <SelectTrigger size="sm" aria-label={gt("Unload model")} className="max-w-72">
+              <SelectValue>{messages(UNLOAD_LABELS[supported.modelUnloadTimeout])}</SelectValue>
             </SelectTrigger>
             <SelectPopup align="end" alignItemWithTrigger={false}>
               {(Object.keys(UNLOAD_LABELS) as SpeechModelUnloadTimeout[]).map((timeout) => (
                 <SelectItem key={timeout} value={timeout}>
-                  {t(UNLOAD_LABELS[timeout])}
+                  {messages(UNLOAD_LABELS[timeout])}
                 </SelectItem>
               ))}
             </SelectPopup>
@@ -872,11 +908,13 @@ function SpeechModelBrowser(props: {
   projectId: ProjectId | null;
   projectName: string | null;
 }) {
+  const setting = useSearchableSetting();
+  const gt = useGT();
+  const locale = useLocale();
   const {
     prepared,
     catalog: { status, models, run, controlsDisabled, canCancel, requestedDownload },
   } = props;
-  const t = useT();
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<SpeechModelSort>("recommended");
   const [downloadedOnly, setDownloadedOnly] = useState(false);
@@ -888,31 +926,39 @@ function SpeechModelBrowser(props: {
   const supportedLanguages = [...new Set(models.flatMap((model) => model.languages))];
   const defaultLanguage = preferred.find((code) => supportedLanguages.includes(code));
   const selectedLanguages = selection ?? (defaultLanguage ? [defaultLanguage] : []);
-  const languages = orderSpeechLanguages(supportedLanguages, preferred);
+  const languages = orderSpeechLanguages(supportedLanguages, preferred, locale);
   const needle = languageSearch.trim().toLocaleLowerCase();
   const visibleLanguages = languages.filter(
     (code) =>
-      !needle || code.includes(needle) || languageLabel(code).toLocaleLowerCase().includes(needle),
+      !needle ||
+      code.includes(needle) ||
+      languageLabel(code, locale).toLocaleLowerCase().includes(needle),
   );
   const accuracyLanguage = selectedLanguages[0] ?? "en";
   const sortLabels: Record<SpeechModelSort, string> = {
-    recommended: t("voiceSettings.sortRecommended"),
-    size: t("voiceSettings.sortSize"),
-    accuracy: t("voiceSettings.sortAccuracy"),
-    speed: t("voiceSettings.sortSpeed"),
+    recommended: gt("Recommended"),
+    size: gt("Smallest"),
+    accuracy: gt("Most accurate"),
+    speed: gt("Fastest"),
   };
   const languagesLabel =
     selectedLanguages.length === 0
-      ? t("voiceSettings.languagesAll")
-      : selectedLanguages.map(languageLabel).join(", ");
-  const sortedModels = filterSpeechModels(models, {
-    search,
-    languages: selectedLanguages,
-    downloadedOnly,
-    sort,
-    accuracyLanguage,
-    benchmarkTier: status?.supported ? status.benchmarkTier : "accelerated",
-  });
+      ? gt("All languages")
+      : selectedLanguages.map((code) => languageLabel(code, locale)).join(", ");
+  const benchmarkTier = status?.supported ? status.benchmarkTier : undefined;
+  const recommendations = recommendSpeechModels(models, selectedLanguages, benchmarkTier);
+  const sortedModels = filterSpeechModels(
+    models,
+    {
+      search,
+      languages: selectedLanguages,
+      downloadedOnly,
+      sort,
+      accuracyLanguage,
+      benchmarkTier,
+    },
+    recommendations,
+  );
   const activeModel = models.find((model) => model.active);
   const renderedModels =
     activeModel && !sortedModels.includes(activeModel)
@@ -923,21 +969,21 @@ function SpeechModelBrowser(props: {
   if (!status.supported)
     return (
       <SettingsRow
-        {...searchableSetting("speech-models")}
-        title={t("voiceSettings.modelsTitle")}
-        description={t("voiceSettings.browserUnsupported", { reason: status.reason })}
+        {...setting("speech-models")}
+        title={gt("Models")}
+        description={gt("This environment can’t transcribe audio: {reason}.", {
+          reason: status.reason,
+        })}
       />
     );
   return (
     <SettingsRow
-      {...searchableSetting("speech-models")}
-      title={t("voiceSettings.modelsTitle")}
-      description={t("voiceSettings.browserIntro", {
-        tier:
-          status.benchmarkTier === "cpu"
-            ? t("voiceSettings.hardwareCpu")
-            : t("voiceSettings.hardwareGpu"),
-      })}
+      {...setting("speech-models")}
+      title={gt("Models")}
+      description={gt(
+        "Grades and seconds per 30 s use Handy’s reference {tier}, not your hardware. Select languages for balanced recommendations.",
+        { tier: status.benchmarkTier === "cpu" ? "CPU" : "GPU" },
+      )}
       className="@container/voice-models"
     >
       <div className="mt-3 flex min-w-0 gap-2">
@@ -947,8 +993,8 @@ function SpeechModelBrowser(props: {
           </InputGroupAddon>
           <InputGroupInput
             type="search"
-            aria-label={t("voiceSettings.modelsSearchAria")}
-            placeholder={t("voiceSettings.modelsSearchPlaceholder")}
+            aria-label={gt("Search transcription models")}
+            placeholder={gt("Search models")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -956,7 +1002,7 @@ function SpeechModelBrowser(props: {
         <Menu>
           <MenuTrigger
             render={<Button variant="outline" className="max-w-56" />}
-            aria-label={t("voiceSettings.filterByLanguageAria", { languages: languagesLabel })}
+            aria-label={gt("Filter by language: {languagesLabel}", { languagesLabel })}
           >
             <LanguagesIcon />
             <span className="hidden truncate @min-[34rem]/voice-models:inline">
@@ -966,14 +1012,14 @@ function SpeechModelBrowser(props: {
           <MenuPopup align="end">
             <MenuSearchInput
               autoFocus
-              aria-label={t("voiceSettings.languagesSearch")}
-              placeholder={t("voiceSettings.languagesSearch")}
+              aria-label={gt("Search languages")}
+              placeholder={gt("Search languages")}
               value={languageSearch}
               onChange={(e) => setLanguageSearch(e.target.value)}
             />
             <div
               role="group"
-              aria-label={t("voiceSettings.languagesBrowseAria")}
+              aria-label={gt("Browse models by language")}
               className="max-h-72 overflow-y-auto"
             >
               {needle ? null : (
@@ -981,7 +1027,7 @@ function SpeechModelBrowser(props: {
                   checked={selectedLanguages.length === 0}
                   onCheckedChange={() => setSelection([])}
                 >
-                  {t("voiceSettings.languagesAll")}
+                  <T>All languages</T>
                 </MenuCheckboxItem>
               )}
               {visibleLanguages.map((code) => (
@@ -996,12 +1042,12 @@ function SpeechModelBrowser(props: {
                     )
                   }
                 >
-                  {languageLabel(code)}
+                  {languageLabel(code, locale)}
                 </MenuCheckboxItem>
               ))}
               {visibleLanguages.length === 0 && (
                 <p className="px-2 py-1.5 text-sm text-muted-foreground">
-                  {t("voiceSettings.languagesNoMatch")}
+                  <T>No languages match.</T>
                 </p>
               )}
             </div>
@@ -1012,8 +1058,8 @@ function SpeechModelBrowser(props: {
             render={<Button variant="outline" />}
             aria-label={
               downloadedOnly
-                ? t("voiceSettings.sortFilterDownloadedAria", { sort: sortLabels[sort] })
-                : t("voiceSettings.sortFilterAria", { sort: sortLabels[sort] })
+                ? gt("Sort and filter models: {sort}, downloaded only", { sort: sortLabels[sort] })
+                : gt("Sort and filter models: {sort}", { sort: sortLabels[sort] })
             }
           >
             <ArrowDownUpIcon />
@@ -1021,7 +1067,9 @@ function SpeechModelBrowser(props: {
           </MenuTrigger>
           <MenuPopup align="end">
             <MenuGroup>
-              <MenuGroupLabel>{t("voiceSettings.sortBy")}</MenuGroupLabel>
+              <MenuGroupLabel>
+                <T>Sort by</T>
+              </MenuGroupLabel>
               <MenuRadioGroup
                 value={sort}
                 onValueChange={(value) => setSort(value as SpeechModelSort)}
@@ -1030,8 +1078,8 @@ function SpeechModelBrowser(props: {
                   <MenuRadioItem key={value} value={value} closeOnClick>
                     <span className="flex items-center justify-between gap-3">
                       {value === "accuracy"
-                        ? t("voiceSettings.sortAccuracyIn", {
-                            language: languageLabel(accuracyLanguage),
+                        ? gt("Most accurate in {language}", {
+                            language: languageLabel(accuracyLanguage, locale),
                           })
                         : sortLabels[value]}
                       <MenuRadioItemIndicator />
@@ -1042,7 +1090,7 @@ function SpeechModelBrowser(props: {
             </MenuGroup>
             <MenuSeparator />
             <MenuCheckboxItem checked={downloadedOnly} onCheckedChange={setDownloadedOnly}>
-              {t("voiceSettings.downloadedOnly")}
+              <T>Downloaded only</T>
             </MenuCheckboxItem>
           </MenuPopup>
         </Menu>
@@ -1050,12 +1098,12 @@ function SpeechModelBrowser(props: {
       <div
         className="mt-2 mb-2 max-h-96 divide-y divide-border/60 overflow-y-auto rounded-lg border border-border/60"
         role="region"
-        aria-label={t("voiceSettings.modelsRegionAria")}
+        aria-label={gt("Transcription models")}
         tabIndex={0}
       >
         {sortedModels.length === 0 && (
           <p className="px-3 py-3 text-sm text-muted-foreground">
-            {t("voiceSettings.modelsNoMatch")}
+            <T>No models match.</T>
           </p>
         )}
         {renderedModels.map((model) => {
@@ -1067,23 +1115,24 @@ function SpeechModelBrowser(props: {
             busy: controlsDisabled,
             canCancel,
             comparisonLanguages: selectedLanguages,
+            recommendation: recommendations.get(model.id),
             benchmarkTier: status.benchmarkTier,
             onDownload: () =>
               void run(
-                t("voiceSettings.downloadModelFailed"),
+                gt("Could not download the model"),
                 () => runEnvironmentSpeech(downloadEnvironmentSpeechModel(prepared, model.id)),
                 model.id,
               ),
             onSelect: () =>
-              void run(t("voiceSettings.selectModelFailed"), () =>
+              void run(gt("Could not select the model"), () =>
                 runEnvironmentSpeech(selectEnvironmentSpeechModel(prepared, model.id)),
               ),
             onCancel: () =>
-              void run(t("voiceSettings.cancelDownloadFailed"), () =>
+              void run(gt("Could not cancel the download"), () =>
                 runEnvironmentSpeech(cancelEnvironmentSpeechModelDownload(prepared, model.id)),
               ),
             onDelete: () =>
-              void run(t("voiceSettings.deleteModelFailed"), () =>
+              void run(gt("Could not delete the model"), () =>
                 runEnvironmentSpeech(removeEnvironmentSpeechModel(prepared, model.id)),
               ),
           };
@@ -1106,7 +1155,7 @@ function SpeechModelBrowser(props: {
           className="mb-2 flex flex-col items-start gap-2 @min-[28rem]/voice-models:flex-row @min-[28rem]/voice-models:items-center"
           onSubmit={(event) => {
             event.preventDefault();
-            void run(t("voiceSettings.linkModelFailed"), async () => {
+            void run(gt("Could not use a model from that path"), async () => {
               await runEnvironmentSpeech(linkEnvironmentSpeechModels(prepared, existingPath));
               setExistingPath("");
             });
@@ -1115,8 +1164,8 @@ function SpeechModelBrowser(props: {
           <div className="w-full min-w-0 flex-1">
             <Input
               size="compact"
-              aria-label={t("voiceSettings.existingPathAria")}
-              placeholder={t("voiceSettings.existingPathPlaceholder")}
+              aria-label={gt("Path to a model file or folder already on this environment")}
+              placeholder={gt("Already downloaded elsewhere? Paste the model file or folder path")}
               value={existingPath}
               onChange={(e) => setExistingPath(e.target.value)}
             />
@@ -1127,7 +1176,7 @@ function SpeechModelBrowser(props: {
             variant="outline"
             disabled={controlsDisabled || !existingPath.trim()}
           >
-            {t("voiceSettings.existingUse")}
+            <T>Use existing</T>
           </Button>
         </form>
       ) : null}
@@ -1142,7 +1191,8 @@ function TranscriptionTest(props: {
   readonly projectId: ProjectId | null;
   readonly projectName: string | null;
 }) {
-  const t = useT();
+  const setting = useSearchableSetting();
+  const gt = useGT();
   const [transcript, setTranscript] = useState<string | null>(null);
   const draft = transcript ?? "";
   const [showTranscript, setShowTranscript] = useState(false);
@@ -1164,7 +1214,7 @@ function TranscriptionTest(props: {
     commitDraft: (text) => setTranscript(text),
   });
   return (
-    <SettingsSearchTarget {...searchableSetting("transcription-test")} hidden={props.hidden}>
+    <SettingsSearchTarget {...setting("transcription-test")} hidden={props.hidden}>
       <ModelCard
         {...props.card}
         stacked={showTranscript}
@@ -1190,14 +1240,14 @@ function TranscriptionTest(props: {
                   }}
                 >
                   <MicIcon />
-                  {t("voiceSettings.testModel")}
+                  <T>Test model</T>
                 </Button>
               ) : null
             ) : (
               <span className="text-xs text-muted-foreground">
                 {speech.status?.supported === false
                   ? speech.status.reason
-                  : t("voiceSettings.testWaiting")}
+                  : gt("Waiting for the environment to connect")}
               </span>
             )}
           </div>
@@ -1208,13 +1258,15 @@ function TranscriptionTest(props: {
             <div className="min-w-0 flex-1 py-1.5">
               {speech.preview || transcript !== null ? null : (
                 <p className="text-xs text-muted-foreground">
-                  {t("voiceSettings.testInstructions")}
+                  <T>
+                    Say a sentence. Cleanup is skipped, so you see exactly what the model heard.
+                  </T>
                 </p>
               )}
               {speech.preview || transcript !== null ? (
                 <p
                   role="status"
-                  aria-label={t("voiceSettings.testTranscriptAria")}
+                  aria-label={gt("Test transcript")}
                   className="select-text whitespace-pre-wrap break-words text-sm leading-relaxed"
                 >
                   {speech.preview ? (
@@ -1223,7 +1275,7 @@ function TranscriptionTest(props: {
                       <span className="text-muted-foreground">{speech.preview.tentative}</span>
                     </>
                   ) : (
-                    transcript || t("voiceSettings.testNoSpeech")
+                    transcript || gt("No speech recognized. Try again.")
                   )}
                 </p>
               ) : null}
@@ -1231,7 +1283,7 @@ function TranscriptionTest(props: {
             <Button
               size="icon-sm"
               variant="ghost-muted"
-              aria-label={t("voiceSettings.testClose")}
+              aria-label={gt("Close model test")}
               onClick={() => {
                 speech.cancel();
                 setShowTranscript(false);
@@ -1262,7 +1314,9 @@ function TranscriptionTest(props: {
 }
 
 export function VoiceSettingsPanel() {
-  const t = useT();
+  const messages = useMessages();
+  const setting = useSearchableSetting();
+  const gt = useGT();
   const cleanupEnabled = useCleanupGrant() !== null;
   const settings = useClientSettings();
   const settingsScope = useOptionalSettingsScope();
@@ -1333,9 +1387,7 @@ export function VoiceSettingsPanel() {
   );
   // OpenRouter users without settings access still manage their own model choice.
   const manageLabel =
-    destination.cloudProvider === "openrouter"
-      ? t("voiceSettings.manageOpenRouter")
-      : t("voiceSettings.manageKey");
+    destination.cloudProvider === "openrouter" ? gt("Manage OpenRouter") : gt("Manage key");
   const chosenEnvironment = environments.find(
     (environment) => environment.environmentId === destination.environmentId,
   );
@@ -1363,11 +1415,11 @@ export function VoiceSettingsPanel() {
         "speech-correction-word": cleanupEnabled ? undefined : "speech-post-processing",
       }}
     >
-      <SettingsSection id="voice-input" title={t("voiceSettings.sectionInput")}>
+      <SettingsSection id="voice-input" title={gt("Input")}>
         <SettingsRow
-          {...searchableSetting("voice-microphone")}
-          title={t("voiceSettings.microphoneTitle")}
-          description={t("voiceSettings.microphoneDescription")}
+          {...setting("voice-microphone")}
+          title={gt("Microphone")}
+          description={gt("Voice input uses the first connected microphone in this list.")}
           control={
             <Tooltip>
               <TooltipTrigger
@@ -1376,14 +1428,16 @@ export function VoiceSettingsPanel() {
                     type="button"
                     variant="outline"
                     size="icon-sm"
-                    aria-label={t("voiceSettings.microphoneRefreshAria")}
+                    aria-label={gt("Refresh microphones")}
                     onClick={() => void refreshMicrophones()}
                   >
                     <RefreshCwIcon />
                   </Button>
                 }
               />
-              <TooltipPopup>{t("voiceSettings.microphoneRefreshAria")}</TooltipPopup>
+              <TooltipPopup>
+                <T>Refresh microphones</T>
+              </TooltipPopup>
             </Tooltip>
           }
         >
@@ -1397,9 +1451,9 @@ export function VoiceSettingsPanel() {
           onMicrophoneAccess={() => void refreshMicrophones()}
         />
         <SettingsRow
-          {...searchableSetting("dictation-shortcut-mode")}
-          title={t("voiceSettings.shortcutTitle")}
-          description={`${t(SHORTCUT_MODES[settings.voiceShortcutMode].hint)}.`}
+          {...setting("dictation-shortcut-mode")}
+          title={gt("Dictation shortcut")}
+          description={`${messages(SHORTCUT_MODES[settings.voiceShortcutMode].hint)}.`}
           control={
             <Select
               value={settings.voiceShortcutMode}
@@ -1408,16 +1462,18 @@ export function VoiceSettingsPanel() {
                   void updateClientSettings({ voiceShortcutMode: value as VoiceShortcutMode });
               }}
             >
-              <SelectTrigger size="sm" aria-label={t("voiceSettings.shortcutModeAria")}>
-                <SelectValue>{t(SHORTCUT_MODES[settings.voiceShortcutMode].label)}</SelectValue>
+              <SelectTrigger size="sm" aria-label={gt("Dictation shortcut mode")}>
+                <SelectValue>
+                  {messages(SHORTCUT_MODES[settings.voiceShortcutMode].label)}
+                </SelectValue>
               </SelectTrigger>
               <SelectPopup align="end" alignItemWithTrigger={false}>
                 {(Object.keys(SHORTCUT_MODES) as VoiceShortcutMode[]).map((mode) => (
                   <SelectItem key={mode} value={mode}>
                     <span className="flex flex-col">
-                      {t(SHORTCUT_MODES[mode].label)}
+                      {messages(SHORTCUT_MODES[mode].label)}
                       <span className="text-xs text-muted-foreground">
-                        {t(SHORTCUT_MODES[mode].hint)}
+                        {messages(SHORTCUT_MODES[mode].hint)}
                       </span>
                     </span>
                   </SelectItem>
@@ -1428,16 +1484,16 @@ export function VoiceSettingsPanel() {
         />
       </SettingsSection>
 
-      <SettingsSection id="voice-transcription" title={t("voiceSettings.sectionTranscription")}>
+      <SettingsSection id="voice-transcription" title={gt("Transcription")}>
         <SettingsRow
-          {...searchableSetting("voice-transcription-destination")}
-          title={t("voiceSettings.transcribeWith")}
+          {...setting("voice-transcription-destination")}
+          title={gt("Transcribe with")}
           description={
             destination.environmentId && chosenUnsupported
-              ? t("voiceSettings.destinationUnsupported", {
-                  environment: chosenEnvironment.label,
+              ? gt("{label} can’t transcribe audio locally. Choose another destination.", {
+                  label: chosenEnvironment.label,
                 })
-              : t("voiceSettings.transcribeWithDescription")
+              : gt("Where your speech is turned into text.")
           }
           control={
             <div className="flex w-full min-w-0 items-center gap-1.5 @min-[32rem]/settings-row:w-auto">
@@ -1465,7 +1521,7 @@ export function VoiceSettingsPanel() {
               >
                 <SelectTrigger
                   size="sm"
-                  aria-label={t("voiceSettings.transcribeWith")}
+                  aria-label={gt("Transcribe with")}
                   className="min-w-0 @min-[32rem]/settings-row:w-auto @min-[32rem]/settings-row:max-w-72"
                 >
                   <SelectValue>
@@ -1481,17 +1537,12 @@ export function VoiceSettingsPanel() {
                         {destination.cloudProvider
                           ? CLOUD_SPEECH_LABELS[destination.cloudProvider]
                           : destination.environmentId
-                            ? (chosenEnvironment?.label ??
-                              t("voiceSettings.destinationUnavailable"))
-                            : t("voiceSettings.destinationOff")}
+                            ? (chosenEnvironment?.label ?? gt("Chosen environment (unavailable)"))
+                            : gt("Off")}
                         {destination.cloudProvider && (
                           <span className="text-muted-foreground">
-                            {" "}
-                            {t("voiceSettings.destinationVia", {
-                              environment:
-                                chosenEnvironment?.label ??
-                                t("voiceSettings.destinationUnavailableEnvironment"),
-                            })}
+                            {" via "}
+                            {chosenEnvironment?.label ?? gt("unavailable environment")}
                           </span>
                         )}
                       </span>
@@ -1502,13 +1553,13 @@ export function VoiceSettingsPanel() {
                   <SelectItem value={OFF}>
                     <span className="flex items-center gap-2">
                       <MicOffIcon aria-hidden className="size-4" />
-                      {t("voiceSettings.destinationOff")}
+                      <T>Off</T>
                     </span>
                   </SelectItem>
                   {environmentChoices.length > 0 && (
                     <SelectGroup>
                       <SelectGroupLabel>
-                        {t("voiceSettings.destinationGroupEnvironment")}
+                        <T>On an environment</T>
                       </SelectGroupLabel>
                       {environmentChoices.map(({ environment, value }) => (
                         <SelectItem key={value} value={value}>
@@ -1523,18 +1574,15 @@ export function VoiceSettingsPanel() {
                   {cloudGroups.map(({ environment, choices }) => (
                     <SelectGroup key={environment.environmentId}>
                       <SelectGroupLabel>
-                        {t("voiceSettings.destinationGroupCloud", {
-                          environment: environment.label,
-                        })}
+                        <T>
+                          Cloud via <Var>{environment.label}</Var>
+                        </T>
                       </SelectGroupLabel>
                       {choices.map(({ value, provider }) => (
                         <SelectItem
                           key={value}
                           value={value}
-                          aria-label={t("voiceSettings.destinationProviderVia", {
-                            provider: CLOUD_SPEECH_LABELS[provider],
-                            environment: environment.label,
-                          })}
+                          aria-label={`${CLOUD_SPEECH_LABELS[provider]} via ${environment.label}`}
                         >
                           <span className="flex items-center gap-2">
                             <CloudSpeechLogo provider={provider} />
@@ -1549,7 +1597,7 @@ export function VoiceSettingsPanel() {
                     (destination.cloudProvider &&
                       !cloudChoices.some((option) => option.value === destinationValue))) ? (
                     <SelectItem value={destinationValue}>
-                      {t("voiceSettings.destinationUnavailable")}
+                      <T>Chosen environment (unavailable)</T>
                     </SelectItem>
                   ) : null}
                 </SelectPopup>
@@ -1597,16 +1645,16 @@ export function VoiceSettingsPanel() {
         )}
         {(model || destination.cloudProvider) && (
           <SettingsRow
-            {...searchableSetting("speech-language")}
-            title={t("voiceSettings.languageTitle")}
+            {...setting("speech-language")}
+            title={gt("Language")}
             description={
               destination.cloudProvider
-                ? t("voiceSettings.languageCloudDescription")
+                ? gt("The provider detects your language automatically.")
                 : model?.supportsLanguageDetection
-                  ? t("voiceSettings.languageModelDetects", { model: model.model })
+                  ? gt("{model} detects the language automatically.", { model: model.model })
                   : model
-                    ? t("voiceSettings.languageModelFixed", { model: model.model })
-                    : t("voiceSettings.languageThisModelFixed")
+                    ? gt("{model} uses one fixed language.", { model: model.model })
+                    : gt("This model uses one fixed language.")
             }
             control={
               <SpeechLanguageSelect
@@ -1617,11 +1665,11 @@ export function VoiceSettingsPanel() {
         )}
         {model?.supportsTranslation ? (
           <SettingsRow
-            title={t("voiceSettings.translateTitle")}
-            description={t("voiceSettings.translateDescription")}
+            title={gt("Translate to English")}
+            description={gt("Speak any language and get English text.")}
             control={
               <Switch
-                aria-label={t("voiceSettings.translateTitle")}
+                aria-label={gt("Translate to English")}
                 checked={settings.speechTranslateToEnglish}
                 onCheckedChange={(checked) =>
                   void updateClientSettings({ speechTranslateToEnglish: checked })
@@ -1631,16 +1679,16 @@ export function VoiceSettingsPanel() {
           />
         ) : null}
         <SettingsRow
-          {...searchableSetting("speech-silence-filtering")}
-          title={t("voiceSettings.silenceTitle")}
+          {...setting("speech-silence-filtering")}
+          title={gt("Silence filtering")}
           description={
             destination.cloudProvider === "openai"
-              ? t("voiceSettings.silenceOpenAi")
-              : t("voiceSettings.silenceDescription")
+              ? gt("OpenAI handles silence itself.")
+              : gt("Skip silence and background noise before transcribing.")
           }
           control={
             <Switch
-              aria-label={t("voiceSettings.silenceTitle")}
+              aria-label={gt("Silence filtering")}
               disabled={destination.cloudProvider === "openai"}
               checked={settings.speechSilenceFiltering}
               onCheckedChange={(checked) =>
@@ -1650,12 +1698,12 @@ export function VoiceSettingsPanel() {
           }
         />
         <SettingsRow
-          {...searchableSetting("remove-filler-words")}
-          title={t("voiceSettings.fillerTitle")}
-          description={t("voiceSettings.fillerDescription")}
+          {...setting("remove-filler-words")}
+          title={gt("Remove filler words")}
+          description={gt("Drop “um” and “uh” from transcripts.")}
           control={
             <Switch
-              aria-label={t("voiceSettings.fillerTitle")}
+              aria-label={gt("Remove filler words")}
               checked={settings.speechRemoveFillerWords}
               onCheckedChange={(checked) =>
                 void updateClientSettings({ speechRemoveFillerWords: checked })
@@ -1678,15 +1726,15 @@ export function VoiceSettingsPanel() {
         {prepared && <AdvancedSpeechSettings prepared={prepared} catalog={catalog} />}
       </SettingsSection>
 
-      <SettingsSection id="voice-dictionary" title={t("voiceSettings.dictionaryTitle")}>
+      <SettingsSection id="voice-dictionary" title={gt("Dictionary")}>
         <SettingsRow
-          {...searchableSetting("speech-dictionary")}
-          title={t("voiceSettings.dictionaryYourTitle")}
-          description={t("voiceSettings.dictionaryDescription")}
+          {...setting("speech-dictionary")}
+          title={gt("Your dictionary")}
+          description={gt("Names and terms to spell your way, saved on this device.")}
         >
           <div className="mt-3 pb-2">
             <DictionaryEditor
-              label={t("voiceSettings.dictionaryLabel")}
+              label="dictionary"
               words={settings.speechCustomWords}
               onChange={(words) => void updateClientSettings({ speechCustomWords: words })}
             />
@@ -1695,16 +1743,15 @@ export function VoiceSettingsPanel() {
         <ProjectDictionaryRow />
       </SettingsSection>
 
-      <SettingsSection
-        id={searchableSetting("speech-post-processing").id}
-        title={t("voiceSettings.sectionCleanup")}
-      >
+      <SettingsSection id={setting("speech-post-processing").id} title={gt("Cleanup")}>
         <SettingsRow
-          title={t("voiceSettings.cleanupTitle")}
-          description={t("voiceSettings.cleanupDescription")}
+          title={gt("Clean up transcripts")}
+          description={gt(
+            "Off by default. Sends the transcript and nearby draft text, never audio, to the cleanup model.",
+          )}
           control={
             <Switch
-              aria-label={t("voiceSettings.cleanupTitle")}
+              aria-label={gt("Clean up transcripts")}
               checked={cleanupEnabled}
               onCheckedChange={chooseTranscriptCleanup}
             />
@@ -1712,11 +1759,11 @@ export function VoiceSettingsPanel() {
         />
         {cleanupEnabled ? (
           <SettingsRow
-            title={t("voiceSettings.instructionsTitle")}
+            title={gt("Instructions")}
             description={
               settings.speechPostProcessingPrompt.mode === "custom"
-                ? t("voiceSettings.cleanupInstructionsCustomDescription")
-                : t("voiceSettings.cleanupInstructionsBuiltInDescription")
+                ? gt("Your own instructions for cleanup.")
+                : gt("Fix punctuation, numbers, lists, and spoken corrections.")
             }
             control={
               <Select
@@ -1735,19 +1782,19 @@ export function VoiceSettingsPanel() {
                     });
                 }}
               >
-                <SelectTrigger size="sm" aria-label={t("voiceSettings.cleanupInstructionsTitle")}>
+                <SelectTrigger size="sm" aria-label={gt("Cleanup instructions")}>
                   <SelectValue>
                     {settings.speechPostProcessingPrompt.mode === "custom"
-                      ? t("voiceSettings.cleanupInstructionsCustom")
-                      : t("voiceSettings.cleanupInstructionsBuiltIn")}
+                      ? gt("Custom")
+                      : gt("Built-in")}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectPopup align="end" alignItemWithTrigger={false}>
                   <SelectItem value="default">
-                    {t("voiceSettings.cleanupInstructionsBuiltIn")}
+                    <T>Built-in</T>
                   </SelectItem>
                   <SelectItem value="custom">
-                    {t("voiceSettings.cleanupInstructionsCustom")}
+                    <T>Custom</T>
                   </SelectItem>
                 </SelectPopup>
               </Select>
@@ -1756,7 +1803,7 @@ export function VoiceSettingsPanel() {
             {settings.speechPostProcessingPrompt.mode === "custom" ? (
               <div className="mt-3 pb-2">
                 <Textarea
-                  aria-label={t("voiceSettings.cleanupInstructionsCustomAria")}
+                  aria-label={gt("Custom cleanup instructions")}
                   maxLength={10_000}
                   value={settings.speechPostProcessingPrompt.customInstructions}
                   onChange={(event) =>
@@ -1775,16 +1822,16 @@ export function VoiceSettingsPanel() {
         {cleanupEnabled && settingsScope !== null ? <CleanupModelRow /> : null}
         {cleanupEnabled ? (
           <SettingsRow
-            {...searchableSetting("speech-correction-word")}
-            title={t("voiceSettings.correctionTitle")}
-            description={t("voiceSettings.correctionDescription")}
+            {...setting("speech-correction-word")}
+            title={gt("Correction cue")}
+            description={gt("The phrase you say to fix a mistake, like “scratch that”.")}
             control={
               <Input
                 key={settings.speechCorrectionWord}
                 defaultValue={settings.speechCorrectionWord}
                 maxLength={50}
-                placeholder={t("voiceSettings.correctionPlaceholder")}
-                aria-label={t("voiceSettings.correctionTitle")}
+                placeholder="sorry"
+                aria-label={gt("Correction cue")}
                 className="@min-[32rem]/settings-row:w-40"
                 onBlur={(event) => {
                   const next = event.target.value.trim();

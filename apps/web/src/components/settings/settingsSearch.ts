@@ -1,6 +1,3 @@
-import { searchLabels } from "~/i18n/searchLabels";
-import { createTranslator, type MessageKey, type Translate } from "@t3tools/client-runtime/i18n";
-import { currentTranslator } from "~/i18n/I18nProvider";
 import { HOSTED_APP_CHANNEL } from "~/branding";
 import { isElectron, isSecretsFeatureEnabled } from "~/env";
 import { isMacPlatform, isWindowsPlatform, normalizeSearchText } from "~/lib/utils";
@@ -12,11 +9,11 @@ import {
   type SourceControlDefinition,
 } from "@t3tools/client-runtime/source-control-clients";
 import { DEFAULT_KEYBINDINGS } from "@t3tools/shared/keybindings";
-
 import * as Schema from "effect/Schema";
-import { msg } from "gt-react";
+import { decodeMsg, msg, useMessages } from "gt-react";
 import { TYPOGRAPHY_ADVANCED_STORAGE_KEY } from "../../appearanceFonts";
 import { writeLocalStorageValue } from "../../hooks/useLocalStorage";
+import type { MessageResolver } from "../../i18n/messages";
 import { commandLabel } from "./KeybindingsSettings.logic";
 import type { ResolvedSettingsScope } from "./settingsScope";
 
@@ -56,8 +53,6 @@ export type SettingsSearchScope =
 export interface SettingsSearchItem {
   readonly id: string;
   readonly title: string;
-  /** Catalog key of the title once it is translated; `title` stays the English source. */
-  readonly titleKey?: MessageKey;
   readonly to: SettingsPath;
   readonly targetId?: string;
   readonly searchTerms?: ReadonlyArray<string>;
@@ -112,7 +107,7 @@ export const SETTINGS_SECTION_LABELS: Readonly<Record<SettingsPath, string>> = {
   "/settings/browser": msg("Browser"),
   "/settings/devices": msg("Devices"),
   "/settings/scheduled-tasks": msg("Scheduled tasks"),
-  "/settings/source-control": msg("Source control"),
+  "/settings/source-control": msg("Source control & issues"),
   "/settings/worktrees": msg("Worktrees"),
   "/settings/connections": msg("Environments"),
   "/settings/access": msg("Sharing & access"),
@@ -122,6 +117,15 @@ export const SETTINGS_SECTION_LABELS: Readonly<Record<SettingsPath, string>> = {
   "/settings/about": msg("About"),
   "/settings/voice": msg("Voice"),
   "/settings/archived": msg("Archive"),
+};
+
+/** Sidebar labels; an entry of its own lets a translator shorten one below its page title. */
+export const SETTINGS_NAV_LABELS: Readonly<Record<SettingsPath, string>> = {
+  ...SETTINGS_SECTION_LABELS,
+  "/settings/source-control": msg("Source control & issues", {
+    $context: "settings navigation item",
+  }),
+  "/settings/access": msg("Sharing & access", { $context: "settings navigation item" }),
 };
 
 /** Sidebar order. A group with a hidden heading is set apart on screen by space alone. */
@@ -176,6 +180,8 @@ export function keybindingSearchAnchorId<Command extends KeybindingCommand>(comm
   return `keybinding-${command}` as const;
 }
 
+const untranslated = ((message) => message) as MessageResolver;
+
 const KEYBINDING_SEARCH_ITEMS = STATIC_KEYBINDING_COMMANDS.toSorted((left, right) =>
   commandLabel(left).localeCompare(commandLabel(right)),
 ).map((command) => {
@@ -184,7 +190,7 @@ const KEYBINDING_SEARCH_ITEMS = STATIC_KEYBINDING_COMMANDS.toSorted((left, right
   );
   return {
     id: keybindingSearchAnchorId(command),
-    title: commandLabel(command),
+    title: commandLabel(command, untranslated),
     to: "/settings/keybindings" as const,
     searchTerms: [command, ...defaultKeys],
     secondary: true,
@@ -210,8 +216,8 @@ export function sourceControlHostSearchItems(
       {
         id: sourceControlHostSettingsSearchId(definition.kind),
         title: credentials
-          ? currentTranslator()("updates.providerAccountsAndToken", { provider: definition.label })
-          : currentTranslator()("updates.providerCredentials", { provider: definition.label }),
+          ? msg("{label} accounts and token", { label: definition.label })
+          : msg("{label} credentials", { label: definition.label }),
         to: "/settings/source-control" as const,
         searchTerms: [
           credentials
@@ -237,1052 +243,943 @@ export const SETTINGS_SEARCH_ITEMS = [
   {
     id: "storage-worktree-keep-when",
     targetId: "storage-worktrees",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Keep worktrees with local changes",
+    title: msg("Keep worktrees with local changes"),
     to: "/settings/worktrees",
     scope: "project-defaults",
     searchTerms: [
-      "any local files uncommitted changes edited tracked files ignored env build output cleanup",
+      msg(
+        "any local files uncommitted changes edited tracked files ignored env build output cleanup",
+      ),
     ],
   },
   {
     id: "storage-delete-now",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Delete now",
+    title: msg("Delete now"),
     to: "/settings/maintenance",
     scope: "environment-defaults",
-    searchTerms: ["storage cleanup run now results report removed kept failed"],
+    searchTerms: [msg("storage cleanup run now results report removed kept failed")],
   },
   {
     id: "storage-worktrees",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Worktree cleanup",
+    title: msg("Worktree cleanup"),
     to: "/settings/worktrees",
     scope: "project-defaults",
     searchTerms: [
-      "disk storage automatic delete deleted archived threads old inactive merged settled unchanged worktrees retention days project inherit off custom",
+      msg(
+        "disk storage automatic delete deleted archived threads old inactive merged settled unchanged worktrees retention days project inherit off custom",
+      ),
     ],
   },
   {
     id: "storage-worktrees-location",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Worktree location",
+    title: msg("Worktree location"),
     to: "/settings/worktrees",
     scope: "environment-defaults",
-    searchTerms: ["worktree location folder directory path drive external disk"],
+    searchTerms: [msg("worktree location folder directory path drive external disk")],
   },
   {
     id: "storage-artifacts",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Artifacts and logs",
+    title: msg("Artifacts and logs"),
     to: "/settings/maintenance",
     scope: "environment-defaults",
     searchTerms: [
-      "disk storage delete old browser artifacts screenshots captures rotated logs cleanup retention",
+      msg(
+        "disk storage delete old browser artifacts screenshots captures rotated logs cleanup retention",
+      ),
     ],
   },
   {
     id: "project-defaults",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Project defaults and overrides",
+    title: msg("Project defaults and overrides"),
     to: "/settings/threads",
     scope: "project-defaults",
-    searchTerms: ["model workspace environments projects inheritance checkout"],
+    searchTerms: [msg("model workspace environments projects inheritance checkout")],
   },
   {
     id: "project-overview",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Project overview",
-    titleKey: "settingsD.searchProjectOverview",
+    title: msg("Project overview"),
     to: "/settings/projects",
-    searchTerms: ["name icon emoji image checkout remove delete"],
+    searchTerms: [msg("name icon emoji image checkout remove delete")],
   },
   {
     id: "default-model",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Default model",
+    title: msg("Default model"),
     to: "/settings/threads",
     scope: "project-defaults",
-    searchTerms: ["new thread project provider reasoning effort"],
+    searchTerms: [msg("new thread project provider reasoning effort")],
   },
   {
     id: "fallback-model",
-    title: "Fallback model",
+    title: msg("Fallback model"),
     to: "/settings/threads",
     scope: "environment-defaults",
-    searchTerms: ["fallback agent provider out of usage new threads"],
+    searchTerms: [msg("fallback agent provider out of usage new threads")],
     environmentOnly: true,
   },
   {
     id: "default-permissions",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Permissions",
+    title: msg("Permissions"),
     to: "/settings/threads",
     scope: "project-defaults",
     searchTerms: [
-      "new thread default runtime mode supervised approvals auto accept edits full access",
+      msg("new thread default runtime mode supervised approvals auto accept edits full access"),
     ],
   },
   {
     id: "color-scheme",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Color scheme",
-    titleKey: "settingsD.searchColorScheme",
+    title: msg("Color scheme"),
     to: "/settings/appearance",
-    searchTerms: ["appearance light dark system mode"],
+    searchTerms: [msg("appearance light dark system mode")],
     targetId: "appearance",
   },
   {
     id: "theme",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Themes",
-    titleKey: "settingsD.searchTheme",
+    title: msg("Themes"),
     to: "/settings/appearance",
-    searchTerms: ["appearance colors palette custom import"],
+    searchTerms: [msg("appearance colors palette custom import")],
     targetId: "appearance",
   },
   {
     // Prefixed because the slider control already owns the `appearance-contrast` id.
     id: "setting-appearance-contrast",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Contrast",
-    titleKey: "settingsD.searchSettingAppearanceContrast",
+    title: msg("Contrast"),
     to: "/settings/appearance",
-    searchTerms: ["colors borders interface"],
+    searchTerms: [msg("colors borders interface")],
   },
   {
     // Prefixed because the slider control already owns the `glass-opacity` id.
     id: "setting-glass-opacity",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Glass opacity",
-    titleKey: "settingsD.searchSettingGlassOpacity",
+    title: msg("Glass opacity"),
     to: "/settings/appearance",
-    searchTerms: ["transparent transparency solid menus dialogs composer"],
+    searchTerms: [msg("transparent transparency solid menus dialogs composer")],
   },
   {
     id: "diff-color-scheme",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Diff colors",
+    title: msg("Diff colors"),
     to: "/settings/diffs",
-    searchTerms: ["red green blue orange additions deletions changes counts palette colorblind"],
+    searchTerms: [
+      msg("red green blue orange additions deletions changes counts palette colorblind"),
+    ],
   },
   {
     id: "chat-width",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Chat width",
-    titleKey: "settingsD.searchChatWidth",
+    title: msg("Chat width"),
     to: "/settings/appearance",
-    searchTerms: ["wide full width column layout messages composer monitor"],
+    searchTerms: [msg("wide full width column layout messages composer monitor")],
   },
   {
     id: "thread-details-items",
-    title: "Thread details",
+    title: msg("Thread details"),
     to: "/settings/appearance",
     searchTerms: [
-      "customize show hide panel card environment editor scripts branch pull request git changes servers automations lineage usage limits 5 hour weekly quota tokens context window",
+      msg(
+        "customize show hide panel card environment editor scripts branch pull request git changes servers automations lineage usage limits 5 hour weekly quota tokens context window",
+      ),
     ],
   },
   {
     id: "effort-display",
-    title: "Effort display",
+    title: msg("Effort display"),
     to: "/settings/appearance",
-    searchTerms: ["reasoning effort thinking bars graph word label level composer"],
+    searchTerms: [msg("reasoning effort thinking bars graph word label level composer")],
   },
   {
     id: "math-rendering",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Render math",
-    titleKey: "settingsC.renderMath",
+    title: msg("Render math"),
     to: "/settings/appearance",
-    searchTerms: ["latex tex katex equations formulas markdown"],
+    searchTerms: [msg("latex tex katex equations formulas markdown")],
   },
   {
     id: "panel-animations",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Panel animations",
-    titleKey: "settingsD.searchPanelAnimations",
+    title: msg("Panel animations"),
     to: "/settings/appearance",
   },
   {
     id: "environment-identification",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Environment identification",
-    titleKey: "settingsD.searchEnvironmentIdentification",
+    title: msg("Environment identification"),
     to: "/settings/appearance",
-    searchTerms: ["dev nightly latest channel artwork pill label hide none"],
+    searchTerms: [msg("dev nightly latest channel artwork pill label hide none")],
     targetId: "appearance-interface",
   },
   {
     id: "interface-font",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Interface font",
-    titleKey: "settingsD.searchInterfaceFont",
+    title: msg("Interface font"),
     to: "/settings/appearance",
-    searchTerms: ["typography family size system sans"],
+    searchTerms: [msg("typography family size system sans")],
   },
   {
     id: "prompt-font",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Prompt font",
-    titleKey: "settingsD.searchPromptFont",
+    title: msg("Prompt font"),
     to: "/settings/appearance",
-    searchTerms: ["typography family size composer input"],
+    searchTerms: [msg("typography family size composer input")],
   },
   {
     id: "code-font",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Code font",
-    titleKey: "settingsD.searchCodeFont",
+    title: msg("Code font"),
     to: "/settings/appearance",
-    searchTerms: ["typography family size monospace code blocks diffs file previews"],
+    searchTerms: [msg("typography family size monospace code blocks diffs file previews")],
   },
   {
     id: "terminal-font",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Terminal font",
-    titleKey: "settingsD.searchTerminalFont",
+    title: msg("Terminal font"),
     to: "/settings/appearance",
-    searchTerms: ["typography family size monospace output"],
+    searchTerms: [msg("typography family size monospace output")],
   },
   {
     id: "separate-fonts",
-    title: "Separate fonts",
+    title: msg("Separate fonts"),
     to: "/settings/appearance",
-    searchTerms: ["typography advanced prompt code terminal font family size individually"],
+    searchTerms: [msg("typography advanced prompt code terminal font family size individually")],
   },
   {
     id: "font-smoothing",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Font smoothing",
-    titleKey: "settingsD.searchFontSmoothing",
+    title: msg("Font smoothing"),
     to: "/settings/appearance",
-    searchTerms: ["typography text grayscale anti aliasing macos thin"],
+    searchTerms: [msg("typography text grayscale anti aliasing macos thin")],
     macOnly: true,
   },
   {
     id: "word-wrap",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Word wrap",
-    titleKey: "settingsD.searchWordWrap",
+    title: msg("Word wrap"),
     to: "/settings/appearance",
-    searchTerms: ["long lines code blocks diffs file previews"],
+    searchTerms: [msg("long lines code blocks diffs file previews")],
   },
   {
     id: "composer-context",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Composer context",
-    titleKey: "settingsD.searchComposerContext",
+    title: msg("Composer context"),
     to: "/settings/appearance",
   },
   {
     id: "project-grouping",
     title: msg("Project grouping"),
     to: "/settings/general",
-    searchTerms: ["combine matching repositories environments sidebar"],
+    searchTerms: [msg("combine matching repositories environments sidebar")],
   },
   {
     id: "project-order",
     title: msg("Project order"),
     to: "/settings/general",
-    searchTerms: ["sort projects sidebar manual created recent"],
+    searchTerms: [msg("sort projects sidebar manual created recent")],
   },
   {
     id: "snooze-options",
-    title: "Snooze options",
+    title: msg("Snooze options"),
     to: "/settings/threads",
-    searchTerms: ["snooze presets times later tonight tomorrow next week remind"],
+    searchTerms: [msg("snooze presets times later tonight tomorrow next week remind")],
     environmentOnly: true,
     scope: "environment-defaults",
   },
   {
     id: "snooze-limited-threads",
-    title: "Snooze until limits reset",
+    title: msg("Snooze until limits reset"),
     to: "/settings/threads",
-    searchTerms: ["usage quota rate limit reset wake recover continue"],
+    searchTerms: [msg("usage quota rate limit reset wake recover continue")],
   },
   {
     id: "auto-resume-limited-threads",
-    title: "Resume after usage limits",
+    title: msg("Resume after usage limits"),
     to: "/settings/threads",
-    searchTerms: ["usage quota rate limit reset recover continue"],
+    searchTerms: [msg("usage quota rate limit reset recover continue")],
   },
   {
     id: "working-shelf",
     title: msg("Working section"),
     to: "/settings/general",
-    searchTerms: ["hide fold running monitoring threads inbox sidebar shelf"],
+    searchTerms: [msg("hide fold running monitoring threads inbox sidebar shelf")],
   },
   {
     id: "boring-sidebar",
-    title: "Boring sidebar (group by project)",
+    title: msg("Boring sidebar (group by project)"),
     to: "/settings/labs",
-    searchTerms: ["beta folders project tree classic sidebar"],
+    searchTerms: [msg("beta folders project tree classic sidebar")],
   },
   {
     id: "boring-sidebar-multiline",
-    title: "Two-line folder rows",
+    title: msg("Two-line folder rows"),
     to: "/settings/labs",
     // Shown inside the boring sidebar row only while it is on, so search lands on the parent.
     targetId: "boring-sidebar",
-    searchTerms: ["beta boring sidebar folder rows multiline branch pull request details"],
+    searchTerms: [msg("beta boring sidebar folder rows multiline branch pull request details")],
   },
   {
     id: "tool-call-visibility",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Tool calls in chat",
-    titleKey: "settingsC.restoreToolCallsInChat",
+    title: msg("Tool calls in chat"),
     to: "/settings/chat",
     searchTerms: [
-      "hide tool calls commands edits searches work log activity quiet chat zen final answers only",
+      msg(
+        "hide tool calls commands edits searches work log activity quiet chat zen final answers only",
+      ),
     ],
   },
   {
     id: "screen-reader-announcements",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Screen reader announcements",
-    titleKey: "settingsC.restoreScreenReaderAnnouncements",
+    title: msg("Screen reader announcements"),
     to: "/settings/chat",
     searchTerms: [
-      "accessibility a11y screen reader nvda jaws voiceover orca narrator speech announce read aloud messages activity steps",
+      msg(
+        "accessibility a11y screen reader nvda jaws voiceover orca narrator speech announce read aloud messages activity steps",
+      ),
     ],
   },
   {
     id: "screen-reader-window-title",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Screen reader window title",
-    titleKey: "settingsC.screenReaderWindowTitle",
+    title: msg("Screen reader window title"),
     to: "/settings/chat",
     searchTerms: [
-      "accessibility a11y screen reader nvda jaws voiceover orca narrator window title tab title alt tab taskbar thread status order working approval",
+      msg(
+        "accessibility a11y screen reader nvda jaws voiceover orca narrator window title tab title alt tab taskbar thread status order working approval",
+      ),
     ],
   },
   {
     id: "guest-links",
-    title: "Guest links",
+    title: msg("Guest links"),
     to: "/settings/labs",
     scope: "environment",
-    searchTerms: ["beta share guest invite link teammate watch t3 connect tunnel"],
+    searchTerms: [msg("beta share guest invite link teammate watch t3 connect tunnel")],
   },
   {
     id: "linked-environments-beta",
-    title: "Linked environments",
+    title: msg("Linked environments"),
     to: "/settings/labs",
     scope: "environment",
-    searchTerms: ["beta link another machine vps peer agents work there delegate"],
+    searchTerms: [msg("beta link another machine vps peer agents work there delegate")],
   },
   {
     id: "prompt-suggestions-beta",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Suggest next prompt",
-    titleKey: "settingsE.suggestNextPrompt",
+    title: msg("Suggest next prompt"),
     to: "/settings/labs",
     scope: "environment",
-    searchTerms: ["beta tab autocomplete predict next message claude codex ghost text"],
+    searchTerms: [msg("beta tab autocomplete predict next message claude codex ghost text")],
   },
   {
     id: "simlock-hosts",
-    title: "Simlock device hosts (alpha)",
+    title: msg("Simlock device hosts (alpha)"),
     to: "/settings/labs",
     scope: "environment",
-    searchTerms: ["beta alpha simlock callstack simulator emulator ios android pool lease gateway"],
+    searchTerms: [
+      msg("beta alpha simlock callstack simulator emulator ios android pool lease gateway"),
+    ],
   },
   {
     id: "worktree-fast-checkout",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Fast worktree checkout",
-    titleKey: "settingsE.fastWorktreeCheckout",
+    title: msg("Fast worktree checkout"),
     to: "/settings/labs",
     scope: "environment",
     fastWorktreeCheckoutOnly: true,
-    searchTerms: ["beta fast worktree checkout clone apfs copy-on-write cache macos speed"],
+    searchTerms: [msg("beta fast worktree checkout clone apfs copy-on-write cache macos speed")],
   },
   {
     id: "voice-transcription-destination",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Transcribe with",
-    titleKey: "settingsE.searchTranscribeWith",
+    title: msg("Transcribe with"),
     to: "/settings/voice",
     searchTerms: [
-      "send microphone audio dictation destination speech voice stt transcription environment machine consent privacy cloud OpenAI Grok OpenRouter",
+      msg(
+        "send microphone audio dictation destination speech voice stt transcription environment machine consent privacy cloud OpenAI Grok OpenRouter",
+      ),
     ],
   },
   {
     id: "voice-microphone",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Microphone",
-    titleKey: "settingsE.searchMicrophone",
+    title: msg("Microphone"),
     to: "/settings/voice",
-    searchTerms: ["mic input audio device order priority preferred"],
+    searchTerms: [msg("mic input audio device order priority preferred")],
   },
   {
     id: "dictation-shortcut-mode",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Dictation shortcut",
-    titleKey: "settingsE.searchDictationShortcut",
+    title: msg("Dictation shortcut"),
     to: "/settings/voice",
-    searchTerms: ["speech voice keyboard hotkey hold toggle auto"],
+    searchTerms: [msg("speech voice keyboard hotkey hold toggle auto")],
   },
   {
     id: "speech-language",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Transcription language",
-    titleKey: "settingsE.searchTranscriptionLanguage",
+    title: msg("Transcription language"),
     to: "/settings/voice",
-    searchTerms: ["speech voice translate english auto detect"],
+    searchTerms: [msg("speech voice translate english auto detect")],
   },
   {
     id: "speech-dictionary",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Dictionary",
-    titleKey: "settingsE.searchDictionary",
+    title: msg("Dictionary"),
     to: "/settings/voice",
-    searchTerms: ["speech voice transcription vocabulary names glossary alias"],
+    searchTerms: [msg("speech voice transcription vocabulary names glossary alias")],
   },
   {
     id: "speech-project-dictionary",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Project dictionary",
-    titleKey: "settingsE.searchProjectDictionary",
+    title: msg("Project dictionary"),
     to: "/settings/voice",
     scope: "project-defaults",
     searchTerms: [
-      "speech voice transcription vocabulary shared dictionary team environment glossary",
+      msg("speech voice transcription vocabulary shared dictionary team environment glossary"),
     ],
   },
   {
     id: "speech-post-processing-model",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Cleanup model",
-    titleKey: "settingsE.searchCleanupModel",
+    title: msg("Cleanup model"),
     to: "/settings/voice",
     scope: "environment",
-    searchTerms: ["speech voice transcript cleanup provider model post-processing"],
+    searchTerms: [msg("speech voice transcript cleanup provider model post-processing")],
   },
   {
     id: "speech-correction-word",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Correction cue",
-    titleKey: "settingsE.searchCorrectionCue",
+    title: msg("Correction cue"),
     to: "/settings/voice",
-    searchTerms: ["speech voice cleanup sorry scratch that fix mistake"],
+    searchTerms: [msg("speech voice cleanup sorry scratch that fix mistake")],
   },
   {
     id: "speech-silence-filtering",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Silence filtering",
-    titleKey: "settingsE.searchSilenceFiltering",
+    title: msg("Silence filtering"),
     to: "/settings/voice",
-    searchTerms: ["voice speech vad silero pauses noise"],
+    searchTerms: [msg("voice speech vad silero pauses noise")],
   },
   {
     id: "remove-filler-words",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Remove filler words",
-    titleKey: "settingsE.searchRemoveFillerWords",
+    title: msg("Remove filler words"),
     to: "/settings/voice",
-    searchTerms: ["voice speech transcription hesitation um uh cleanup"],
+    searchTerms: [msg("voice speech transcription hesitation um uh cleanup")],
   },
   {
     id: "speech-post-processing",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Clean up transcripts",
-    titleKey: "settingsE.searchCleanUpTranscripts",
+    title: msg("Clean up transcripts"),
     to: "/settings/voice",
-    searchTerms: ["speech transcription polish clean provider prompt post-processing"],
+    searchTerms: [msg("speech transcription polish clean provider prompt post-processing")],
   },
   {
     id: "speech-models",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Transcription models",
-    titleKey: "settingsE.searchTranscriptionModels",
+    title: msg("Transcription models"),
     to: "/settings/voice",
     searchTerms: [
-      "speech voice stt download whisper parakeet canary moonshine accuracy speed benchmark languages",
+      msg(
+        "speech voice stt download whisper parakeet canary moonshine accuracy speed benchmark languages",
+      ),
     ],
   },
   {
     id: "speech-hardware",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Transcription hardware and model unloading",
-    titleKey: "settingsE.searchTranscriptionHardware",
+    title: msg("Transcription hardware and model unloading"),
     to: "/settings/voice",
-    searchTerms: ["speech voice stt advanced gpu cpu acceleration memory unload idle"],
+    searchTerms: [msg("speech voice stt advanced gpu cpu acceleration memory unload idle")],
   },
   {
     id: "speech-streaming",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Streaming transcription",
-    titleKey: "settingsC.searchStreamingTranscription",
+    title: msg("Streaming transcription"),
     to: "/settings/voice",
-    searchTerms: ["speech voice stt advanced native live preview batch after stopping slow lag"],
+    searchTerms: [
+      msg("speech voice stt advanced native live preview batch after stopping slow lag"),
+    ],
   },
   {
     id: "microphone-test",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Test microphone",
-    titleKey: "settingsE.searchTestMicrophone",
+    title: msg("Test microphone"),
     to: "/settings/voice",
-    searchTerms: ["test mic audio playback loopback record input level"],
+    searchTerms: [msg("test mic audio playback loopback record input level")],
   },
   {
     id: "transcription-test",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Test model",
-    titleKey: "settingsE.searchTestModel",
+    title: msg("Test model"),
     to: "/settings/voice",
-    searchTerms: ["test voice speech model transcription recognition"],
+    searchTerms: [msg("test voice speech model transcription recognition")],
   },
   {
     id: "auto-settle-inactive-threads",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Auto-settle inactive threads",
+    title: msg("Auto-settle inactive threads"),
     to: "/settings/threads",
-    searchTerms: ["sidebar inactivity days no activity automatically"],
+    searchTerms: [msg("sidebar inactivity days no activity automatically")],
     requiresThreadAutoSettlement: true,
     scope: "project-defaults",
   },
   {
     id: "compact-idle-threads",
-    title: "Compact idle threads",
+    title: msg("Compact idle threads"),
     to: "/settings/providers",
     scope: "environment-defaults",
-    searchTerms: ["claude context compaction idle cache tokens usage summary resume"],
+    searchTerms: [msg("claude context compaction idle cache tokens usage summary resume")],
   },
   {
     id: "auto-settle-merged-threads",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Auto-settle merged threads",
+    title: msg("Auto-settle merged threads"),
     to: "/settings/threads",
-    searchTerms: ["pull request merge closed automatically sidebar"],
+    searchTerms: [msg("pull request merge closed automatically sidebar")],
     requiresThreadAutoSettlement: true,
     scope: "project-defaults",
   },
   {
     id: "keep-threads-with-pull-requests",
-    title: "Keep threads with a PR",
+    title: msg("Keep threads with a PR"),
     to: "/settings/threads",
     targetId: "auto-settle-inactive-threads",
-    searchTerms: ["pull request inactivity auto-settle merge close sidebar"],
+    searchTerms: [msg("pull request inactivity auto-settle merge close sidebar")],
     requiresThreadAutoSettlement: true,
     scope: "project-defaults",
   },
   {
     id: "days-before-auto-settle",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Days of inactivity before auto-settle",
+    title: msg("Days of inactivity before auto-settle"),
     to: "/settings/threads",
     targetId: "auto-settle-inactive-threads",
-    searchTerms: ["thread timeout activity sidebar"],
+    searchTerms: [msg("thread timeout activity sidebar")],
     requiresThreadAutoSettlement: true,
     scope: "project-defaults",
   },
   {
     id: "thread-notifications",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Thread notifications",
-    titleKey: "settingsD.searchThreadNotifications",
+    title: msg("Thread notifications"),
     to: "/settings/general",
-    searchTerms: ["notification sound alert completion input approval desktop"],
+    searchTerms: [msg("notification sound alert completion input approval desktop")],
   },
   {
     id: "in-app-notifications",
     title: msg("In-app notifications"),
     to: "/settings/general",
-    searchTerms: ["notification toast popup completion input approval failure"],
+    searchTerms: [msg("notification toast popup completion input approval failure")],
   },
   {
-    id: "interface-language",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Language",
-    titleKey: "settingsA.language",
+    id: "language",
+    title: msg("Language"),
     to: "/settings/general",
-    searchTerms: ["interface locale translation english czech cestina jazyk"],
+    searchTerms: [
+      msg(
+        "locale translation english deutsch german español spanish français french português portuguese brasil brazilian chinese 中文 japanese 日本語 korean 한국어 russian русский swedish svenska sprache idioma langue 语言 言語 언어 язык",
+      ),
+    ],
   },
   {
     id: "display-currency",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Currency",
-    titleKey: "settingsA.displayCurrency",
+    title: msg("Display currency"),
     to: "/settings/general",
-    searchTerms: ["cost price money dollar usd czk koruna kc mena kurz cnb exchange rate"],
+    searchTerms: [msg("currency USD CZK Kč exchange rate cost usage")],
   },
   {
     id: "time-format",
     title: msg("Time format"),
     to: "/settings/general",
-    searchTerms: ["timestamp clock locale system browser os 12 hour 24 hour"],
+    searchTerms: [msg("timestamp clock locale system browser os 12 hour 24 hour")],
   },
   {
     id: "response-streaming",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Response streaming",
+    title: msg("Response streaming"),
     to: "/settings/threads",
     scope: "project-defaults",
-    searchTerms: ["output token paragraph buffered wait turn legacy"],
+    searchTerms: [msg("output token paragraph buffered wait turn legacy")],
   },
   {
     id: "hide-whitespace-changes",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Hide whitespace changes",
+    title: msg("Hide whitespace changes"),
     to: "/settings/diffs",
-    searchTerms: ["diff ignore spaces edits default"],
+    searchTerms: [msg("diff ignore spaces edits default")],
   },
   {
     id: "default-diff-file-state",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Default diff file state",
+    title: msg("Default diff file state"),
     to: "/settings/diffs",
-    searchTerms: ["collapsed expanded collapse expand files pull request pr code tab"],
+    searchTerms: [msg("collapsed expanded collapse expand files pull request pr code tab")],
   },
   {
     id: "diff-layout",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Diff layout",
+    title: msg("Diff layout"),
     to: "/settings/diffs",
-    searchTerms: ["stacked split side by side unified inline view"],
+    searchTerms: [msg("stacked split side by side unified inline view")],
   },
   {
     id: "proactive-panels",
-    title: "Open pull requests and changes panels proactively",
+    title: msg("Open pull requests and changes panels proactively"),
     to: "/settings/diffs",
-    searchTerms: ["proactive automatically open diff pull request pr right panel agent completion"],
+    searchTerms: [
+      msg("proactive automatically open diff pull request pr right panel agent completion"),
+    ],
   },
   {
     id: "skills-in-slash-menu",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Show skills in slash menu",
+    title: msg("Show skills in slash menu"),
     to: "/settings/chat",
-    searchTerms: ["command menu dollar $ slash /"],
+    searchTerms: [msg("command menu dollar $ slash /")],
   },
   {
     id: "composer-rich-text",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Rich text composer",
+    title: msg("Rich text composer"),
     to: "/settings/chat",
-    searchTerms: ["composer rich text tiptap bold italic markdown styled wysiwyg"],
+    searchTerms: [msg("composer rich text tiptap bold italic markdown styled wysiwyg")],
   },
   {
     id: "send-shortcut",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Send shortcut",
+    title: msg("Send shortcut"),
     to: "/settings/chat",
-    searchTerms: ["enter return command ctrl multiline prompt new line composer"],
+    searchTerms: [msg("enter return command ctrl multiline prompt new line composer")],
   },
   {
     id: "follow-up-behavior",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Follow-up behavior",
+    title: msg("Follow-up behavior"),
     to: "/settings/chat",
-    searchTerms: ["queue steer running turn send default behavior composer"],
+    searchTerms: [msg("queue steer running turn send default behavior composer")],
   },
   {
     id: "provider-update-checks",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Provider update checks",
+    title: msg("Provider update checks"),
     to: "/settings/maintenance",
     searchTerms: [
-      "installed cli versions newer available codex claude cursor grok fx kiro opencode",
+      msg("installed cli versions newer available codex claude cursor grok fx kiro opencode"),
     ],
     scope: "environment-defaults",
   },
   {
     id: "continue-threads-after-server-update",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Continue threads after restarts",
+    title: msg("Continue threads after restarts"),
     to: "/settings/maintenance",
     scope: "project-defaults",
     searchTerms: [
-      "resume running active interrupted work restart reboot machine crash desktop update automatically",
+      msg(
+        "resume running active interrupted work restart reboot machine crash desktop update automatically",
+      ),
     ],
   },
   {
     id: "keep-awake-while-agents-work",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Keep awake while agents work",
-    titleKey: "settingsC.keepAwakeWhileAgentsWork",
+    title: msg("Keep awake while agents work"),
     to: "/settings/maintenance",
     scope: "environment-defaults",
-    searchTerms: ["caffeinate sleep prevent stay awake power laptop lid inhibit"],
+    searchTerms: [msg("caffeinate sleep prevent stay awake power laptop lid inhibit")],
   },
   {
     id: "background-activity",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Background activity",
+    title: msg("Background activity"),
     to: "/settings/maintenance",
     scope: "environment-defaults",
     searchTerms: [
-      "balanced performance battery saver advanced git fetch provider health refresh host power monitor idle policy",
+      msg(
+        "balanced performance battery saver advanced git fetch provider health refresh host power monitor idle policy",
+      ),
     ],
   },
   {
     id: "new-threads",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "New threads",
+    title: msg("New threads"),
     to: "/settings/threads",
     scope: "project-defaults",
-    searchTerms: ["default workspace mode draft local worktree"],
+    searchTerms: [msg("default workspace mode draft local worktree")],
   },
   {
     id: "worktree-submodules",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Submodules",
+    title: msg("Submodules"),
     to: "/settings/worktrees",
     scope: "project-defaults",
-    searchTerms: ["git submodule init recursive top-level none worktree t3.json"],
+    searchTerms: [msg("git submodule init recursive top-level none worktree t3.json")],
   },
   {
     id: "start-from-origin",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Start from remote",
+    title: msg("Start from remote"),
     to: "/settings/worktrees",
     scope: "project-defaults",
-    searchTerms: ["new worktrees start remote origin latest fetched branch local"],
+    searchTerms: [msg("new worktrees start remote origin latest fetched branch local")],
   },
   {
     id: "add-project-starts-in",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Add project starts in",
+    title: msg("Add project starts in"),
     to: "/settings/threads",
     scope: "environment-defaults",
-    searchTerms: ["base directory folder browser path home"],
+    searchTerms: [msg("base directory folder browser path home")],
   },
   {
     id: "ghq-clone-layout",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Clone into host folders",
-    titleKey: "settingsE.cloneIntoHostFolders",
+    title: msg("Clone into host folders"),
     to: "/settings/threads",
     scope: "environment-defaults",
-    searchTerms: ["ghq clone destination host owner repository root layout"],
+    searchTerms: [msg("ghq clone destination host owner repository root layout")],
   },
   {
     id: "unpin-confirmation",
     title: msg("Unpin confirmation"),
     to: "/settings/general",
-    searchTerms: ["ask before thread pinned section"],
+    searchTerms: [msg("ask before thread pinned section")],
   },
   {
     id: "archive-confirmation",
     title: msg("Archive confirmation"),
     to: "/settings/general",
-    searchTerms: ["ask before thread second click inline action"],
+    searchTerms: [msg("ask before thread second click inline action")],
   },
   {
     id: "delete-confirmation",
     title: msg("Delete confirmation"),
     to: "/settings/general",
-    searchTerms: ["ask before thread chat history"],
+    searchTerms: [msg("ask before thread chat history")],
+  },
+  {
+    id: "terminal-close-confirmation",
+    title: msg("Terminal close confirmation"),
+    to: "/settings/general",
+    searchTerms: ["ask before delete stop process shell console history"],
   },
   {
     id: "quit-confirmation",
     title: msg("Quit shortcut"),
     to: "/settings/general",
-    searchTerms: ["confirmation desktop app exit direct hold double click press twice"],
+    searchTerms: [msg("confirmation desktop app exit direct hold double click press twice")],
     desktopOnly: true,
   },
   {
     id: "text-generation-model",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Text generation model",
+    title: msg("Text generation model"),
     to: "/settings/threads",
     scope: "project-defaults",
-    searchTerms: ["generated thread titles source control content default provider"],
+    searchTerms: [msg("generated thread titles source control content default provider")],
   },
   {
     id: "thread-title-instructions",
-    title: "Thread title instructions",
+    title: msg("Thread title instructions"),
     to: "/settings/threads",
     scope: "project-defaults",
-    searchTerms: ["generated thread titles prompt custom style naming rename regenerate"],
+    searchTerms: [msg("generated thread titles prompt custom style naming rename regenerate")],
   },
   {
     id: "app-version",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Version",
+    title: msg("Version"),
     to: "/settings/about",
-    searchTerms: ["about check for updates download install upgrade release"],
+    searchTerms: [msg("about check for updates download install upgrade release")],
   },
   {
     id: "update-track",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Update track",
+    title: msg("Update track"),
     to: "/settings/about",
-    searchTerms: ["release channel stable latest nightly prerelease"],
+    searchTerms: [msg("release channel stable latest nightly prerelease")],
     releaseChannelOnly: true,
   },
   {
     id: "cli-command",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "t3 command",
+    title: msg("t3 command"),
     to: "/settings/about",
-    searchTerms: ["cli terminal shell path install command line"],
+    searchTerms: [msg("cli terminal shell path install command line")],
     desktopOnly: true,
   },
   {
     id: "mobile-app",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Mobile app",
+    title: msg("Mobile app"),
     to: "/settings/about",
-    searchTerms: ["phone tablet iPhone iPad iOS Android App Store Google Play QR"],
+    searchTerms: [msg("phone tablet iPhone iPad iOS Android App Store Google Play QR")],
   },
   {
     id: "welcome-page",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Welcome page",
-    titleKey: "settingsE.searchWelcomePage",
+    title: msg("Welcome page"),
     to: "/settings/about",
     primaryEnvironmentOnly: true,
-    searchTerms: ["onboarding setup first run getting started agents import projects"],
+    searchTerms: [msg("onboarding setup first run getting started agents import projects")],
   },
   {
     id: "privacy-policy",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Privacy policy",
+    title: msg("Privacy policy"),
     to: "/settings/about",
-    searchTerms: ["telemetry analytics usage data tracking legal opt out"],
+    searchTerms: [msg("telemetry analytics usage data tracking legal opt out")],
   },
   {
     id: "telemetry-export",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "OpenTelemetry export",
-    titleKey: "settingsD.searchTelemetryExport",
+    title: msg("OpenTelemetry export"),
     to: "/settings/diagnostics",
     targetId: "telemetry-export",
     scope: "environment",
-    searchTerms: ["OTel OTLP telemetry export endpoints logs traces metrics Grafana"],
+    searchTerms: [msg("OTel OTLP telemetry export endpoints logs traces metrics Grafana")],
   },
   {
     id: "diagnostics",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Diagnostics",
+    title: msg("Diagnostics"),
     to: "/settings/maintenance",
-    searchTerms: ["logs traces processes resource history failures spans cpu memory"],
+    searchTerms: [msg("logs traces processes resource history failures spans cpu memory")],
   },
   {
     id: "open-source-licenses",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Open source licenses",
+    title: msg("Open source licenses"),
     to: "/settings/about",
   },
   {
     id: "keybindings",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Keybindings",
-    titleKey: "settingsB.keybindings",
+    title: msg("Keybindings"),
     to: "/settings/keybindings",
-    searchTerms: ["keyboard shortcuts hotkeys commands bindings json"],
+    searchTerms: [msg("keyboard shortcuts hotkeys commands bindings json")],
   },
   ...KEYBINDING_SEARCH_ITEMS,
   {
     id: "snap-shot-enabled",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "SnapShots",
-    titleKey: "settingsD.searchSnapShotEnabled",
-    searchTerms: ["window capture screenshot"],
+    title: msg("SnapShots"),
+    searchTerms: [msg("window capture screenshot")],
     to: "/settings/snap-shot",
   },
   {
     id: "snap-shot-accessibility",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Include app text",
-    titleKey: "settingsD.searchSnapShotAccessibility",
+    title: msg("Include app text"),
     to: "/settings/snap-shot",
     targetId: "snap-shot-enabled",
     searchTerms: [
-      "capture accessibility data text UI structure elements privacy omit agent context",
+      msg("capture accessibility data text UI structure elements privacy omit agent context"),
     ],
   },
   {
     id: "snap-shot-shortcut",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Capture shortcut",
-    titleKey: "settingsD.searchSnapShotShortcut",
+    title: msg("Capture shortcut"),
     to: "/settings/snap-shot",
     targetId: "snap-shot-enabled",
   },
   {
     id: "snap-shot-sound",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Capture sound",
-    titleKey: "settingsD.searchSnapShotSound",
+    title: msg("Capture sound"),
     to: "/settings/snap-shot",
     targetId: "snap-shot-enabled",
   },
   {
     id: "snap-shot-flash",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Capture flash",
-    titleKey: "settingsD.searchSnapShotFlash",
+    title: msg("Capture flash"),
     to: "/settings/snap-shot",
     targetId: "snap-shot-enabled",
   },
   {
     id: "snap-shot-animations",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Capture animations",
-    titleKey: "settingsD.searchSnapShotAnimations",
+    title: msg("Capture animations"),
     to: "/settings/snap-shot",
     targetId: "snap-shot-enabled",
   },
   {
     id: "providers",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Providers",
-    titleKey: "settingsD.searchProviders",
+    title: msg("Providers"),
     to: "/settings/providers",
     searchTerms: [
-      "agents cli codex claude cursor grok fx kiro opencode antigravity google sign in sign out install subscription instances authentication api key models configuration binary path config directory codex_home shadow home endpoint arguments environment variables display name accent color custom favorite hidden auto compact native sessions import resume",
+      msg(
+        "agents cli codex claude cursor grok fx kiro opencode antigravity google sign in sign out install subscription instances authentication api key models configuration binary path config directory codex_home shadow home endpoint arguments environment variables display name accent color custom favorite hidden auto compact native sessions import resume",
+      ),
     ],
   },
   {
     id: "usage-providers",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Usage providers",
-    titleKey: "settingsD.searchUsageProviders",
+    title: msg("Usage providers"),
     to: "/settings/providers",
     searchTerms: [
-      "usage sources CLIProxyAPI CLI proxy hub quota subscription limits management key add remove",
+      msg(
+        "usage sources CLIProxyAPI CLI proxy hub quota subscription limits management key add remove",
+      ),
     ],
     providerSettingsOnly: true,
   },
   {
     id: "text-generators",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Text generators",
-    titleKey: "settingsD.searchTextGenerators",
+    title: msg("Text generators"),
     to: "/settings/providers",
     searchTerms: [
-      "model api api key openai openrouter anthropic ollama lm studio custom endpoint base url thread titles commit messages",
+      msg(
+        "model api api key openai openrouter anthropic ollama lm studio custom endpoint base url thread titles commit messages",
+      ),
     ],
     providerSettingsOnly: true,
     textGeneratorsOnly: true,
   },
   {
     id: "provider-health-check-interval",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Health check interval",
-    titleKey: "settingsD.searchProviderHealthCheckInterval",
+    title: msg("Health check interval"),
     to: "/settings/providers",
-    searchTerms: ["refresh availability versions auth state models background probes seconds off"],
+    searchTerms: [
+      msg("refresh availability versions auth state models background probes seconds off"),
+    ],
     providerSettingsOnly: true,
   },
   {
     id: "scheduled-tasks",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Scheduled tasks",
-    titleKey: "settingsC.scheduledTasksTitle",
+    title: msg("Scheduled tasks"),
     to: "/settings/scheduled-tasks",
   },
   {
     id: "agent-browser-access",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Agent browser access",
+    title: msg("Agent browser access"),
     to: "/settings/browser",
     scope: "project-defaults",
-    searchTerms: ["allow disable enable open drive preview tools sessions project override"],
+    searchTerms: [msg("allow disable enable open drive preview tools sessions project override")],
   },
   {
     id: "device-sources",
-    title: "Device sources",
+    title: msg("Device sources"),
     to: "/settings/devices",
     searchTerms: [
-      "device hosts ssh remote mac mini identity key connection eas expo cloud simlock pool gateway local simulators",
+      msg(
+        "device hosts ssh remote mac mini identity key connection eas expo cloud simlock pool gateway local simulators",
+      ),
     ],
   },
   {
     id: "agent-device-access",
-    title: "Agents can use devices",
+    title: msg("Agents can use devices"),
     to: "/settings/devices",
     targetId: "devices",
-    searchTerms: ["allow simulator emulator ios android drive tools sessions"],
+    searchTerms: [msg("allow simulator emulator ios android drive tools sessions")],
   },
   {
     id: "device-hub",
-    title: "Use devices",
+    title: msg("Use devices"),
     to: "/settings/devices",
     targetId: "devices",
-    searchTerms: ["device hub simulator emulator ios android install start version"],
+    searchTerms: [msg("device hub simulator emulator ios android install start version")],
   },
   {
     id: "device-platform-support",
-    title: "Local simulators",
+    title: msg("Local simulators"),
     to: "/settings/devices",
     targetId: "device-sources",
-    searchTerms: ["simulator support xcode android studio sdk avd runtime"],
+    searchTerms: [msg("simulator support xcode android studio sdk avd runtime")],
   },
   {
     id: "browser-profiles",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Browser profiles",
+    title: msg("Browser profiles"),
     to: "/settings/browser",
     targetId: "browser",
   },
   {
     id: "browser-default-profile",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Default browser profile",
+    title: msg("Default browser profile"),
     to: "/settings/browser",
     targetId: "browser-profiles",
   },
   {
     id: "browser-default-viewport",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Default browser viewport",
+    title: msg("Default browser viewport"),
     to: "/settings/browser",
-    searchTerms: ["preview size width height device desktop mobile rotate"],
+    searchTerms: [msg("preview size width height device desktop mobile rotate")],
   },
   {
     id: "browser-default-zoom",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Default browser zoom",
+    title: msg("Default browser zoom"),
     to: "/settings/browser",
-    searchTerms: ["preview page scale tabs percent"],
+    searchTerms: [msg("preview page scale tabs percent")],
   },
   {
     id: "browser-default-appearance",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Default browser appearance",
+    title: msg("Default browser appearance"),
     to: "/settings/browser",
-    searchTerms: ["preview color scheme light dark system os"],
+    searchTerms: [msg("preview color scheme light dark system os")],
   },
   {
     id: "browser-recording-frame-rate",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Browser recording frame rate",
+    title: msg("Browser recording frame rate"),
     to: "/settings/browser",
   },
   {
     id: "browser-recording-key-presses",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Show key presses in recordings",
+    title: msg("Show key presses in recordings"),
     to: "/settings/browser",
-    searchTerms: ["browser preview keyboard shortcuts keystrokes overlay capture"],
+    searchTerms: [msg("browser preview keyboard shortcuts keystrokes overlay capture")],
   },
   {
     id: "browser-recording-mouse-presses",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Show mouse presses in recordings",
+    title: msg("Show mouse presses in recordings"),
     to: "/settings/browser",
-    searchTerms: ["browser preview clicks buttons drag overlay capture"],
+    searchTerms: [msg("browser preview clicks buttons drag overlay capture")],
   },
   {
     id: "browser-link-target",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Open links in",
+    title: msg("Open links in"),
     to: "/settings/browser",
-    searchTerms: ["links default browser in-app browser external open"],
+    searchTerms: [msg("links default browser in-app browser external open")],
   },
   {
     id: "browser-search-engine",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Search engine",
+    title: msg("Search engine"),
     to: "/settings/browser",
-    searchTerms: ["address bar duckduckgo google bing brave kagi ecosia custom url"],
+    searchTerms: [msg("address bar duckduckgo google bing brave kagi ecosia custom url")],
   },
   {
     id: "pull-request-links-open-in-app",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Open pull requests in T3 Code",
+    title: msg("Open pull requests in T3 Code"),
     to: "/settings/diffs",
     searchTerms: [
       `pr commit links ${SOURCE_CONTROL_HOST_LABELS} browser external click default pull request view panel`,
@@ -1290,25 +1187,20 @@ export const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "browser-auto-show-floating-preview",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Auto-show floating preview",
+    title: msg("Auto-show floating preview"),
     to: "/settings/browser",
-    searchTerms: ["agent opens browser device simulator pop into view hide"],
+    searchTerms: [msg("agent opens browser device simulator pop into view hide")],
   },
   {
     id: "automatic-pull",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Automatically pull",
-    titleKey: "settingsD.searchAutomaticPull",
+    title: msg("Automatically pull"),
     to: "/settings/source-control",
     scope: "project-defaults",
-    searchTerms: ["auto pull default branch current checkout fast forward upstream"],
+    searchTerms: [msg("auto pull default branch current checkout fast forward upstream")],
   },
   {
     id: "remove-agent-credits-on-merge",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Remove agent credits when merging",
-    titleKey: "settingsD.searchRemoveAgentCreditsOnMerge",
+    title: msg("Remove agent credits when merging"),
     to: "/settings/source-control",
     scope: "project-defaults",
     searchTerms: [
@@ -1317,18 +1209,21 @@ export const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "pull-request-merge-method",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Default merge method",
-    titleKey: "settingsD.searchPullRequestMergeMethod",
+    title: msg("Default merge method"),
     to: "/settings/source-control",
     scope: "project-defaults",
-    searchTerms: ["pull request merge squash rebase last selected"],
+    searchTerms: [msg("pull request merge squash rebase last selected")],
+  },
+  {
+    id: "issue-trackers",
+    title: msg("Issue trackers"),
+    to: "/settings/source-control",
+    scope: "environment-defaults",
+    searchTerms: [msg("linear jira issues tracker team api key connect bind project")],
   },
   {
     id: "source-control",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Source control",
-    titleKey: "settingsD.searchSourceControl",
+    title: msg("Source control"),
     to: "/settings/source-control",
     scope: "environment-defaults",
     searchTerms: [
@@ -1337,141 +1232,125 @@ export const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "git-fetch-interval",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Git fetch interval",
+    title: msg("Git fetch interval"),
     to: "/settings/maintenance",
     targetId: "background-activity",
     searchTerms: [
-      "automatic remote branch refresh background credentials security keys seconds off",
+      msg("automatic remote branch refresh background credentials security keys seconds off"),
     ],
     environmentOnly: true,
     scope: "environment-defaults",
   },
   {
     id: "worktree-branch-naming",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Worktree branch naming",
+    title: msg("Worktree branch naming"),
     to: "/settings/worktrees",
-    searchTerms: ["static semantic prefix custom prompt instructions feat fix refactor chore"],
+    searchTerms: [msg("static semantic prefix custom prompt instructions feat fix refactor chore")],
     environmentOnly: true,
     scope: "project-defaults",
   },
   ...sourceControlHostSearchItems(sourceControlClients.definitions),
   {
     id: "source-control-writing-style",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Commit and pull request writing",
-    titleKey: "settingsD.searchSourceControlWritingStyle",
+    title: msg("Commit and pull request writing"),
     to: "/settings/source-control",
     searchTerms: [
-      "repository conventions conventional commits custom instructions commit messages change pr pull request merge request titles descriptions body style prompt write my own",
+      msg(
+        "repository conventions conventional commits custom instructions commit messages change pr pull request merge request titles descriptions body style prompt write my own",
+      ),
     ],
     environmentOnly: true,
   },
   {
     id: "follow-change-request-templates",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Follow pull request templates",
-    titleKey: "settingsD.searchFollowChangeRequestTemplates",
+    title: msg("Follow pull request templates"),
     to: "/settings/source-control",
-    searchTerms: ["repository pr pull request merge request change request description structure"],
+    searchTerms: [
+      msg("repository pr pull request merge request change request description structure"),
+    ],
     environmentOnly: true,
   },
   {
     id: "source-control-writer-model",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Source control writer model",
-    titleKey: "settingsD.searchSourceControlWriterModel",
+    title: msg("Source control writer model"),
     to: "/settings/source-control",
     searchTerms: [
-      "override generated commit change request pr titles descriptions branch bookmark",
+      msg("override generated commit change request pr titles descriptions branch bookmark"),
     ],
     environmentOnly: true,
     scope: "project-defaults",
   },
   {
     id: "review-guides",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Review guides (beta)",
-    titleKey: "settingsD.searchReviewGuides",
+    title: msg("Review guides (beta)"),
     to: "/settings/source-control",
-    searchTerms: ["pull request pr guided review guide tour beta experimental"],
+    searchTerms: [msg("pull request pr guided review guide tour beta experimental")],
     environmentOnly: true,
   },
   {
     id: "review-guide-model",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Review guide model",
-    titleKey: "settingsD.searchReviewGuideModel",
+    title: msg("Review guide model"),
     to: "/settings/source-control",
     // Hidden until review guides are on, so a search lands on the switch that shows it.
     targetId: "review-guides",
-    searchTerms: ["pull request pr guided review guide brief maintainer"],
+    searchTerms: [msg("pull request pr guided review guide brief maintainer")],
     environmentOnly: true,
     scope: "project-defaults",
   },
   {
     id: "review-guide-instructions",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Review guide instructions",
-    titleKey: "settingsD.searchReviewGuideInstructions",
+    title: msg("Review guide instructions"),
     to: "/settings/source-control",
     targetId: "review-guides",
-    searchTerms: ["pull request pr guided review guide preferences taste prompt custom"],
+    searchTerms: [msg("pull request pr guided review guide preferences taste prompt custom")],
     environmentOnly: true,
     scope: "project-defaults",
   },
   {
     id: "project-actions",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Actions",
-    titleKey: "settingsD.searchProjectActions",
+    title: msg("Actions"),
     to: "/settings/projects",
-    searchTerms: ["commands scripts setup run dev server checkout worktree t3.json import"],
+    searchTerms: [msg("commands scripts setup run dev server checkout worktree t3.json import")],
   },
   {
     id: "environment-icon",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Environment icon",
+    title: msg("Environment icon"),
     to: "/settings/access",
     targetId: "connections-environment",
-    searchTerms: ["machine glyph sidebar mac mini studio laptop desktop server cloud vm"],
+    searchTerms: [msg("machine glyph sidebar mac mini studio laptop desktop server cloud vm")],
   },
   {
     id: "local-environment",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Local environment",
-    titleKey: "settingsD.searchLocalEnvironment",
+    title: msg("Local environment"),
     to: "/settings/connections",
-    searchTerms: ["turn off on disable enable local server agents remote only restart"],
+    searchTerms: [msg("turn off on disable enable local server agents remote only restart")],
     desktopOnly: true,
   },
   {
     id: "network-access",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Network access",
+    title: msg("Network access"),
     to: "/settings/access",
     targetId: "connections-environment",
-    searchTerms: ["expose backend remote pairing local machine interfaces host restart"],
+    searchTerms: [msg("expose backend remote pairing local machine interfaces host restart")],
     localBackendManagementOnly: true,
   },
   {
     id: "tailscale-https",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Tailscale HTTPS",
+    title: msg("Tailscale HTTPS"),
     to: "/settings/access",
     targetId: "connections-environment",
-    searchTerms: ["serve magicdns endpoint remote secure network"],
+    searchTerms: [msg("serve magicdns endpoint remote secure network")],
     desktopOnly: true,
     localBackendManagementOnly: true,
   },
   {
     id: "wsl-backend",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "WSL backend",
+    title: msg("WSL backend"),
     to: "/settings/access",
     searchTerms: [
-      "windows subsystem linux distro second server projects stop windows backend restart wsl only",
+      msg(
+        "windows subsystem linux distro second server projects stop windows backend restart wsl only",
+      ),
     ],
     desktopOnly: true,
     windowsOnly: true,
@@ -1481,85 +1360,89 @@ export const SETTINGS_SEARCH_ITEMS = [
   {
     id: "t3-connect",
     localEnvironmentOnly: true,
-    // i18n-ignore: English search source, shown through titleKey
-    title: "T3 Connect",
+    title: msg("T3 Connect"),
     to: "/settings/access",
     targetId: "connections-environment",
-    searchTerms: ["managed tunnel cloud other devices remote tunnels limit t3 chat"],
+    searchTerms: [msg("managed tunnel cloud other devices remote tunnels limit t3 chat")],
     desktopOnly: true,
     cloudOnly: true,
   },
   {
     id: "connect-device-approval",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Require approval for new devices",
-    titleKey: "settingsC.searchRequireApprovalForNewDevices",
+    title: msg("Require approval for new devices"),
     to: "/settings/access",
     targetId: "connections-environment",
-    searchTerms: ["t3 connect devices approve deny trust revoke pairing code security account"],
+    searchTerms: [
+      msg("t3 connect devices approve deny trust revoke pairing code security account"),
+    ],
     cloudOnly: true,
     managedTunnelOnly: true,
   },
   {
     id: "hold-webhooks-while-offline",
     localEnvironmentOnly: true,
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Hold webhooks while offline",
+    title: msg("Hold webhooks while offline"),
     to: "/settings/access",
     targetId: "connections-environment",
-    searchTerms: ["webhook automations offline queue mailbox t3 connect"],
+    searchTerms: [msg("webhook automations offline queue mailbox t3 connect")],
     cloudOnly: true,
     managedTunnelOnly: true,
   },
   {
     id: "publish-agent-activity",
     localEnvironmentOnly: true,
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Publish agent activity",
+    title: msg("Publish agent activity"),
     to: "/settings/access",
     targetId: "connections-environment",
-    searchTerms: ["mobile push notifications live activities cloud tunnel"],
+    searchTerms: [msg("mobile push notifications live activities cloud tunnel")],
     cloudOnly: true,
   },
   {
+    id: "preview-tunnel",
+    title: msg("Preview tunnel"),
+    to: "/settings/access",
+    targetId: "connections-environment",
+    searchTerms: [
+      msg("localhost loopback port forwarding open on this device browser tabs stream security"),
+    ],
+  },
+  {
     id: "connections-environment",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "This machine",
+    title: msg("This machine"),
     to: "/settings/access",
     searchTerms: [
-      "connections server backend local remote access administrative permissions scope pairing links qr code authorized clients sessions revoke endpoint",
+      msg(
+        "connections server backend local remote access administrative permissions scope pairing links qr code authorized clients sessions revoke endpoint",
+      ),
     ],
   },
   {
     id: "linked-environments",
     peerLinksOnly: true,
-    title: "Linked environments",
+    title: msg("Linked environments"),
     to: "/settings/connections",
     targetId: "linked-environments",
-    searchTerms: ["link peer another machine vps agents work there handoff pairing code"],
+    searchTerms: [msg("link peer another machine vps agents work there handoff pairing code")],
   },
   {
     id: "remote-environments",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Environments",
-    titleKey: "settingsD.searchRemoteEnvironments",
+    title: msg("Environments"),
     to: "/settings/connections",
-    searchTerms: ["add pair backend host code ssh config agent tunnel saved t3 connect"],
+    searchTerms: [msg("add pair backend host code ssh config agent tunnel saved t3 connect")],
   },
   {
     id: "load-balancing",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Load balancing",
-    titleKey: "settingsD.searchLoadBalancing",
+    title: msg("Load balancing"),
     to: "/settings/connections",
     searchTerms: [
-      "automatic machine environment resources cpu memory capacity preference weight shared projects",
+      msg(
+        "automatic machine environment resources cpu memory capacity preference weight shared projects",
+      ),
     ],
   },
   {
     id: "pull-request-routing",
-    title: "Pull request sharing",
-    titleKey: "updates.pullRequestSharing",
+    title: msg("Pull request sharing"),
     to: "/settings/connections",
     searchTerms: [
       `pull request routing trusted environments shared credentials permissions read actions source control ${SOURCE_CONTROL_HOST_LABELS}`,
@@ -1567,26 +1450,24 @@ export const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "secret-providers",
-    title: "Secret providers",
+    title: msg("Secret providers"),
     to: "/settings/secrets",
-    searchTerms: ["1password vault credentials api key"],
+    searchTerms: [msg("1password vault credentials api key")],
     secretsFeatureOnly: true,
   },
   {
     id: "secret-providers-add",
-    title: "Add secret provider",
+    title: msg("Add secret provider"),
     to: "/settings/secrets",
     targetId: "secret-providers",
-    searchTerms: ["new 1password vault op cli account"],
+    searchTerms: [msg("new 1password vault op cli account")],
     secretsFeatureOnly: true,
   },
   {
     id: "archive",
-    // i18n-ignore: English search source, shown through titleKey
-    title: "Archived threads",
-    titleKey: "settingsD.searchArchive",
+    title: msg("Archived threads"),
     to: "/settings/archived",
-    searchTerms: ["restore reopen deleted history projects"],
+    searchTerms: [msg("restore reopen deleted history projects")],
   },
 ] as const satisfies ReadonlyArray<SettingsSearchItem>;
 
@@ -1718,12 +1599,21 @@ export function isSettingsSearchScopeAvailable(
   }
 }
 
-export function searchableSetting(id: SettingsSearchItemId): {
+function searchableSetting(id: SettingsSearchItemId): {
   readonly id: string;
   readonly title: string;
 } {
   const { id: anchorId, title } = SEARCH_ITEMS_BY_ID.get(id)!;
   return { id: anchorId, title };
+}
+
+/** `searchableSetting` with its title in the active language, for spreading onto a row. */
+export function useSearchableSetting() {
+  const m = useMessages();
+  return (id: SettingsSearchItemId) => {
+    const setting = searchableSetting(id);
+    return { ...setting, title: m(setting.title) };
+  };
 }
 
 export function filterAvailableSettingsSearchItems(
@@ -1763,42 +1653,10 @@ export function settingsForThisPlatform(
   );
 }
 
-const ENGLISH = createTranslator("en");
-
-/**
- * Stands in for gt-react's `m` where a caller has none. The catalog translator returns text it has
- * no key for unchanged, so a msg() title then stays in English.
- */
-function catalogMessages(t: Translate): (message: string) => string {
-  return (message) => t(message as MessageKey);
-}
-
-/**
- * Titles a search matches: the shown one first, then its English source. A fork title is shown
- * through `titleKey` and `t`, an upstream msg() title through gt-react's `m`.
- */
-export function settingsSearchTitles(
-  item: SettingsSearchItem,
-  t: Translate,
-  translateMessage: (message: string) => string = catalogMessages(t),
-): readonly string[] {
-  if (item.titleKey) return searchLabels(t, item.titleKey);
-  const shown = translateMessage(item.title);
-  return shown === item.title ? [item.title] : [shown, item.title];
-}
-
-function rankTitle(title: string, normalizedQuery: string, queryTokens: readonly string[]) {
-  if (title === normalizedQuery) return 5;
-  if (title.startsWith(normalizedQuery)) return 4;
-  if (title.includes(normalizedQuery)) return 3;
-  return queryTokens.every((token) => title.includes(token)) ? 2 : 0;
-}
-
 export function searchSettings(
   query: string,
   items: ReadonlyArray<SettingsSearchItem> = SETTINGS_SEARCH_ITEMS,
-  t: Translate = ENGLISH,
-  translateMessage: (message: string) => string = catalogMessages(t),
+  translate: (message: string) => string = (message) => message,
 ): ReadonlyArray<SettingsSearchItem> {
   const normalizedQuery = normalizeSearchText(query);
   if (normalizedQuery.length === 0) return [];
@@ -1806,22 +1664,31 @@ export function searchSettings(
 
   return settingsForThisPlatform(items)
     .flatMap((item, index) => {
-      const titles = settingsSearchTitles(item, t, translateMessage).map(normalizeSearchText);
-      const sectionLabel = SETTINGS_SECTION_LABELS[item.to];
+      const title = normalizeSearchText(decodeMsg(item.title));
       const fields = [
-        ...titles,
-        normalizeSearchText(sectionLabel),
-        // The section as displayed, so search also works in the active language.
-        normalizeSearchText(translateMessage(sectionLabel)),
+        title,
+        normalizeSearchText(SETTINGS_SECTION_LABELS[item.to]),
+        // The labels as displayed, so search also works in the active language.
+        normalizeSearchText(translate(item.title)),
+        normalizeSearchText(translate(SETTINGS_SECTION_LABELS[item.to])),
         ...(item.searchTerms ?? []).map(normalizeSearchText),
+        ...(item.searchTerms ?? []).map((term) => normalizeSearchText(translate(term))),
       ];
       if (!queryTokens.every((token) => fields.some((field) => field.includes(token)))) return [];
 
       const exactPhraseField = fields.findIndex((field) => field.includes(normalizedQuery));
-      const rank = Math.max(
-        ...titles.map((title) => rankTitle(title, normalizedQuery, queryTokens)),
-        exactPhraseField >= 0 ? 1 : 0,
-      );
+      const rank =
+        title === normalizedQuery
+          ? 5
+          : title.startsWith(normalizedQuery)
+            ? 4
+            : title.includes(normalizedQuery)
+              ? 3
+              : queryTokens.every((token) => title.includes(token))
+                ? 2
+                : exactPhraseField >= 0
+                  ? 1
+                  : 0;
       return [{ item, index, rank }];
     })
     .toSorted(

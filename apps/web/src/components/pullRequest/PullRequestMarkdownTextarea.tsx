@@ -15,12 +15,11 @@ import {
   type PullRequestCompletionSupport,
   type PullRequestComposerTrigger,
 } from "@t3tools/shared/pullRequestComposerTrigger";
+import { msg, useMessages } from "gt-react";
 import { CircleCheckIcon, CircleDotIcon } from "lucide-react";
 import { useId, useState, type Ref } from "react";
 import { flushSync } from "react-dom";
 
-import { currentTranslator, useT } from "~/i18n/I18nProvider";
-import type { MessageKey } from "@t3tools/client-runtime/i18n";
 import { cn } from "~/lib/utils";
 import { usePullRequestFilterOptions } from "~/state/pullRequests";
 import { useDebouncedValue } from "~/state/queries";
@@ -97,17 +96,18 @@ function useCompletions(
 }
 
 function ReferenceStateIcon({ candidate }: { candidate: PullRequestReferenceCandidate }) {
+  const m = useMessages();
   const presentation =
     candidate.kind === "change-request"
-      ? resolvePullRequestState({ state: candidate.state, isDraft: false })
+      ? resolvePullRequestState({ state: candidate.state, isDraft: false }, m)
       : candidate.state === "open"
         ? {
-            label: currentTranslator()("pullRequest.referenceOpenIssue"),
+            label: m(msg("Open issue")),
             Icon: CircleDotIcon,
             toneClassName: PULL_REQUEST_STATE_PRESENTATION.open.toneClassName,
           }
         : {
-            label: currentTranslator()("pullRequest.referenceClosedIssue"),
+            label: m(msg("Closed issue")),
             Icon: CircleCheckIcon,
             toneClassName: PULL_REQUEST_STATE_PRESENTATION.merged.toneClassName,
           };
@@ -145,18 +145,18 @@ function CompletionRow({ completion }: { completion: PullRequestCompletion }) {
 
 const EMPTY_STATE = {
   mention: {
-    label: "pullRequest.mentionUserLabel",
-    pending: "pullRequest.mentionPending",
-    failed: "pullRequest.mentionFailed",
-    none: "pullRequest.mentionNone",
+    label: msg("Mention a user"),
+    pending: msg("Searching users..."),
+    failed: msg("Couldn't search users on the host"),
+    none: msg("No matching users"),
   },
   reference: {
-    label: "pullRequest.referenceIssueLabel",
-    pending: "pullRequest.referencePending",
-    failed: "pullRequest.referenceFailed",
-    none: "pullRequest.referenceNone",
+    label: msg("Reference an issue or change request"),
+    pending: msg("Searching..."),
+    failed: msg("Couldn't search the host"),
+    none: msg("No matching issues or change requests"),
   },
-} as const satisfies Record<string, Record<string, MessageKey>>;
+} as const;
 
 function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
   if (typeof ref === "function") ref(value);
@@ -179,7 +179,7 @@ export function PullRequestMarkdownTextarea({
   readonly onValueChange: (value: string) => void;
   readonly completionScope: PullRequestCompletionScope | null;
 }) {
-  const t = useT();
+  const m = useMessages();
   const listId = useId();
   const [element, setElement] = useState<HTMLTextAreaElement | null>(null);
   const [caret, setCaret] = useState<number | null>(null);
@@ -302,7 +302,7 @@ export function PullRequestMarkdownTextarea({
             <div
               id={listId}
               role="listbox"
-              aria-label={t(EMPTY_STATE[trigger?.kind ?? "mention"].label)}
+              aria-label={m(EMPTY_STATE[trigger?.kind ?? "mention"].label)}
               className="-mx-1.5"
             >
               {candidates.map((completion, index) => (
@@ -328,7 +328,7 @@ export function PullRequestMarkdownTextarea({
             </div>
           ) : (
             <p className="px-1 text-xs text-muted-foreground">
-              {t(
+              {m(
                 EMPTY_STATE[trigger?.kind ?? "mention"][
                   isPending ? "pending" : failed ? "failed" : "none"
                 ],

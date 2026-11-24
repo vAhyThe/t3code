@@ -13,7 +13,7 @@ function useDisplayCzkPerUsd(): number | null {
 }
 
 /** Formats a USD amount in the display currency, falling back to USD while no rate is known. */
-export function useFormatMoney(): (usd: number) => string {
+export function useFormatMoney(): (usd: number, locale?: string) => string {
   const czkPerUsd = useDisplayCzkPerUsd();
-  return (usd: number) => formatMoney(usd, czkPerUsd);
+  return (usd: number, locale?: string) => formatMoney(usd, czkPerUsd, locale);
 }

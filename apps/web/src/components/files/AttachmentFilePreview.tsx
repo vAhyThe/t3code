@@ -1,3 +1,4 @@
+import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { filePreviewDelimiter } from "@t3tools/shared/delimitedPreview";
 import type { AssetResource, EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
 import { formatAttachmentSize } from "@t3tools/client-runtime/state/attachments";
@@ -22,14 +23,16 @@ import {
   EyeIcon,
   Table2Icon,
 } from "lucide-react";
+import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { m, type MessageResolver } from "~/i18n/messages";
 
 import { useAssetUrlRefresh } from "~/assets/assetUrls";
 import ChatMarkdown from "~/components/ChatMarkdown";
 import { maskMarkdownFrontmatter } from "@t3tools/shared/markdownFrontmatter";
 import { ScrollArea } from "~/components/ui/scroll-area";
 import { toastManager } from "~/components/ui/toast";
-import { useCopyToClipboard } from "~/hooks/useCopyToClipboard";
+import { namedClipboardTarget, useCopyToClipboard } from "~/hooks/useCopyToClipboard";
 import { useClientSettings } from "~/hooks/useSettings";
 import { cn } from "~/lib/utils";
 
@@ -45,7 +48,6 @@ import {
   FileSurfaceLoading,
   FileSurfaceNotice,
 } from "./fileSurfaceChrome";
-import { currentTranslator, useT } from "~/i18n/I18nProvider";
 
 const LargeTextViewer = lazy(() => import("./LargeTextViewer"));
 
@@ -85,11 +87,14 @@ export function ReadOnlySourcePreview(props: { name: string; text: string; wordW
 function renderedToggleLabel(
   mode: "markdown" | "mermaid" | "html" | "table",
   rendered: boolean,
+  resolve: MessageResolver,
 ): string {
-  if (mode === "mermaid") return rendered ? "Show Mermaid source" : "Show rendered diagram";
-  if (mode === "markdown") return rendered ? "Show markdown source" : "Show rendered markdown";
-  if (mode === "table") return rendered ? "Show source" : "Show table";
-  return rendered ? "Show HTML source" : "Show rendered page";
+  if (mode === "mermaid")
+    return rendered ? resolve(msg("Show Mermaid source")) : resolve(msg("Show rendered diagram"));
+  if (mode === "markdown")
+    return rendered ? resolve(msg("Show markdown source")) : resolve(msg("Show rendered markdown"));
+  if (mode === "table") return rendered ? resolve(msg("Show source")) : resolve(msg("Show table"));
+  return rendered ? resolve(msg("Show HTML source")) : resolve(msg("Show rendered page"));
 }
 
 export function AttachmentFilePreview(props: {
@@ -109,7 +114,6 @@ export function AttachmentFilePreview(props: {
   onRemove?: () => void;
   onClose?: () => void;
 }) {
-  const t = useT();
   const kind = filePreviewKind(props);
   const officeKind = officePreviewKind(props);
   const delimiter = filePreviewDelimiter(props);
@@ -125,7 +129,11 @@ export function AttachmentFilePreview(props: {
             : null;
   const attachmentId =
     props.asset && "attachmentId" in props.asset ? props.asset.attachmentId : undefined;
-  const { copyToClipboard, isCopied } = useCopyToClipboard({ target: props.name });
+  const gt = useGT();
+  const messages = useMessages();
+  const { copyToClipboard, isCopied } = useCopyToClipboard({
+    target: namedClipboardTarget(props.name),
+  });
   // useAssetUrlRefresh keys its callback on these objects, so they must stay cached.
   const resource =
     props.asset && "resource" in props.asset
@@ -177,17 +185,13 @@ export function AttachmentFilePreview(props: {
     void refresh()
       .then((url) => {
         if (cancelled) return;
-        if (!url) throw new Error(currentTranslator()("chat.fileReconnect"));
+        if (!url) throw new Error(m(msg("Reconnect to the environment and try again.")));
         authorizedAt.current = Date.now();
         setRemoteUrl(url);
       })
       .catch((cause: unknown) => {
         if (!cancelled)
-          setError(
-            cause instanceof Error
-              ? cause.message
-              : currentTranslator()("chat.fileAttachmentUnavailable"),
-          );
+          setError(thrownErrorMessage(cause, m) ?? m(msg("The attachment is unavailable.")));
       });
     return () => {
       cancelled = true;
@@ -213,7 +217,7 @@ export function AttachmentFilePreview(props: {
       if (!file && Date.now() - authorizedAt.current > STALE_URL_MS) {
         const target = await refresh();
         if (controller.signal.aborted) return;
-        if (!target) throw new Error(currentTranslator()("chat.fileReconnect"));
+        if (!target) throw new Error(m(msg("Reconnect to the environment and try again.")));
         authorizedAt.current = Date.now();
         if (target !== url) {
           setRemoteUrl(target);
@@ -233,9 +237,7 @@ export function AttachmentFilePreview(props: {
       if (!controller.signal.aborted) setContent(result);
     })().catch((cause: unknown) => {
       if (!controller.signal.aborted)
-        setContentError(
-          cause instanceof Error ? cause.message : currentTranslator()("chat.fileLoadFailed"),
-        );
+        setContentError(thrownErrorMessage(cause, m) ?? m(msg("Could not load this file.")));
     });
     return () => controller.abort();
   }, [url, needsText, streamsText, revision, props.sizeBytes, props.file, refresh]);
@@ -256,9 +258,9 @@ export function AttachmentFilePreview(props: {
       let file = props.file;
       if (!file) {
         const target = await prepareDownload();
-        if (!target) throw new Error(currentTranslator()("chat.fileReconnect"));
+        if (!target) throw new Error(gt("Reconnect to the environment and try again."));
         const response = await fetch(target);
-        if (!response.ok) throw new Error(currentTranslator()("chat.fileLoadFailedTryAgain"));
+        if (!response.ok) throw new Error(gt("The file could not be loaded. Try again."));
         file = await response.blob();
       }
       // Blob downloads keep desktop's custom app scheme from navigating to an external browser.
@@ -274,9 +276,8 @@ export function AttachmentFilePreview(props: {
         const cause = Cause.squash(result.cause);
         toastManager.add({
           type: "error",
-          title: currentTranslator()("chat.fileSaveFailed"),
-          description:
-            cause instanceof Error ? cause.message : currentTranslator()("chat.filePleaseTryAgain"),
+          title: gt("Could not save file"),
+          description: thrownErrorMessage(cause, m) ?? gt("Please try again."),
         });
       }
       setSaving(false);
@@ -368,7 +369,7 @@ export function AttachmentFilePreview(props: {
     <AudioPreview
       src={url}
       name={props.name}
-      onError={() => setError(currentTranslator()("chat.fileAudioLoadFailed"))}
+      onError={() => setError(gt("Unable to load audio."))}
     />
   ) : kind === "video" ? (
     <div className="flex min-h-0 flex-1 items-center justify-center bg-black">
@@ -378,7 +379,7 @@ export function AttachmentFilePreview(props: {
         src={url}
         aria-label={props.name}
         className="max-h-full max-w-full"
-        onError={() => setError(currentTranslator()("chat.fileVideoLoadFailed"))}
+        onError={() => setError(gt("Unable to load video."))}
       />
     </div>
   ) : kind === "image" ? (
@@ -387,15 +388,21 @@ export function AttachmentFilePreview(props: {
       src={url}
       name={props.name}
       mimeType={props.mimeType}
-      onError={() => setError("Unable to load image.")}
+      onError={() => setError(gt("Unable to load image."))}
     />
   ) : (
     <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1 px-6 text-center">
-      <p className="text-sm font-medium">{t("chat.fileNoPreview")}</p>
+      <p className="text-sm font-medium">
+        <T>No preview for this file</T>
+      </p>
       <p className="max-w-sm text-xs leading-relaxed text-muted-foreground">
-        {props.name.split(".").at(-1)
-          ? t("chat.fileNoPreviewSaveHint", { extension: props.name.split(".").at(-1) ?? "" })
-          : t("chat.fileNoPreviewSaveHintUnknown")}
+        {props.name.split(".").at(-1) ? (
+          <T>
+            Save it to open in an app that supports <Var>{props.name.split(".").at(-1)}</Var> files.
+          </T>
+        ) : (
+          <T>Save it to open in an app that supports this format files.</T>
+        )}
       </p>
     </div>
   );
@@ -405,7 +412,7 @@ export function AttachmentFilePreview(props: {
       <div className={cn(FILE_SURFACE_SUBHEADER_CLASS)} data-surface-subheader>
         <div className="flex min-w-0 flex-1 items-center text-xs">
           <span className="shrink-0 px-0.5 text-muted-foreground">
-            {props.origin ?? t("chat.fileAttachmentOrigin")}
+            {props.origin ?? gt("Attachment")}
           </span>
           <ChevronRightIcon className="mx-1 size-3.5 shrink-0 text-muted-foreground/60" />
           <span aria-current="page" className="min-w-0 truncate px-0.5 font-medium text-foreground">
@@ -413,13 +420,13 @@ export function AttachmentFilePreview(props: {
           </span>
           {props.sizeBytes > 0 ? (
             <span className="ml-2 shrink-0 text-muted-foreground">
-              {formatAttachmentSize(props.sizeBytes)}
+              {formatAttachmentSize(props.sizeBytes, messages)}
             </span>
           ) : null}
         </div>
         {renderedMode ? (
           <FileSurfaceAction
-            label={renderedToggleLabel(renderedMode, rendered)}
+            label={renderedToggleLabel(renderedMode, rendered, messages)}
             pressed={rendered}
             onPress={() => setRendered((value) => !value)}
           >
@@ -434,7 +441,7 @@ export function AttachmentFilePreview(props: {
         ) : null}
         {showsRawText ? (
           <FileSurfaceAction
-            label={wordWrap ? t("chat.fileDisableWordWrap") : t("chat.fileEnableWordWrap")}
+            label={wordWrap ? gt("Disable word wrap") : gt("Enable word wrap")}
             pressed={wordWrap}
             onPress={() => setWordWrapOverride(!wordWrap)}
           >
@@ -445,10 +452,10 @@ export function AttachmentFilePreview(props: {
           <FileSurfaceAction
             label={
               isCopied
-                ? currentTranslator()("chat.markdownCopied")
+                ? gt("Copied")
                 : content?.truncated
-                  ? currentTranslator()("chat.fileCopyPreview")
-                  : currentTranslator()("chat.fileCopyContents")
+                  ? gt("Copy preview")
+                  : gt("Copy contents")
             }
             onPress={() => {
               if (content) {
@@ -459,8 +466,8 @@ export function AttachmentFilePreview(props: {
               if (!copy) {
                 toastManager.add({
                   type: "error",
-                  title: currentTranslator()("updates.couldNotCopyFile"),
-                  description: currentTranslator()("updates.waitForTheFileToFinishLoadingBefore"),
+                  title: gt("Could not copy file"),
+                  description: gt("Wait for the file to finish loading before copying."),
                 });
                 return;
               }
@@ -469,11 +476,8 @@ export function AttachmentFilePreview(props: {
                 .catch((cause: unknown) =>
                   toastManager.add({
                     type: "error",
-                    title: currentTranslator()("updates.couldNotCopyFile"),
-                    description:
-                      cause instanceof Error
-                        ? cause.message
-                        : currentTranslator()("settingsC.tryAgainPeriod"),
+                    title: gt("Could not copy file"),
+                    description: thrownErrorMessage(cause, m) ?? gt("Try again."),
                   }),
                 );
             }}
@@ -483,7 +487,7 @@ export function AttachmentFilePreview(props: {
         ) : null}
         {url ? (
           <FileSurfaceAction
-            label={saving ? t("chat.filePreparing") : t("chat.fileSave")}
+            label={saving ? gt("Preparing file…") : gt("Save file")}
             disabled={saving}
             onPress={save}
           >
@@ -491,12 +495,15 @@ export function AttachmentFilePreview(props: {
           </FileSurfaceAction>
         ) : null}
         {props.onRemove ? (
-          <FileSurfaceAction label={t("chat.fileRemoveFromDraft")} onPress={props.onRemove}>
+          <FileSurfaceAction label={gt("Remove from draft")} onPress={props.onRemove}>
             <Trash2Icon className="size-3.5" />
           </FileSurfaceAction>
         ) : null}
         {props.onClose ? (
-          <FileSurfaceAction label={t("common.close")} onPress={props.onClose}>
+          <FileSurfaceAction
+            label={gt("Close", { $context: "button, closes the file preview" })}
+            onPress={props.onClose}
+          >
             <XIcon className="size-3.5" />
           </FileSurfaceAction>
         ) : null}
@@ -504,8 +511,11 @@ export function AttachmentFilePreview(props: {
       {content?.truncated ? (
         <FileSurfaceNotice>
           {props.sizeBytes > 0
-            ? t("chat.attachmentPreviewLimitedOfSize", { size: props.sizeBytes.toLocaleString() })
-            : t("chat.attachmentPreviewLimited")}
+            ? gt(
+                "Preview limited to the first 1 MB of a {size} byte file. Save the file to read it in full.",
+                { size: props.sizeBytes.toLocaleString() },
+              )
+            : gt("Preview limited to the first 1 MB. Save the file to read it in full.")}
         </FileSurfaceNotice>
       ) : null}
       {body}

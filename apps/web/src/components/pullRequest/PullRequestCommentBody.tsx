@@ -1,16 +1,16 @@
+import { useGT } from "gt-react";
 import { useId, useRef, useState, type ComponentProps } from "react";
 
 import { cn } from "~/lib/utils";
 import { Button } from "../ui/button";
 import { PullRequestMarkdown } from "./PullRequestMarkdown";
 import { observeResize } from "~/lib/observeResize";
-import { useT } from "../../i18n/I18nProvider";
 
 export function PullRequestCommentBody({
   className,
   ...props
 }: ComponentProps<typeof PullRequestMarkdown>) {
-  const t = useT();
+  const gt = useGT();
   const [expanded, setExpanded] = useState(false);
   const [overflowing, setOverflowing] = useState(false);
   const clip = useRef<HTMLDivElement>(null);
@@ -53,7 +53,7 @@ export function PullRequestCommentBody({
             setExpanded(!expanded);
           }}
         >
-          {expanded ? t("pullRequest.showLess") : t("pullRequest.showFullComment")}
+          {expanded ? gt("Show less") : gt("Show full comment")}
         </Button>
       ) : null}
     </div>

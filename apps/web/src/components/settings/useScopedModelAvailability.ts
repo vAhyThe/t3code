@@ -1,9 +1,9 @@
-import { currentTranslator } from "~/i18n/I18nProvider";
 import {
   type ProviderInstanceId,
   textGeneratorForSelection,
   type UnifiedSettings,
 } from "@t3tools/contracts";
+import { useGT } from "gt-react";
 
 import { mergeEnvironmentSettings } from "../../hooks/useSettings";
 import {
@@ -23,6 +23,7 @@ export function useScopedModelDisabledReason(
   entries: readonly ProviderInstanceEntry[],
   textGeneration = false,
 ) {
+  const gt = useGT();
   const { targets } = useSettingsScope();
   const { environments } = useEnvironments();
   const providersByEnvironment = useEnvironmentProviders();
@@ -33,9 +34,14 @@ export function useScopedModelDisabledReason(
       const environment = environments.find(
         (entry) => entry.environmentId === candidate.environmentId,
       );
-      const unavailable = currentTranslator()("settingsB.projectDefaultsModelUnavailable", {
-        environment: environment?.label ?? "a selected environment",
-      });
+      const unavailable = environment
+        ? gt(
+            "This model is unavailable on {environment}. Select that environment to choose its model separately.",
+            { environment: environment.label },
+          )
+        : gt(
+            "This model is unavailable on a selected environment. Select that environment to choose its model separately.",
+          );
       const generator = textGeneratorForSelection(candidate.settings, instanceId);
       if (shownGenerator !== undefined || generator !== undefined) {
         // Only the shown environment's model list is loaded; elsewhere it must reach the same API.

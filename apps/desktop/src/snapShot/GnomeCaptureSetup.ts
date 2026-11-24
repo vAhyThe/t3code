@@ -6,7 +6,6 @@ import { Message, sessionBus, type MessageBus, type MessageLike } from "dbus-nex
 import * as Schema from "effect/Schema";
 import type { DesktopCaptureExtensionState } from "@t3tools/contracts";
 
-import { currentDesktopTranslator } from "../i18n/desktopTranslator.ts";
 import { GNOME_CAPTURE_FILES, GNOME_CAPTURE_UUID } from "./gnomeCaptureBundle.ts";
 
 const SHELL = "org.gnome.Shell";
@@ -170,52 +169,53 @@ export class GnomeCaptureSetup {
       if (!bundled["shell-version"].includes(major))
         return {
           status: "unsupported",
-          message: currentDesktopTranslator()("desktop.gnomeUnsupportedVersion", {
-            versions: bundled["shell-version"].join(", "),
-            major,
-          }),
+          message: `The bundled extension supports GNOME ${bundled["shell-version"].join(", ")}. This session runs GNOME ${major}.`,
         };
       if (!info.state && !installed)
         return {
           status: "not-installed",
-          message: currentDesktopTranslator()("desktop.gnomeNotInstalled"),
+          message:
+            "Install the bundled extension to capture the active window without a picker. No download or administrator password is needed.",
         };
       if (installed && (!info.state || (info.version && installed.version > info.version.value)))
         return {
           status: "restart-required",
-          message: currentDesktopTranslator()("desktop.gnomeRestartRequired"),
+          message:
+            "Installed. Save your work, sign out of GNOME and sign back in, then return here to enable the extension. Restarting T3 Code alone is not enough.",
         };
       if ((installed?.version ?? info.version?.value ?? 0) < bundled.version)
         return {
           status: "update-required",
-          message: currentDesktopTranslator()("desktop.gnomeUpdateRequired"),
+          message:
+            "A newer extension is bundled with this app. Install it, then sign out and back in to load the update.",
         };
       if (!properties.UserExtensionsEnabled.value)
         return {
           status: "extensions-disabled",
-          message: currentDesktopTranslator()("desktop.gnomeExtensionsDisabled"),
+          message:
+            "GNOME has disabled user extensions. Turn on Extensions in the GNOME Extensions app, then check again. T3 Code will not enable your other extensions for you.",
         };
       if (info.state?.value === 1)
         return {
           status: "enabled",
-          message: currentDesktopTranslator()("desktop.gnomeEnabled"),
+          message: "The T3 Code extension is running. Active-window snapshots are available.",
         };
       if (info.state?.value === 3 || info.state?.value === 4)
         return {
           status: "error",
-          message: info.error?.value || currentDesktopTranslator()("desktop.gnomeLoadFailed"),
+          message:
+            info.error?.value ||
+            "GNOME could not load the extension. Check GNOME Extensions for details, or sign out and back in.",
         };
       return {
         status: "disabled",
-        message: currentDesktopTranslator()("desktop.gnomeDisabled"),
+        message:
+          "Enable the T3 Code extension to allow active-window snapshots. You can disable it here at any time.",
       };
     } catch (error) {
       return {
         status: "error",
-        message:
-          error instanceof Error
-            ? error.message
-            : currentDesktopTranslator()("desktop.gnomeCheckFailed"),
+        message: error instanceof Error ? error.message : "Could not check GNOME extension setup.",
       };
     }
   }

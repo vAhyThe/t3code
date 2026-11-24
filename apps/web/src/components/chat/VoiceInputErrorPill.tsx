@@ -1,62 +1,54 @@
-import type { MessageKey } from "@t3tools/client-runtime/i18n";
-import { MICROPHONE_PERMISSION_ERROR } from "@t3tools/client-runtime/voice-input";
+import { msg, useGT, useMessages } from "gt-react";
+import type { VoiceInputErrorCode } from "@t3tools/client-runtime/voice-input";
 import { useNavigate } from "@tanstack/react-router";
 import { CircleAlertIcon, XIcon } from "lucide-react";
 
-import { useT } from "~/i18n/I18nProvider";
 import { Button } from "../ui/button";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { VoiceInputPill } from "./VoiceInputPill";
 
-const VOICE_ERROR_LABELS: Record<string, MessageKey> = {
-  [MICROPHONE_PERMISSION_ERROR]: "voice.labelMicAccess",
-  "Microphone access is required for voice input.": "voice.labelMicAccess",
-  "This draft is no longer available.": "voice.labelDraftUnavailable",
-  "Another voice recording is already active.": "voice.labelAnotherRecording",
-  "Voice transcription is not available.": "voice.labelVoiceUnavailable",
-  "Voice transcription is still finishing. Try again shortly.": "voice.labelTranscriptionBusy",
-  "Voice transcription is not available for this language.": "voice.labelLanguageUnsupported",
-  "Could not prepare voice transcription.": "voice.labelPrepareFailed",
-  "Could not start voice recording.": "voice.labelStartFailed",
-  "Voice recording was interrupted.": "voice.labelRecordingInterrupted",
-  "Could not finish voice recording.": "voice.labelFinishFailed",
-  "Could not transcribe this recording.": "voice.labelTranscriptionFailed",
-  "Voice transcription on this environment failed.": "voice.labelTranscriptionFailed",
-  "The draft changed while voice input was running. The transcript was not added.":
-    "voice.labelDraftChanged",
-  "No speech was detected.": "voice.labelNoSpeech",
-  "Microphone processing failed.": "voice.labelMicProcessingFailed",
-  "The microphone disconnected.": "voice.labelMicDisconnected",
+const VOICE_ERROR_LABELS: Readonly<Record<VoiceInputErrorCode, string>> = {
+  "microphone-blocked": msg("Mic blocked"),
+  "draft-unavailable": msg("Draft unavailable"),
+  "already-recording": msg("Already recording"),
+  unavailable: msg("Voice input unavailable"),
+  "still-transcribing": msg("Still transcribing"),
+  "language-unsupported": msg("Language unsupported"),
+  "start-failed": msg("Couldn’t start"),
+  interrupted: msg("Recording interrupted"),
+  "finish-failed": msg("Couldn’t finish"),
+  "transcription-failed": msg("Transcription failed"),
+  "draft-changed": msg("Draft changed"),
+  "no-speech": msg("No speech heard"),
+  "microphone-failed": msg("Mic failed"),
+  "microphone-disconnected": msg("Mic disconnected"),
 };
-
-function voiceErrorLabelKey(error: string | null): MessageKey {
-  return (error && VOICE_ERROR_LABELS[error]) || "voice.failed";
-}
-
-const RETRYABLE_TRANSCRIPTIONS = new Set([
-  "Could not transcribe this recording.",
-  "Voice transcription on this environment failed.",
-]);
 
 export function VoiceInputErrorPill(props: {
   error: string | null;
   errorAction: "retry" | "settings" | null;
+  errorCode?: VoiceInputErrorCode | undefined;
   disabled?: boolean;
   cancelShortcutLabel?: string | null;
   size?: "default" | "compact" | undefined;
   onRetry(): void;
   onDismiss(): void;
 }) {
-  const t = useT();
+  const gt = useGT();
+  const m = useMessages();
   const navigate = useNavigate();
-  const message = props.error ?? t("voice.failed");
+  const message = props.error ?? gt("Voice input failed");
   const openSettings = props.errorAction === "settings";
   const compact = props.size === "compact";
+  const errorLabel = props.errorCode ? VOICE_ERROR_LABELS[props.errorCode] : undefined;
   const action = openSettings
-    ? { label: t("voice.openVoiceSettings"), text: t("voice.actionSettings") }
-    : props.error && RETRYABLE_TRANSCRIPTIONS.has(props.error)
-      ? { label: t("voice.retryTranscription"), text: t("voice.actionRetry") }
-      : { label: t("voice.recordAgain"), text: t("voice.recordAgain") };
+    ? { label: gt("Open voice settings"), text: gt("Settings") }
+    : props.errorCode === "transcription-failed"
+      ? {
+          label: gt("Retry transcription"),
+          text: gt("Retry", { $context: "verb, retries transcription" }),
+        }
+      : { label: gt("Record again"), text: gt("Record again") };
   return (
     <VoiceInputPill tone="error" size={props.size}>
       <Tooltip>
@@ -66,7 +58,7 @@ export function VoiceInputErrorPill(props: {
               type="button"
               size={compact ? "icon-xs" : "icon-sm-pill"}
               variant="ghost"
-              aria-label={t("voice.dismissError")}
+              aria-label={gt("Dismiss voice input error")}
               onPointerDown={(event) => event.preventDefault()}
               onClick={props.onDismiss}
               className="shrink-0"
@@ -76,8 +68,9 @@ export function VoiceInputErrorPill(props: {
           }
         />
         <TooltipPopup side="top">
-          {t("voice.dismiss")}
-          {props.cancelShortcutLabel ? ` (${props.cancelShortcutLabel})` : ""}
+          {props.cancelShortcutLabel
+            ? gt("Dismiss ({shortcut})", { shortcut: props.cancelShortcutLabel })
+            : gt("Dismiss")}
         </TooltipPopup>
       </Tooltip>
       <Tooltip>
@@ -92,7 +85,7 @@ export function VoiceInputErrorPill(props: {
           }
         >
           <CircleAlertIcon aria-hidden className="size-3.5 shrink-0" />
-          <span className="truncate">{t(voiceErrorLabelKey(props.error))}</span>
+          <span className="truncate">{errorLabel ? m(errorLabel) : gt("Voice input failed")}</span>
         </TooltipTrigger>
         <TooltipPopup side="top">{message}</TooltipPopup>
       </Tooltip>

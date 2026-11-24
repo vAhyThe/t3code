@@ -1,8 +1,8 @@
 import type { EnvironmentMachineKind } from "@t3tools/contracts";
+import { msg } from "gt-react";
 import { CloudIcon, LaptopIcon, MonitorIcon, ServerIcon, type LucideProps } from "lucide-react";
 import type { FunctionComponent, SVGProps } from "react";
 import { LinuxIcon } from "./Icons";
-import { currentTranslator } from "~/i18n/I18nProvider";
 
 function LucideLike(props: SVGProps<SVGSVGElement>) {
   return (
@@ -50,28 +50,15 @@ const ICON_BY_KIND: Record<EnvironmentMachineKind, FunctionComponent<LucideProps
 };
 
 export const ENVIRONMENT_MACHINE_KIND_LABELS: Record<EnvironmentMachineKind, string> = {
-  get server() {
-    return currentTranslator()("shellRest.machineKindServer");
-  },
-  get cloud() {
-    return currentTranslator()("shellRest.machineKindCloud");
-  },
-  get linux() {
-    return currentTranslator()("shellRest.machineKindLinux");
-  },
-  get desktop() {
-    return currentTranslator()("shellRest.machineKindDesktop");
-  },
-  get laptop() {
-    return currentTranslator()("shellRest.machineKindLaptop");
-  },
-  get "mac-mini"() {
-    return currentTranslator()("shellRest.machineKindMiniPc");
-  },
-  get "mac-studio"() {
-    return currentTranslator()("shellRest.machineKindWorkstation");
-  },
+  server: msg("Server"),
+  cloud: msg("Cloud VM"),
+  linux: msg("Linux/WSL"),
+  desktop: msg("Desktop"),
+  laptop: msg("Laptop"),
+  "mac-mini": msg("Mini PC"),
+  "mac-studio": msg("Workstation"),
 };
+
 export function environmentMachineIcon(
   kind: EnvironmentMachineKind,
 ): FunctionComponent<LucideProps> {

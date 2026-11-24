@@ -6,7 +6,6 @@ import * as NodePath from "node:path";
 import * as NodeURL from "node:url";
 import * as Schema from "effect/Schema";
 import type { DesktopCaptureHelperState } from "@t3tools/contracts";
-import { currentDesktopTranslator } from "../i18n/desktopTranslator.ts";
 import type { LinuxWindowSnapshot } from "./LinuxSnapShot.ts";
 import { CaptureSetupRequiredError, readPortalPng } from "./linuxCaptureSession.ts";
 import { startNativeCaptureFeedback } from "./NativeCaptureFeedback.ts";
@@ -92,27 +91,28 @@ export class HyprlandCaptureSetup {
       if (!installed)
         return {
           status: "not-installed",
-          message: currentDesktopTranslator()("desktop.hyprlandNotInstalled"),
+          message: "Install the bundled helper to capture the window you're using.",
         };
       const bundle = await regularFile(this.paths.bundle);
-      if (!bundle) throw new Error(currentDesktopTranslator()("desktop.hyprlandHelperMissing"));
+      if (!bundle)
+        throw new Error(
+          "The Hyprland capture helper is missing from this build. Update or reinstall T3 Code.",
+        );
       if (!installed.equals(bundle))
         return {
           status: "update-required",
-          message: currentDesktopTranslator()("desktop.captureHelperUpdateRequired"),
+          message: "Update the bundled capture helper to continue.",
         };
       return {
         status: "ready",
-        message: currentDesktopTranslator()("desktop.hyprlandReady"),
+        message:
+          "Helper ready. Hyprland may ask for screen-sharing permission on your first capture.",
         ...decodeCapabilities(await run(hyprlandCaptureExecutable(this.paths), ["check"])),
       };
     } catch (error) {
       return {
         status: "error",
-        message:
-          error instanceof Error
-            ? error.message
-            : currentDesktopTranslator()("desktop.hyprlandCheckFailed"),
+        message: error instanceof Error ? error.message : "Couldn't check Hyprland capture access.",
       };
     }
   }

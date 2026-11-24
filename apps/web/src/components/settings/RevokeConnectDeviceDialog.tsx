@@ -1,4 +1,4 @@
-import { useT } from "~/i18n/I18nProvider";
+import { T } from "gt-react";
 import { useState } from "react";
 
 import {
@@ -62,7 +62,6 @@ function RevokeConnectDeviceDialogPopup({
   readonly onClose: () => void;
   readonly requireApproval: () => Promise<boolean>;
 }) {
-  const t = useT();
   const [turnOnApproval, setTurnOnApproval] = useState(true);
   const [busy, setBusy] = useState(false);
 
@@ -82,7 +81,10 @@ function RevokeConnectDeviceDialogPopup({
       <AlertDialogHeader>
         <AlertDialogTitle>{request.title}</AlertDialogTitle>
         <AlertDialogDescription>
-          {t("settingsE.connectRevokeApprovalOffNotice")}
+          <T>
+            Approval for new devices is off, so a revoked device signed in to your T3 Connect
+            account can connect again on its own.
+          </T>
         </AlertDialogDescription>
         <label className="mt-2 flex cursor-pointer items-start gap-3">
           <Checkbox
@@ -93,21 +95,21 @@ function RevokeConnectDeviceDialogPopup({
           />
           <span className="min-w-0">
             <span className="block text-sm font-medium text-foreground">
-              {t("settingsE.connectRequireApprovalTitle")}
+              <T>Require approval for new devices</T>
             </span>
             <span className="block text-xs text-muted-foreground">
-              {t("settingsE.connectRequireApprovalDetail")}
+              <T>The device has to be approved here before it can connect again.</T>
             </span>
           </span>
         </label>
       </AlertDialogHeader>
       <AlertDialogFooter>
         <AlertDialogClose disabled={busy} render={<Button variant="outline" disabled={busy} />}>
-          {t("common.cancel")}
+          <T>Cancel</T>
         </AlertDialogClose>
         <Button variant="destructive" disabled={busy} onClick={() => void confirm()}>
           {busy && <Spinner size="sm" />}
-          {t("settingsA.connectionsRevoke")}
+          <T>Revoke</T>
         </Button>
       </AlertDialogFooter>
     </AlertDialogPopup>

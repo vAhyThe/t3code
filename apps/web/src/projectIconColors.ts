@@ -1,5 +1,5 @@
 import type { ProjectIconColor } from "@t3tools/contracts";
-import { currentTranslator } from "~/i18n/I18nProvider";
+import { msg } from "gt-react";
 
 export const PROJECT_ICON_COLORS: ReadonlyArray<{
   readonly value: ProjectIconColor;
@@ -9,145 +9,109 @@ export const PROJECT_ICON_COLORS: ReadonlyArray<{
 }> = [
   {
     value: "gray",
-    get label() {
-      return currentTranslator()("shellRest.colorLabelGray");
-    },
+    label: msg("Gray", { $context: "colour name, project icon colour" }),
     className: "text-gray-600 dark:text-gray-400",
     swatchClassName: "bg-gray-500",
   },
   {
     value: "red",
-    get label() {
-      return currentTranslator()("shellRest.colorLabelRed");
-    },
+    label: msg("Red", { $context: "colour name, project icon colour" }),
     className: "text-red-600 dark:text-red-400",
     swatchClassName: "bg-red-500",
   },
   {
     value: "orange",
-    get label() {
-      return currentTranslator()("shellRest.colorLabelOrange");
-    },
+    label: msg("Orange", { $context: "colour name, project icon colour" }),
     className: "text-orange-600 dark:text-orange-400",
     swatchClassName: "bg-orange-500",
   },
   {
     value: "amber",
-    get label() {
-      return currentTranslator()("shellRest.colorLabelAmber");
-    },
+    label: msg("Amber", { $context: "colour name, project icon colour" }),
     className: "text-amber-600 dark:text-amber-400",
     swatchClassName: "bg-amber-500",
   },
   {
     value: "yellow",
-    get label() {
-      return currentTranslator()("shellRest.colorLabelYellow");
-    },
+    label: msg("Yellow", { $context: "colour name, project icon colour" }),
     className: "text-yellow-600 dark:text-yellow-400",
     swatchClassName: "bg-yellow-500",
   },
   {
     value: "lime",
-    get label() {
-      return currentTranslator()("shellRest.colorLabelLime");
-    },
+    label: msg("Lime", { $context: "colour name, project icon colour" }),
     className: "text-lime-600 dark:text-lime-400",
     swatchClassName: "bg-lime-500",
   },
   {
     value: "green",
-    get label() {
-      return currentTranslator()("shellRest.colorLabelGreen");
-    },
+    label: msg("Green", { $context: "colour name, project icon colour" }),
     className: "text-green-600 dark:text-green-400",
     swatchClassName: "bg-green-500",
   },
   {
     value: "emerald",
-    get label() {
-      return currentTranslator()("shellRest.colorLabelEmerald");
-    },
+    label: msg("Emerald", { $context: "colour name, project icon colour" }),
     className: "text-emerald-600 dark:text-emerald-400",
     swatchClassName: "bg-emerald-500",
   },
   {
     value: "teal",
-    get label() {
-      return currentTranslator()("shellRest.colorLabelTeal");
-    },
+    label: msg("Teal", { $context: "colour name, project icon colour" }),
     className: "text-teal-600 dark:text-teal-400",
     swatchClassName: "bg-teal-500",
   },
   {
     value: "cyan",
-    get label() {
-      return currentTranslator()("shellRest.colorLabelCyan");
-    },
+    label: msg("Cyan", { $context: "colour name, project icon colour" }),
     className: "text-cyan-600 dark:text-cyan-400",
     swatchClassName: "bg-cyan-500",
   },
   {
     value: "sky",
-    get label() {
-      return currentTranslator()("shellRest.colorLabelSky");
-    },
+    label: msg("Sky", { $context: "colour name, project icon colour" }),
     className: "text-sky-600 dark:text-sky-400",
     swatchClassName: "bg-sky-500",
   },
   {
     value: "blue",
-    get label() {
-      return currentTranslator()("shellRest.colorLabelBlue");
-    },
+    label: msg("Blue", { $context: "colour name, project icon colour" }),
     className: "text-blue-600 dark:text-blue-400",
     swatchClassName: "bg-blue-500",
   },
   {
     value: "indigo",
-    get label() {
-      return currentTranslator()("shellRest.colorLabelIndigo");
-    },
+    label: msg("Indigo", { $context: "colour name, project icon colour" }),
     className: "text-indigo-600 dark:text-indigo-400",
     swatchClassName: "bg-indigo-500",
   },
   {
     value: "violet",
-    get label() {
-      return currentTranslator()("shellRest.colorLabelViolet");
-    },
+    label: msg("Violet", { $context: "colour name, project icon colour" }),
     className: "text-violet-600 dark:text-violet-400",
     swatchClassName: "bg-violet-500",
   },
   {
     value: "purple",
-    get label() {
-      return currentTranslator()("shellRest.colorLabelPurple");
-    },
+    label: msg("Purple", { $context: "colour name, project icon colour" }),
     className: "text-purple-600 dark:text-purple-400",
     swatchClassName: "bg-purple-500",
   },
   {
     value: "fuchsia",
-    get label() {
-      return currentTranslator()("shellRest.colorLabelFuchsia");
-    },
+    label: msg("Fuchsia", { $context: "colour name, project icon colour" }),
     className: "text-fuchsia-600 dark:text-fuchsia-400",
     swatchClassName: "bg-fuchsia-500",
   },
   {
     value: "pink",
-    get label() {
-      return currentTranslator()("shellRest.colorLabelPink");
-    },
+    label: msg("Pink", { $context: "colour name, project icon colour" }),
     className: "text-pink-600 dark:text-pink-400",
     swatchClassName: "bg-pink-500",
   },
   {
     value: "rose",
-    get label() {
-      return currentTranslator()("shellRest.colorLabelRose");
-    },
+    label: msg("Rose", { $context: "colour name, project icon colour" }),
     className: "text-rose-600 dark:text-rose-400",
     swatchClassName: "bg-rose-500",
   },

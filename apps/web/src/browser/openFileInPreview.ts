@@ -17,7 +17,6 @@ import { AsyncResult } from "effect/reactivity";
 
 import { resolveAssetUrl } from "~/assets/assetUrls";
 import { isPreviewAvailableFor, previewRuntimeFor } from "~/browser/previewRuntime";
-import { currentTranslator } from "~/i18n/I18nProvider";
 import {
   applyPreviewServerSnapshot,
   readThreadPreviewState,
@@ -32,6 +31,8 @@ import {
 } from "~/rightPanelStore";
 
 import { resolveBrowserDefaults } from "./browserDefaults";
+import { msg } from "gt-react";
+import { m } from "~/i18n/messages";
 
 export const isBrowserPreviewFile = (path: string): boolean =>
   /\.(?:html?|pdf)$/i.test(path.split(/[?#]/, 1)[0] ?? "");
@@ -46,7 +47,7 @@ export class BrowserSettingsReadError extends Schema.TaggedError<BrowserSettings
   { cause: Schema.Defect() },
 ) {
   override get message(): string {
-    return currentTranslator()("shellDevice.browserSettingsNotLoaded");
+    return m(msg("Saved browser settings could not be loaded."));
   }
 }
 
@@ -130,7 +131,7 @@ export async function openFileInPreview<AssetError, PreviewError>(input: {
     return AsyncResult.failure(
       Cause.fail(
         new BrowserPreviewUnavailableError({
-          message: currentTranslator()("shellDevice.browserUnavailableInRuntime"),
+          message: m(msg("The integrated browser is unavailable in this runtime.")),
         }),
       ),
     );
@@ -154,7 +155,7 @@ export async function openFileInPreview<AssetError, PreviewError>(input: {
   const assetUrl = resolveAssetUrl(input.httpBaseUrl, assetResult.value.relativeUrl);
   if (assetUrl === null) {
     return AsyncResult.failure(
-      Cause.die(new Error(currentTranslator()("shellDevice.browserInvalidAssetUrl"))),
+      Cause.die(new Error("The environment returned an invalid asset URL.")),
     );
   }
   return openUrlInPreview({

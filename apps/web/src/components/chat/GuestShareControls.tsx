@@ -1,4 +1,3 @@
-import { currentTranslator } from "~/i18n/I18nProvider";
 import { useAtomValue } from "@effect/atom-react";
 import {
   isAtomCommandInterrupted,
@@ -11,6 +10,7 @@ import {
   type ScopedThreadRef,
   type ThreadGuestShare,
 } from "@t3tools/contracts";
+import { msg, T, useGT } from "gt-react";
 import { CheckIcon, CopyIcon, UserIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -71,6 +71,7 @@ function GuestShareDialog({
   readonly threadRef: ScopedThreadRef;
   readonly onClose: () => void;
 }) {
+  const gt = useGT();
   const activeShare = useThreadGuestShare(threadRef);
   const canCreate = useAtomValue(
     serverEnvironment.createGuestShare.permissionAtom(threadRef.environmentId),
@@ -78,7 +79,13 @@ function GuestShareDialog({
   const createGuestShare = useAtomCommand(serverEnvironment.createGuestShare, {
     reportFailure: false,
   });
-  const { copyToClipboard, isCopied } = useCopyToClipboard({ target: "guest link" });
+  const { copyToClipboard, isCopied } = useCopyToClipboard({
+    target: {
+      target: "guest link",
+      unavailableMessage: msg("Clipboard API is unavailable while copying guest link."),
+      failureMessage: msg("Failed to copy guest link to the clipboard."),
+    },
+  });
   const [state, setState] = useState<CreateState>({ status: "idle" });
 
   const create = async () => {
@@ -98,10 +105,7 @@ function GuestShareDialog({
     const error = squashAtomCommandFailure(result);
     setState({
       status: "failed",
-      message:
-        error instanceof Error
-          ? error.message
-          : currentTranslator()("updates.couldNotCreateAGuestLink"),
+      message: error instanceof Error ? error.message : gt("Could not create a guest link."),
     });
   };
 
@@ -114,9 +118,14 @@ function GuestShareDialog({
     >
       <DialogPopup className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>{currentTranslator()("updates.shareWithGuest")}</DialogTitle>
+          <DialogTitle>
+            <T>Share with guest</T>
+          </DialogTitle>
           <DialogDescription>
-            {currentTranslator()("updates.theGuestSeesTheThreadAsYouDo")}
+            <T>
+              The guest sees the thread as you do, including command output and the agent&apos;s
+              reasoning. Each message they send waits for you.
+            </T>
           </DialogDescription>
         </DialogHeader>
         <DialogPanel>
@@ -124,22 +133,20 @@ function GuestShareDialog({
             <div className="flex items-center gap-2">
               <Input
                 readOnly
-                aria-label={currentTranslator()("updates.guestLink")}
+                aria-label={gt("Guest link")}
                 value={state.url}
                 onFocus={(event) => event.currentTarget.select()}
               />
               <Button size="sm" variant="outline" onClick={() => copyToClipboard(state.url)}>
                 {isCopied ? <CheckIcon /> : <CopyIcon />}
-                {isCopied
-                  ? currentTranslator()("chat.markdownCopied")
-                  : currentTranslator()("settingsC.copy")}
+                {isCopied ? gt("Copied") : gt("Copy", { $context: "verb, copy the link" })}
               </Button>
             </div>
           ) : (
             <p className="text-muted-foreground text-sm">
               {activeShare !== null
-                ? currentTranslator()("updates.aNewLinkEndsTheCurrentOne")
-                : currentTranslator()("updates.theLinkWorksOnceAndExpiresIn24")}
+                ? gt("A new link ends the current one.")
+                : gt("The link works once and expires in 24 hours.")}
             </p>
           )}
           {state.status === "failed" ? (
@@ -151,7 +158,7 @@ function GuestShareDialog({
         <DialogFooter>
           {state.status === "created" ? (
             <Button size="sm" onClick={onClose}>
-              {currentTranslator()("common.done")}
+              <T context="button that closes the dialog">Done</T>
             </Button>
           ) : (
             <>
@@ -161,16 +168,14 @@ function GuestShareDialog({
                 onClick={onClose}
                 disabled={state.status === "creating"}
               >
-                {currentTranslator()("chat.approvalOptionCancel")}
+                <T>Cancel</T>
               </Button>
               <Button
                 size="sm"
                 onClick={() => void create()}
                 disabled={!canCreate || state.status === "creating"}
               >
-                {state.status === "creating"
-                  ? currentTranslator()("updates.creating")
-                  : currentTranslator()("settingsA.connectionsCreateLink")}
+                {state.status === "creating" ? gt("Creating...") : gt("Create link")}
               </Button>
             </>
           )}
@@ -205,22 +210,28 @@ export function GuestShareIndicator({ threadRef }: { readonly threadRef: ScopedT
           setClosing(false);
         }}
       >
-        {currentTranslator()("updates.stopSharing")}
+        <T>Stop sharing</T>
       </Button>
     </div>
   );
 }
 
 function GuestShareStatus({ share }: { readonly share: ThreadGuestShare }) {
+  const gt = useGT();
   const nowMinute = useNowMinute();
   // The share stays on the thread after it expires, until the owner clears it.
-  if (share.expiresAt.slice(0, 16) <= nowMinute)
-    return <span>{currentTranslator()("updates.guestLinkExpired")}</span>;
+  if (share.expiresAt.slice(0, 16) <= nowMinute) {
+    return (
+      <span>
+        <T>Guest link expired</T>
+      </span>
+    );
+  }
   return (
     <span>
       {share.guestName !== null
-        ? `${share.guestName} is a guest`
-        : currentTranslator()("updates.guestLinkActive")}
+        ? gt("{guestName} is a guest", { guestName: share.guestName })
+        : gt("Guest link active")}
     </span>
   );
 }
@@ -238,6 +249,7 @@ export function GuestPendingMessages({
   readonly onImageExpand: (preview: ExpandedImagePreview) => void;
   readonly onFileOpen: (attachment: ChatFileAttachment) => void;
 }) {
+  const gt = useGT();
   const share = useThreadGuestShare(threadRef);
   const canOperate = useEnvironmentScope(threadRef.environmentId, AuthOrchestrationOperateScope);
   const resolveGuestMessage = useOrchestrationCommand(threadEnvironment.resolveGuestMessage, {
@@ -258,7 +270,7 @@ export function GuestPendingMessages({
     }),
   );
   if (share === null || pending.length === 0) return null;
-  const guestName = share.guestName ?? "Guest";
+  const guestName = share.guestName ?? gt("Guest");
   const openImage = (attachment: ChatAttachment) => {
     const preview = buildExpandedImagePreview(
       images.map((image) => ({ ...image, previewUrl: imageUrlById.get(image.id) ?? "" })),
@@ -283,7 +295,10 @@ export function GuestPendingMessages({
   return (
     <ol
       className="chat-content-lane flex flex-col gap-4 pb-4"
-      aria-label={`${pending.length} guest message${pending.length === 1 ? "" : "s"} waiting`}
+      aria-label={gt(
+        "{count, plural, one {{count} guest message waiting} other {{count} guest messages waiting}}",
+        { count: pending.length },
+      )}
       aria-live="polite"
     >
       {pending.map((message) => {
@@ -315,22 +330,18 @@ export function GuestPendingMessages({
                   size="xs"
                   variant="ghost-muted"
                   disabled={busy}
-                  aria-label={currentTranslator()("updates.dismissMessageFromName", {
-                    name: guestName,
-                  })}
+                  aria-label={gt("Dismiss message from {guestName}", { guestName })}
                   onClick={() => void resolve(message.id, "dismiss")}
                 >
-                  {currentTranslator()("shellDevice.browserDismiss")}
+                  <T>Dismiss</T>
                 </Button>
                 <Button
                   size="xs"
                   disabled={busy}
-                  aria-label={currentTranslator()("updates.sendMessageFromName", {
-                    name: guestName,
-                  })}
+                  aria-label={gt("Send message from {guestName}", { guestName })}
                   onClick={() => void resolve(message.id, "send")}
                 >
-                  {currentTranslator()("shellDevice.deviceSend")}
+                  <T>Send</T>
                 </Button>
               </div>
             ) : null}

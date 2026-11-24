@@ -1,4 +1,4 @@
-import { currentTranslator } from "~/i18n/I18nProvider";
+import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { ProcessSignalActions } from "./ProcessSignalActions";
 import { AuthEnvironmentMaintainScope } from "@t3tools/contracts";
 import { RefreshIcon } from "~/components/ui/refresh-icon";
@@ -36,6 +36,8 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
+import { msg, T, useGT, useMessages, Var } from "gt-react";
+import { m, type MessageResolver } from "../../i18n/messages";
 
 import {
   useResourceTelemetry,
@@ -63,13 +65,12 @@ import {
   visibleResourceTelemetryProcesses,
 } from "./ResourceTelemetryDiagnostics.logic";
 import { SettingsSection } from "./settingsLayout";
-import { useT } from "../../i18n/I18nProvider";
 
 const HISTORY_WINDOWS = [
-  { labelKey: "settingsC.interval5Min", windowMs: 5 * 60_000, bucketMs: 15_000 },
-  { labelKey: "settingsC.interval15Min", windowMs: 15 * 60_000, bucketMs: 30_000 },
-  { labelKey: "settingsC.interval30Min", windowMs: 30 * 60_000, bucketMs: 60_000 },
-  { labelKey: "settingsC.interval1Hour", windowMs: 60 * 60_000, bucketMs: 2 * 60_000 },
+  { label: "5m", windowMs: 5 * 60_000, bucketMs: 15_000 },
+  { label: "15m", windowMs: 15 * 60_000, bucketMs: 30_000 },
+  { label: "30m", windowMs: 30 * 60_000, bucketMs: 60_000 },
+  { label: "1h", windowMs: 60 * 60_000, bucketMs: 2 * 60_000 },
 ] as const;
 
 function formatRate(value: number): string {
@@ -89,28 +90,31 @@ function formatProcessName(process: Pick<ResourceTelemetryProcess, "command" | "
   return normalized.split(/[\\/]/).findLast((segment) => segment.length > 0) ?? normalized;
 }
 
-function categoryLabel(category: ResourceTelemetryProcessCategory): string {
+function categoryLabel(
+  category: ResourceTelemetryProcessCategory,
+  resolve: MessageResolver = m,
+): string {
   switch (category) {
     case "server":
-      return currentTranslator()("settingsC.categoryServer");
+      return resolve(msg("Server"));
     case "server-child":
-      return currentTranslator()("settingsC.categoryBackendChild");
+      return resolve(msg("Backend child"));
     case "provider-root":
-      return currentTranslator()("settingsC.categoryProvider");
+      return resolve(msg("Provider"));
     case "terminal-root":
-      return currentTranslator()("settingsC.categoryTerminal");
+      return resolve(msg("Terminal"));
     case "electron-main":
-      return currentTranslator()("settingsC.categoryElectronMain");
+      return resolve(msg("Electron main"));
     case "electron-renderer":
-      return currentTranslator()("settingsC.categoryRenderer");
+      return resolve(msg("Renderer"));
     case "electron-gpu":
       return "GPU";
     case "electron-utility":
-      return currentTranslator()("settingsC.categoryElectronUtility");
+      return resolve(msg("Electron utility"));
     case "resource-monitor":
-      return currentTranslator()("settingsC.categoryMonitor");
+      return resolve(msg("Monitor"));
     case "unknown-t3":
-      return "T3 process";
+      return resolve(msg("T3 process"));
   }
 }
 
@@ -121,26 +125,30 @@ function categoryDotClass(category: ResourceTelemetryProcessCategory): string {
   return "bg-success";
 }
 
-function ioSemanticsLabel(semantics: ResourceTelemetryIoSemantics): string {
+function ioSemanticsLabel(
+  semantics: ResourceTelemetryIoSemantics,
+  resolve: MessageResolver = m,
+): string {
   switch (semantics) {
     case "storage":
-      return currentTranslator()("settingsC.storageBytes");
+      return resolve(msg("Storage bytes"));
     case "logical":
-      return currentTranslator()("settingsC.logicalBytesLabel");
+      return resolve(msg("Logical bytes"));
     case "all-io":
-      return "All I/O bytes";
+      return resolve(msg("All I/O bytes"));
     case "unavailable":
-      return currentTranslator()("settingsC.unavailableLabel");
+      return resolve(msg("Unavailable"));
   }
 }
 
 function booleanStateLabel(
   value: BackgroundBooleanState,
   labels: { readonly true: string; readonly false: string },
+  resolve: MessageResolver = m,
 ): string {
   if (value === "true") return labels.true;
   if (value === "false") return labels.false;
-  return currentTranslator()("settingsC.unknownLabel");
+  return resolve(msg("Unknown"));
 }
 
 function sourceStatusTone(status: ResourceTelemetrySourceStatus): "default" | "warning" | "danger" {
@@ -189,17 +197,32 @@ function SourceStatusBadge({
 }
 
 function LastSampleLabel({ sampledAt }: { sampledAt: DateTime.Utc | null }) {
-  const t = useT();
   const relative = useRelativeTimeState(sampledAt ? DateTime.formatIso(sampledAt) : null);
   if (relative.status !== "relative") {
     return (
-      <span className="text-2xs text-muted-foreground/55">{t("settingsC.waitingForSample")}</span>
+      <span className="text-2xs text-muted-foreground/55">
+        <T>Waiting for sample</T>
+      </span>
     );
   }
   return (
     <span className="text-2xs text-muted-foreground/60">
-      {t("settingsC.updatedLabel")} <span className="font-mono tabular-nums">{relative.value}</span>
-      {relative.suffix ? ` ${relative.suffix}` : ""}
+      {relative.suffix ? (
+        <T context="the time is an elapsed time such as 5m">
+          Updated{" "}
+          <span className="font-mono tabular-nums">
+            <Var>{relative.value}</Var>
+          </span>{" "}
+          ago
+        </T>
+      ) : (
+        <T>
+          Updated{" "}
+          <span className="font-mono tabular-nums">
+            <Var>{relative.value}</Var>
+          </span>
+        </T>
+      )}
     </span>
   );
 }
@@ -250,7 +273,7 @@ function AggregateCard({
   accentClass: string;
   aggregate: ResourceTelemetryAggregate;
 }) {
-  const t = useT();
+  const gt = useGT();
   return (
     <div className="relative overflow-hidden border-t border-border/60 px-4 py-4 first:border-t-0 md:border-t-0 md:border-l md:first:border-l-0 sm:px-5">
       <span className={cn("absolute inset-x-5 top-0 h-0.5 rounded-full opacity-75", accentClass)} />
@@ -263,22 +286,10 @@ function AggregateCard({
         </div>
       </div>
       <div className="mt-3.5 grid grid-cols-2 gap-x-4 gap-y-2.5">
-        <MetricPair
-          label={t("settingsC.cpuLabel")}
-          value={`${aggregate.currentCpuPercent.toFixed(1)}%`}
-        />
-        <MetricPair
-          label={t("settingsC.memoryLabel")}
-          value={formatBytes(aggregate.currentRssBytes)}
-        />
-        <MetricPair
-          label={t("settingsC.readLabel")}
-          value={formatRate(aggregate.ioReadBytesPerSecond)}
-        />
-        <MetricPair
-          label={t("settingsC.writeLabel")}
-          value={formatRate(aggregate.ioWriteBytesPerSecond)}
-        />
+        <MetricPair label={gt("CPU")} value={`${aggregate.currentCpuPercent.toFixed(1)}%`} />
+        <MetricPair label={gt("Memory")} value={formatBytes(aggregate.currentRssBytes)} />
+        <MetricPair label={gt("Read")} value={formatRate(aggregate.ioReadBytesPerSecond)} />
+        <MetricPair label={gt("Write")} value={formatRate(aggregate.ioWriteBytesPerSecond)} />
       </div>
     </div>
   );
@@ -298,7 +309,7 @@ function MetricPair({ label, value }: { label: string; value: string }) {
 }
 
 function HealthSource({ label, health }: { label: string; health: ResourceTelemetrySourceHealth }) {
-  const t = useT();
+  const gt = useGT();
   const expectedInBrowser =
     health.status === "unavailable" &&
     Option.exists(health.lastError, (error) => error.includes("'web' mode"));
@@ -308,9 +319,9 @@ function HealthSource({ label, health }: { label: string; health: ResourceTeleme
         <div className="text-sm font-medium text-foreground">{label}</div>
         <div className="mt-1 text-2xs leading-relaxed text-muted-foreground/65">
           {expectedInBrowser
-            ? t("settingsC.availableInDesktop")
+            ? gt("Available when this page runs inside the desktop app.")
             : Option.match(health.lastError, {
-                onNone: () => currentTranslator()("settingsC.noReportedErrors"),
+                onNone: () => gt("No reported errors"),
                 onSome: (error) => error,
               })}
         </div>
@@ -321,7 +332,7 @@ function HealthSource({ label, health }: { label: string; health: ResourceTeleme
         presentation={
           expectedInBrowser
             ? {
-                label: t("settingsC.desktopOnly"),
+                label: gt("Desktop only"),
                 tone: "neutral",
               }
             : undefined
@@ -362,10 +373,10 @@ function HistoryWindowSelector({
   selectedWindowMs: number;
   onSelect: (windowMs: number) => void;
 }) {
-  const t = useT();
+  const gt = useGT();
   return (
     <ToggleGroup
-      aria-label={t("settingsC.historyPeriod")}
+      aria-label={gt("Resource history period")}
       variant="segmented"
       value={[String(selectedWindowMs)]}
       onValueChange={(next) => {
@@ -375,7 +386,7 @@ function HistoryWindowSelector({
     >
       {HISTORY_WINDOWS.map((option) => (
         <Toggle key={option.windowMs} value={String(option.windowMs)}>
-          {t(option.labelKey)}
+          {option.label}
         </Toggle>
       ))}
     </ToggleGroup>
@@ -387,7 +398,7 @@ function ResourceHistoryChart({
 }: {
   buckets: ReadonlyArray<ResourceTelemetryHistoryBucket>;
 }) {
-  const t = useT();
+  const gt = useGT();
   const maxCpu = resourceHistoryCpuScaleMax(buckets);
   const maxIo = Math.max(1, ...buckets.map((bucket) => bucket.ioReadBytes + bucket.ioWriteBytes));
 
@@ -395,13 +406,13 @@ function ResourceHistoryChart({
     <div className="border-t border-border/60 px-4 py-4 sm:px-5">
       <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-3xs text-muted-foreground/65">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-1.5 w-3 rounded-full bg-foreground/70" /> {t("settingsC.cpuAverage")}
+          <span className="h-1.5 w-3 rounded-full bg-foreground/70" /> <T>CPU average</T>
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-1.5 w-3 rounded-full bg-info/70" /> {t("settingsC.ioReads")}
+          <span className="h-1.5 w-3 rounded-full bg-info/70" /> <T>I/O reads</T>
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-1.5 w-3 rounded-full bg-warning/80" /> {t("settingsC.ioWrites")}
+          <span className="h-1.5 w-3 rounded-full bg-warning/80" /> <T>I/O writes</T>
         </span>
       </div>
       <div className="flex h-32 items-end gap-1 overflow-hidden rounded-lg border border-border/40 bg-muted/8 px-2 pt-3 pb-2">
@@ -444,15 +455,13 @@ function ResourceHistoryChart({
               <TooltipPopup side="top" className="text-left">
                 <div className="space-y-0.5">
                   <div>
-                    {t("settingsC.bucketCpuAvg", { value: bucket.avgCpuPercent.toFixed(1) })}
+                    {gt("CPU avg {percent}%", { percent: bucket.avgCpuPercent.toFixed(1) })}
                   </div>
                   <div>
-                    {t("settingsC.bucketCpuPeak", { value: bucket.maxCpuPercent.toFixed(1) })}
+                    {gt("CPU peak {percent}%", { percent: bucket.maxCpuPercent.toFixed(1) })}
                   </div>
-                  <div>{t("settingsC.bucketRead", { value: formatBytes(bucket.ioReadBytes) })}</div>
-                  <div>
-                    {t("settingsC.bucketWrite", { value: formatBytes(bucket.ioWriteBytes) })}
-                  </div>
+                  <div>{gt("Read {bytes}", { bytes: formatBytes(bucket.ioReadBytes) })}</div>
+                  <div>{gt("Write {bytes}", { bytes: formatBytes(bucket.ioWriteBytes) })}</div>
                 </div>
               </TooltipPopup>
             </Tooltip>
@@ -472,7 +481,7 @@ function ProcessTreeName({
   collapsed: boolean;
   onToggle: (process: ResourceTelemetryProcess) => void;
 }) {
-  const t = useT();
+  const gt = useGT();
   const name = formatProcessName(process);
   const hasChildren = process.childPids.length > 0;
   return (
@@ -485,9 +494,7 @@ function ProcessTreeName({
           size="icon-micro"
           variant="ghost-muted"
           onClick={() => onToggle(process)}
-          aria-label={
-            collapsed ? t("settingsC.expandName", { name }) : t("settingsC.collapseName", { name })
-          }
+          aria-label={collapsed ? gt("Expand {name}", { name }) : gt("Collapse {name}", { name })}
         >
           {collapsed ? (
             <ChevronRightIcon className="size-3.5" />
@@ -553,7 +560,7 @@ function ProcessTable({
   signalingKeys: ReadonlySet<string>;
   onSignal: (process: ResourceTelemetryProcess, signal: ServerProcessSignal) => void;
 }) {
-  const t = useT();
+  const messages = useMessages();
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(() => new Set());
   const visible = visibleResourceTelemetryProcesses(processes, collapsed);
   const toggle = (process: ResourceTelemetryProcess) => {
@@ -593,20 +600,38 @@ function ProcessTable({
           </colgroup>
           <thead className="sticky top-0 z-10 border-b border-border/60 bg-card text-3xs uppercase tracking-widest text-muted-foreground/65">
             <tr>
-              <th className="px-4 py-2 font-semibold sm:pl-5">{t("settingsC.processLabel")}</th>
-              <th className="px-3 py-2 font-semibold">{t("settingsC.categoryLabel")}</th>
-              <th className="px-3 py-2 text-right font-semibold">{t("settingsC.cpuLabel")}</th>
-              <th className="px-3 py-2 text-right font-semibold">{t("settingsC.cpuTime")}</th>
-              <th className="px-3 py-2 text-right font-semibold">{t("settingsC.memoryLabel")}</th>
-              <th className="px-3 py-2 text-right font-semibold">{t("settingsC.readPerSecond")}</th>
-              <th className="px-3 py-2 text-right font-semibold">
-                {t("settingsC.writePerSecond")}
+              <th className="px-4 py-2 font-semibold sm:pl-5">
+                <T>Process</T>
               </th>
-              <th className="px-3 py-2 text-right font-semibold">{t("settingsC.readTotal")}</th>
-              <th className="px-3 py-2 text-right font-semibold">{t("settingsC.writeTotal")}</th>
-              <th className="px-3 py-2 text-right font-semibold">{t("settingsC.pid")}</th>
+              <th className="px-3 py-2 font-semibold">
+                <T>Category</T>
+              </th>
+              <th className="px-3 py-2 text-right font-semibold">
+                <T>CPU</T>
+              </th>
+              <th className="px-3 py-2 text-right font-semibold">
+                <T>CPU Time</T>
+              </th>
+              <th className="px-3 py-2 text-right font-semibold">
+                <T>Memory</T>
+              </th>
+              <th className="px-3 py-2 text-right font-semibold">
+                <T>Read/s</T>
+              </th>
+              <th className="px-3 py-2 text-right font-semibold">
+                <T>Write/s</T>
+              </th>
+              <th className="px-3 py-2 text-right font-semibold">
+                <T>Read Total</T>
+              </th>
+              <th className="px-3 py-2 text-right font-semibold">
+                <T>Write Total</T>
+              </th>
+              <th className="px-3 py-2 text-right font-semibold">
+                <T>PID</T>
+              </th>
               <th className="px-2 py-2 text-right font-semibold sm:pr-4">
-                {t("settingsC.killAction")}
+                <T>Kill</T>
               </th>
             </tr>
           </thead>
@@ -614,7 +639,7 @@ function ProcessTable({
             {visible.length === 0 ? (
               <tr>
                 <td colSpan={11} className="px-4 py-5 text-xs text-muted-foreground sm:px-5">
-                  {t("settingsC.waitingNativeMonitor")}
+                  <T>Waiting for the native process monitor.</T>
                 </td>
               </tr>
             ) : null}
@@ -628,13 +653,13 @@ function ProcessTable({
                   />
                 </td>
                 <td className="truncate px-3 py-2 text-2xs text-muted-foreground">
-                  {categoryLabel(process.category)}
+                  {categoryLabel(process.category, messages)}
                 </td>
                 <td className="px-3 py-2 text-right font-mono tabular-nums">
                   {process.cpuPercent.toFixed(1)}%
                 </td>
                 <td className="px-3 py-2 text-right font-mono tabular-nums">
-                  {formatCpuTime(process.cpuTimeMs / 1_000)}
+                  {formatCpuTime(process.cpuTimeMs / 1_000, messages)}
                 </td>
                 <td className="px-3 py-2 text-right font-mono tabular-nums">
                   {formatBytes(process.residentBytes)}
@@ -651,7 +676,9 @@ function ProcessTable({
                 <td className="px-3 py-2 text-right font-mono tabular-nums text-muted-foreground">
                   <Tooltip>
                     <TooltipTrigger render={<span>{formatBytes(process.ioWriteBytes)}</span>} />
-                    <TooltipPopup side="top">{ioSemanticsLabel(process.ioSemantics)}</TooltipPopup>
+                    <TooltipPopup side="top">
+                      {ioSemanticsLabel(process.ioSemantics, messages)}
+                    </TooltipPopup>
                   </Tooltip>
                 </td>
                 <td className="px-3 py-2 text-right font-mono tabular-nums text-muted-foreground">
@@ -679,7 +706,7 @@ function HistoryProcessTable({
 }: {
   processes: ReadonlyArray<ResourceTelemetryProcessSummary>;
 }) {
-  const t = useT();
+  const messages = useMessages();
   return (
     <div className="border-t border-border/60">
       <ScrollArea
@@ -702,22 +729,40 @@ function HistoryProcessTable({
           </colgroup>
           <thead className="sticky top-0 z-10 border-b border-border/60 bg-card text-3xs uppercase tracking-widest text-muted-foreground/65">
             <tr>
-              <th className="px-4 py-2 font-semibold sm:pl-5">{t("settingsC.processLabel")}</th>
-              <th className="px-3 py-2 font-semibold">{t("settingsC.categoryLabel")}</th>
-              <th className="px-3 py-2 text-right font-semibold">{t("settingsC.cpuTime")}</th>
-              <th className="px-3 py-2 text-right font-semibold">{t("settingsC.peakCpu")}</th>
-              <th className="px-3 py-2 text-right font-semibold">{t("settingsC.peakMem")}</th>
-              <th className="px-3 py-2 text-right font-semibold">{t("settingsC.readLabel")}</th>
-              <th className="px-3 py-2 text-right font-semibold">{t("settingsC.writeLabel")}</th>
-              <th className="px-3 py-2 text-right font-semibold">{t("settingsC.samples")}</th>
-              <th className="px-3 py-2 text-right font-semibold sm:pr-5">{t("settingsC.pid")}</th>
+              <th className="px-4 py-2 font-semibold sm:pl-5">
+                <T>Process</T>
+              </th>
+              <th className="px-3 py-2 font-semibold">
+                <T>Category</T>
+              </th>
+              <th className="px-3 py-2 text-right font-semibold">
+                <T>CPU Time</T>
+              </th>
+              <th className="px-3 py-2 text-right font-semibold">
+                <T>Peak CPU</T>
+              </th>
+              <th className="px-3 py-2 text-right font-semibold">
+                <T>Peak Mem</T>
+              </th>
+              <th className="px-3 py-2 text-right font-semibold">
+                <T>Read</T>
+              </th>
+              <th className="px-3 py-2 text-right font-semibold">
+                <T>Write</T>
+              </th>
+              <th className="px-3 py-2 text-right font-semibold">
+                <T>Samples</T>
+              </th>
+              <th className="px-3 py-2 text-right font-semibold sm:pr-5">
+                <T>PID</T>
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border/50">
             {processes.length === 0 ? (
               <tr>
                 <td colSpan={9} className="px-4 py-5 text-xs text-muted-foreground sm:px-5">
-                  {t("settingsC.noProcessSamples")}
+                  <T>No retained process samples in this window.</T>
                 </td>
               </tr>
             ) : null}
@@ -738,10 +783,10 @@ function HistoryProcessTable({
                   </Tooltip>
                 </td>
                 <td className="truncate px-3 py-2 text-2xs text-muted-foreground">
-                  {categoryLabel(process.category)}
+                  {categoryLabel(process.category, messages)}
                 </td>
                 <td className="px-3 py-2 text-right font-mono tabular-nums">
-                  {formatCpuTime(process.cpuTimeMs / 1_000)}
+                  {formatCpuTime(process.cpuTimeMs / 1_000, messages)}
                 </td>
                 <td className="px-3 py-2 text-right font-mono tabular-nums">
                   {process.maxCpuPercent.toFixed(1)}%
@@ -771,7 +816,6 @@ function HistoryProcessTable({
 }
 
 function AttributionTable({ entries }: { entries: ReadonlyArray<ResourceAttributionEntry> }) {
-  const t = useT();
   return (
     <div className="overflow-x-auto border-t border-border/60">
       <table className="w-full min-w-[720px] table-fixed text-left text-xs">
@@ -785,13 +829,23 @@ function AttributionTable({ entries }: { entries: ReadonlyArray<ResourceAttribut
         </colgroup>
         <thead className="border-b border-border/60 text-3xs uppercase tracking-widest text-muted-foreground/65">
           <tr>
-            <th className="px-4 py-2 font-semibold sm:pl-5">{t("settingsC.componentLabel")}</th>
-            <th className="px-3 py-2 font-semibold">{t("settingsC.operation")}</th>
-            <th className="px-3 py-2 text-right font-semibold">{t("settingsC.logicalRead")}</th>
-            <th className="px-3 py-2 text-right font-semibold">{t("settingsC.logicalWrite")}</th>
-            <th className="px-3 py-2 text-right font-semibold">{t("settingsC.count")}</th>
+            <th className="px-4 py-2 font-semibold sm:pl-5">
+              <T>Component</T>
+            </th>
+            <th className="px-3 py-2 font-semibold">
+              <T>Operation</T>
+            </th>
+            <th className="px-3 py-2 text-right font-semibold">
+              <T>Logical Read</T>
+            </th>
+            <th className="px-3 py-2 text-right font-semibold">
+              <T>Logical Write</T>
+            </th>
+            <th className="px-3 py-2 text-right font-semibold">
+              <T>Count</T>
+            </th>
             <th className="px-3 py-2 text-right font-semibold sm:pr-5">
-              {t("settingsC.timeLabel")}
+              <T>Time</T>
             </th>
           </tr>
         </thead>
@@ -799,7 +853,7 @@ function AttributionTable({ entries }: { entries: ReadonlyArray<ResourceAttribut
           {entries.length === 0 ? (
             <tr>
               <td colSpan={6} className="px-4 py-5 text-xs text-muted-foreground sm:px-5">
-                {t("settingsC.noInstrumentedIo")}
+                <T>No instrumented application I/O has been recorded yet.</T>
               </td>
             </tr>
           ) : null}
@@ -843,6 +897,8 @@ function ResourceTelemetryDiagnosticsBody({
 }: {
   environmentId: EnvironmentId | null;
 }) {
+  const messages = useMessages();
+  const gt = useGT();
   const registry = useContext(RegistryContext);
   const [windowMs, setWindowMs] = useState(15 * 60_000);
   const selectedWindow =
@@ -889,18 +945,20 @@ function ResourceTelemetryDiagnosticsBody({
       let confirmed = false;
       try {
         confirmed = await ensureLocalApi().dialogs.confirm(
-          currentTranslator()("settingsB.diagnosticsConfirmSigkill", { pid: process.identity.pid }),
+          gt("Send SIGKILL to process {pid}? This cannot be handled by the process.", {
+            pid: process.identity.pid,
+          }),
           { variant: "destructive" },
         );
       } catch (error) {
         clearSignaling();
         toastManager.add({
           type: "error",
-          title: currentTranslator()("settingsC.couldNotConfirmSignal"),
+          title: gt("Could not confirm signal"),
           description:
             error instanceof Error
-              ? error.message
-              : currentTranslator()("settingsC.failedToSendSignal", { signal }),
+              ? (thrownErrorMessage(error, m) ?? error.message)
+              : gt("Failed to send {signal}.", { signal }),
         });
         return;
       }
@@ -929,9 +987,9 @@ function ResourceTelemetryDiagnosticsBody({
         if (result.value.signaled) return;
         toastManager.add({
           type: "error",
-          title: currentTranslator()("settingsC.couldNotSendSignal", { signal }),
+          title: gt("Could not send {signal}", { signal }),
           description: Option.getOrElse(result.value.message, () =>
-            currentTranslator()("settingsC.failedToSendSignalToProcess", {
+            gt("Failed to send {signal} to process {pid}.", {
               signal,
               pid: process.identity.pid,
             }),
@@ -941,11 +999,11 @@ function ResourceTelemetryDiagnosticsBody({
       .catch((error: unknown) => {
         toastManager.add({
           type: "error",
-          title: currentTranslator()("settingsC.couldNotSendSignal", { signal }),
+          title: gt("Could not send {signal}", { signal }),
           description:
             error instanceof Error
-              ? error.message
-              : currentTranslator()("settingsC.failedToSendSignal", { signal }),
+              ? (thrownErrorMessage(error, m) ?? error.message)
+              : gt("Failed to send {signal}.", { signal }),
         });
       })
       .finally(() => {
@@ -976,11 +1034,11 @@ function ResourceTelemetryDiagnosticsBody({
       .catch((error: unknown) => {
         toastManager.add({
           type: "error",
-          title: currentTranslator()("settingsC.couldNotRestartMonitor"),
+          title: gt("Could not restart resource monitor"),
           description:
             error instanceof Error
-              ? error.message
-              : currentTranslator()("settingsC.monitorRetryFailed"),
+              ? (thrownErrorMessage(error, m) ?? error.message)
+              : gt("The resource monitor retry failed."),
         });
       })
       .finally(() => {
@@ -1004,15 +1062,12 @@ function ResourceTelemetryDiagnosticsBody({
   return (
     <>
       <SettingsSection
-        title={currentTranslator()("settingsC.resourceMonitor")}
+        title={gt("Resource monitor")}
         icon={<ActivityIcon className="size-4 text-muted-foreground" />}
         headerAction={
           <div className="flex items-center gap-2">
             {snapshot ? (
-              <SourceStatusBadge
-                label={currentTranslator()("settingsC.nativeLabel")}
-                status={snapshot.health.native.status}
-              />
+              <SourceStatusBadge label={gt("Native")} status={snapshot.health.native.status} />
             ) : null}
             <LastSampleLabel sampledAt={snapshot?.readAt ?? null} />
             <Tooltip>
@@ -1023,14 +1078,14 @@ function ResourceTelemetryDiagnosticsBody({
                     variant="ghost"
                     disabled={telemetry.isPending}
                     onClick={telemetry.refresh}
-                    aria-label={currentTranslator()("settingsC.refreshTelemetry")}
+                    aria-label={gt("Refresh resource telemetry")}
                   >
                     <RefreshIcon size="xs" refreshing={telemetry.isPending} />
                   </Button>
                 }
               />
               <TooltipPopup side="top">
-                {currentTranslator()("settingsC.refreshTelemetrySnapshot")}
+                <T>Refresh telemetry snapshot</T>
               </TooltipPopup>
             </Tooltip>
           </div>
@@ -1040,10 +1095,13 @@ function ResourceTelemetryDiagnosticsBody({
           <div className="flex flex-col gap-3 border-b border-border/60 bg-linear-to-r from-muted/45 via-muted/20 to-transparent px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
             <div>
               <div className="text-3xs font-semibold uppercase tracking-widest text-muted-foreground/70">
-                {currentTranslator()("settingsC.systemFootprint")}
+                <T>T3 system footprint</T>
               </div>
               <p className="mt-1 max-w-xl text-xs leading-relaxed text-muted-foreground">
-                {currentTranslator()("settingsC.liveCountersNote")}
+                <T>
+                  Live native counters for the server, providers, terminals, desktop processes, and
+                  the monitor itself.
+                </T>
               </p>
             </div>
             <div className="flex items-center gap-2 text-3xs text-muted-foreground/65">
@@ -1056,44 +1114,55 @@ function ResourceTelemetryDiagnosticsBody({
                 )}
               />
               {snapshot
-                ? formatSamplingStatus(snapshot.sampleIntervalMs)
-                : currentTranslator()("settingsC.samplingEveryInterval", { interval: "..." })}
+                ? formatSamplingStatus(snapshot.sampleIntervalMs, messages)
+                : gt("Sampling every ...")}
             </div>
           </div>
           <div className="grid grid-cols-2 divide-x divide-y divide-border/55 md:grid-cols-3">
             <IconStat
               icon={<CpuIcon className="size-3.5" />}
-              label={currentTranslator()("settingsC.currentCpu")}
+              label={gt("Current CPU")}
               value={allT3 ? `${allT3.currentCpuPercent.toFixed(1)}%` : "..."}
               detail={
-                allT3 ? `${formatCpuTime(allT3.cpuTimeMs / 1_000)} observed CPU time` : undefined
+                allT3
+                  ? gt("{time} observed CPU time", {
+                      time: formatCpuTime(allT3.cpuTimeMs / 1_000, messages),
+                    })
+                  : undefined
               }
             />
             <IconStat
               icon={<MemoryStickIcon className="size-3.5" />}
-              label={currentTranslator()("settingsC.residentMemory")}
+              label={gt("Resident memory")}
               value={allT3 ? formatBytes(allT3.currentRssBytes) : "..."}
               detail={
-                allT3 ? `${formatBytes(allT3.peakRssBytes)} combined process peaks` : undefined
+                allT3
+                  ? gt("{bytes} combined process peaks", { bytes: formatBytes(allT3.peakRssBytes) })
+                  : undefined
               }
             />
             <IconStat
               icon={<ActivityIcon className="size-3.5" />}
-              label={currentTranslator()("settingsC.processCount")}
+              label={gt("Process count")}
               value={allT3 ? String(allT3.processCount) : "..."}
               detail={
-                allT3 ? `${allT3.processStarts} starts · ${allT3.processExits} exits` : undefined
+                allT3
+                  ? gt("{processStarts} starts · {processExits} exits", {
+                      processStarts: allT3.processStarts,
+                      processExits: allT3.processExits,
+                    })
+                  : undefined
               }
             />
             <IconStat
               icon={<HardDriveIcon className="size-3.5" />}
-              label={currentTranslator()("settingsC.readThroughput")}
+              label={gt("Read throughput")}
               value={allT3 ? formatRate(allT3.ioReadBytesPerSecond) : "..."}
               detail={allT3 ? `${formatBytes(allT3.ioReadBytes)} observed` : undefined}
             />
             <IconStat
               icon={<DatabaseIcon className="size-3.5" />}
-              label={currentTranslator()("settingsC.writeThroughput")}
+              label={gt("Write throughput")}
               value={allT3 ? formatRate(allT3.ioWriteBytesPerSecond) : "..."}
               detail={allT3 ? `${formatBytes(allT3.ioWriteBytes)} observed` : undefined}
               tone={
@@ -1106,15 +1175,21 @@ function ResourceTelemetryDiagnosticsBody({
             />
             <IconStat
               icon={<GaugeIcon className="size-3.5" />}
-              label={currentTranslator()("settingsC.cpuSpeedLimit")}
+              label={gt("CPU speed limit")}
               value={
                 snapshot
                   ? speedLimit === null
-                    ? currentTranslator()("settingsC.unknownLabel")
+                    ? gt("Unknown")
                     : `${speedLimit.toFixed(0)}%`
                   : "..."
               }
-              detail={snapshot ? `${snapshot.power.thermalState} thermal state` : undefined}
+              detail={
+                snapshot
+                  ? gt("{thermalState} thermal state", {
+                      thermalState: snapshot.power.thermalState,
+                    })
+                  : undefined
+              }
               tone={speedLimit !== null && speedLimit < 80 ? "warning" : "default"}
             />
           </div>
@@ -1127,17 +1202,17 @@ function ResourceTelemetryDiagnosticsBody({
           {snapshot ? (
             <div className="grid border-t border-border/60 bg-muted/10 md:grid-cols-3">
               <AggregateCard
-                label={currentTranslator()("settingsC.backendAgents")}
+                label={gt("Backend + agents")}
                 accentClass="bg-success/80"
                 aggregate={snapshot.groups.backend}
               />
               <AggregateCard
-                label={currentTranslator()("settingsC.desktopLabel")}
+                label={gt("Desktop")}
                 accentClass="bg-info/80"
                 aggregate={snapshot.groups.electron}
               />
               <AggregateCard
-                label={currentTranslator()("settingsC.monitorOverhead")}
+                label={gt("Monitor overhead")}
                 accentClass="bg-warning/80"
                 aggregate={snapshot.groups.monitor}
               />
@@ -1147,13 +1222,13 @@ function ResourceTelemetryDiagnosticsBody({
       </SettingsSection>
 
       <SettingsSection
-        title={currentTranslator()("settingsC.hostCollection")}
+        title={gt("Host & collection")}
         icon={<GaugeIcon className="size-4 text-muted-foreground" />}
         headerAction={
           collectorNeedsRetry ? (
             <Button size="xs" variant="outline" disabled={isRetrying} onClick={retryCollector}>
               <RefreshIcon size="xs" refreshing={isRetrying} />
-              {currentTranslator()("settingsC.retryMonitor")}
+              <T>Retry monitor</T>
             </Button>
           ) : null
         }
@@ -1164,48 +1239,55 @@ function ResourceTelemetryDiagnosticsBody({
               <span className="flex size-6 items-center justify-center rounded-md bg-muted/60">
                 <BatteryIcon className="size-3.5" />
               </span>
-              {currentTranslator()("settingsC.hostState")}
+              <T>Host state</T>
             </div>
             {hasHostPowerSignal && snapshot ? (
               <>
                 <DetailRow
-                  label={currentTranslator()("settingsC.powerSource")}
-                  value={booleanStateLabel(snapshot.power.onBattery, {
-                    true: currentTranslator()("settingsC.batteryLabel"),
-                    false: currentTranslator()("settingsC.externalPower"),
-                  })}
+                  label={gt("Power source")}
+                  value={booleanStateLabel(
+                    snapshot.power.onBattery,
+                    { true: gt("Battery"), false: gt("External power") },
+                    messages,
+                  )}
                 />
                 <DetailRow
-                  label={currentTranslator()("settingsC.lowPowerMode")}
-                  value={booleanStateLabel(snapshot.power.lowPowerMode, {
-                    true: "Enabled",
-                    false: currentTranslator()("settingsC.disabledLabel"),
-                  })}
+                  label={gt("Low power mode")}
+                  value={booleanStateLabel(
+                    snapshot.power.lowPowerMode,
+                    { true: gt("Enabled"), false: gt("Disabled") },
+                    messages,
+                  )}
                 />
                 <DetailRow
-                  label={currentTranslator()("settingsC.idle")}
-                  value={`${booleanStateLabel(snapshot.power.idle, {
-                    true: "Idle",
-                    false: currentTranslator()("settingsC.activeLabel"),
-                  })}${
+                  label={gt("Idle")}
+                  value={`${booleanStateLabel(
+                    snapshot.power.idle,
+                    {
+                      true: gt("Idle", { $context: "host power state" }),
+                      false: gt("Active", { $context: "host power state" }),
+                    },
+                    messages,
+                  )}${
                     snapshot.power.idleSeconds === null
                       ? ""
                       : ` · ${Math.round(snapshot.power.idleSeconds)}s`
                   }`}
                 />
                 <DetailRow
-                  label={currentTranslator()("settingsC.session")}
+                  label={gt("Session")}
                   value={
                     snapshot.power.suspended
-                      ? currentTranslator()("settingsC.suspended")
-                      : booleanStateLabel(snapshot.power.locked, {
-                          true: currentTranslator()("settingsC.locked"),
-                          false: currentTranslator()("settingsC.unlocked"),
-                        })
+                      ? gt("Suspended")
+                      : booleanStateLabel(
+                          snapshot.power.locked,
+                          { true: gt("Locked"), false: gt("Unlocked") },
+                          messages,
+                        )
                   }
                 />
                 <DetailRow
-                  label={currentTranslator()("settingsC.thermal")}
+                  label={gt("Thermal")}
                   value={snapshot.power.thermalState}
                   valueClassName={
                     snapshot.power.thermalState === "serious" ||
@@ -1218,10 +1300,13 @@ function ResourceTelemetryDiagnosticsBody({
             ) : (
               <div className="rounded-xl border border-dashed border-border/70 bg-muted/20 px-4 py-5">
                 <div className="text-sm font-medium text-foreground">
-                  {currentTranslator()("settingsC.desktopHostNotConnected")}
+                  <T>Desktop host signals not connected</T>
                 </div>
                 <p className="mt-1.5 max-w-sm text-2xs leading-relaxed text-muted-foreground/70">
-                  {currentTranslator()("settingsC.desktopHostSignalsNote")}
+                  <T>
+                    Power, idle, lock, and thermal state are supplied by the desktop host. Process
+                    telemetry remains fully active in this browser session.
+                  </T>
                 </p>
               </div>
             )}
@@ -1231,28 +1316,28 @@ function ResourceTelemetryDiagnosticsBody({
               <span className="flex size-6 items-center justify-center rounded-md bg-muted/60">
                 <GaugeIcon className="size-3.5" />
               </span>
-              {currentTranslator()("settingsC.collectionHealth")}
+              <T>Collection health</T>
             </div>
             {snapshot ? (
               <>
                 <HealthSource
-                  label={currentTranslator()("settingsC.nativeProcessMonitor")}
+                  label={gt("Native process monitor")}
                   health={snapshot.health.native}
                 />
                 <HealthSource
-                  label={currentTranslator()("settingsC.electronMainProcess")}
+                  label={gt("Electron main process")}
                   health={snapshot.health.desktop}
                 />
                 <DetailRow
-                  label={currentTranslator()("settingsC.collectionTime")}
+                  label={gt("Collection time")}
                   value={formatDurationMicros(snapshot.health.collectionDurationMicros)}
                 />
                 <DetailRow
-                  label={currentTranslator()("settingsC.processScan")}
+                  label={gt("Process scan")}
                   value={`${snapshot.health.retainedProcessCount}/${snapshot.health.scannedProcessCount} retained`}
                 />
                 <DetailRow
-                  label={currentTranslator()("settingsC.inaccessible")}
+                  label={gt("Inaccessible")}
                   value={String(snapshot.health.inaccessibleProcessCount)}
                   valueClassName={
                     snapshot.health.inaccessibleProcessCount > 0
@@ -1261,9 +1346,9 @@ function ResourceTelemetryDiagnosticsBody({
                   }
                 />
                 <DetailRow
-                  label={currentTranslator()("settingsC.sidecar")}
+                  label={gt("Sidecar")}
                   value={Option.match(snapshot.health.sidecarVersion, {
-                    onNone: () => currentTranslator()("settingsC.unavailableLabel"),
+                    onNone: () => gt("Unavailable"),
                     onSome: (version) =>
                       `${version}${Option.match(snapshot.health.sidecarPid, {
                         onNone: () => "",
@@ -1271,14 +1356,11 @@ function ResourceTelemetryDiagnosticsBody({
                       })}`,
                   })}
                 />
-                <DetailRow
-                  label={currentTranslator()("settingsC.restarts")}
-                  value={String(snapshot.health.restartCount)}
-                />
+                <DetailRow label={gt("Restarts")} value={String(snapshot.health.restartCount)} />
               </>
             ) : (
               <div className="py-4 text-xs text-muted-foreground">
-                {currentTranslator()("settingsC.waitingCollectorHealth")}
+                <T>Waiting for collector health.</T>
               </div>
             )}
           </div>
@@ -1286,7 +1368,7 @@ function ResourceTelemetryDiagnosticsBody({
       </SettingsSection>
 
       <SettingsSection
-        title={currentTranslator()("settingsC.resourceTimeline")}
+        title={gt("Resource timeline")}
         icon={<HardDriveIcon className="size-4 text-muted-foreground" />}
         headerAction={
           <div className="flex items-center gap-2">
@@ -1296,7 +1378,7 @@ function ResourceTelemetryDiagnosticsBody({
               variant="ghost"
               disabled={history.isPending}
               onClick={history.refresh}
-              aria-label={currentTranslator()("settingsC.refreshResourceHistory")}
+              aria-label={gt("Refresh resource history")}
             >
               <RefreshIcon size="xs" refreshing={history.isPending} />
             </Button>
@@ -1316,13 +1398,14 @@ function ResourceTelemetryDiagnosticsBody({
       </SettingsSection>
 
       <SettingsSection
-        title={currentTranslator()("settingsC.liveProcessTree")}
+        title={gt("Live process tree")}
         icon={<CpuIcon className="size-4 text-muted-foreground" />}
         headerAction={
           snapshot ? (
             <span className="text-3xs text-muted-foreground/55">
-              {currentTranslator()("settingsC.identityLabel")}{" "}
-              <span className="font-mono">{currentTranslator()("settingsC.pidStartTime")}</span>
+              <T>
+                Identity: <span className="font-mono">PID + start time</span>
+              </T>
             </span>
           ) : null
         }
@@ -1338,17 +1421,21 @@ function ResourceTelemetryDiagnosticsBody({
       </SettingsSection>
 
       <SettingsSection
-        title={currentTranslator()("settingsC.instrumentedIo")}
+        title={gt("Instrumented application I/O")}
         icon={<DatabaseIcon className="size-4 text-muted-foreground" />}
         headerAction={
           <span className="text-3xs text-muted-foreground/55">
-            {currentTranslator()("settingsC.logicalBytesByOperation")}
+            <T>Logical bytes by operation</T>
           </span>
         }
       >
         <div className="overflow-hidden rounded-[inherit]">
           <div className="bg-muted/15 px-4 py-3 text-2xs leading-relaxed text-muted-foreground sm:px-5">
-            {currentTranslator()("settingsC.instrumentedNote")}
+            <T>
+              Native counters identify which process is reading or writing. These application-level
+              counters identify known T3 operations so process spikes can be correlated with
+              specific persistence and logging paths.
+            </T>
           </div>
           <AttributionTable entries={snapshot?.attribution.entries ?? []} />
         </div>

@@ -1,6 +1,8 @@
+import { msg } from "gt-react";
 import { lazy, Suspense, useSyncExternalStore } from "react";
 
 import { useTheme } from "../../hooks/useTheme";
+import { m } from "../../i18n/messages";
 import {
   getThemeDefinition,
   subscribeToCustomThemes,
@@ -8,7 +10,6 @@ import {
   type ThemeDefinition,
 } from "../../themePalette";
 import { stackedThreadToast, toastManager } from "../ui/toast";
-import { currentTranslator } from "~/i18n/I18nProvider";
 import { useThemeEditorStore } from "./themeEditorStore";
 
 const ThemeEditorPanel = lazy(() =>
@@ -34,14 +35,13 @@ export function ThemeEditorHost() {
     savedTheme: ThemeDefinition,
     { created, mergedAppearance }: { created: boolean; mergedAppearance?: ThemeAppearance },
   ) => {
-    const t = currentTranslator();
     if (mergedAppearance) {
       if (!setTheme(savedTheme.id)) {
         toastManager.add(
           stackedThreadToast({
             type: "error",
-            title: t("settingsD.couldNotSaveYourTheme"),
-            description: t("settingsD.browserStorageUnavailable"),
+            title: m(msg("Could not save your theme")),
+            description: m(msg("Browser storage is unavailable, so the change was not kept.")),
           }),
         );
         return false;
@@ -62,8 +62,8 @@ export function ThemeEditorHost() {
       toastManager.add(
         stackedThreadToast({
           type: "error",
-          title: t("settingsD.couldNotSaveYourTheme"),
-          description: t("settingsD.browserStorageUnavailable"),
+          title: m(msg("Could not save your theme")),
+          description: m(msg("Browser storage is unavailable, so the change was not kept.")),
         }),
       );
       return false;

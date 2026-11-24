@@ -1,76 +1,50 @@
-import type { ClientSettings, DisplayCurrency, UsdCzkRate } from "@t3tools/contracts";
-import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts";
-import type { Translate } from "@t3tools/client-runtime/i18n";
+import type { ClientSettings, DisplayCurrency } from "@t3tools/contracts";
+import { useGT, useLocale } from "gt-react";
 
-import { useT, useUiLocale } from "../../i18n/I18nProvider";
 import { useUsdCzkRate } from "../../state/usdCzkRate";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
-import { SettingResetButton, SettingsRow } from "./settingsLayout";
-import { searchableSetting } from "./settingsSearch";
+import { SettingsRow } from "./settingsLayout";
+import { useSearchableSetting } from "./settingsSearch";
 import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
 
 const CURRENCY_LABELS: Record<DisplayCurrency, string> = {
-  USD: "USD ($)", // i18n-ignore: currency code and symbol
-  CZK: "CZK (Kč)", // i18n-ignore: currency code and symbol
+  USD: "USD ($)",
+  CZK: "CZK (Kč)",
 };
-
 const selectDisplayCurrency = (settings: ClientSettings) => settings.displayCurrency;
 
-function isDisplayCurrency(value: unknown): value is DisplayCurrency {
-  return value === "USD" || value === "CZK";
-}
-
-function rateDescription(t: Translate, locale: string, rate: UsdCzkRate | null): string {
-  if (rate === null) return t("settingsA.displayCurrencyRateUnavailable");
-  return t("settingsA.displayCurrencyRate", {
-    rate: new Intl.NumberFormat(locale, {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 3,
-    }).format(rate.czkPerUsd),
-    date: new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(
-      new Date(`${rate.rateDate}T00:00:00Z`),
-    ),
-  });
-}
-
 export function CurrencySetting() {
-  const t = useT();
-  const locale = useUiLocale();
+  const gt = useGT();
+  const setting = useSearchableSetting();
+  const locale = useLocale();
   const currency = useScopedSettings(selectDisplayCurrency);
   const updateSettings = useUpdateScopedSettings();
   const rate = useUsdCzkRate(currency === "CZK");
   const description =
-    currency === "CZK"
-      ? `${t("settingsA.displayCurrencyDescription")} ${rateDescription(t, locale, rate)}`
-      : t("settingsA.displayCurrencyDescription");
+    currency !== "CZK"
+      ? gt("Display currency only. Provider billing stays in USD.")
+      : rate === null
+        ? gt("The exchange rate is unavailable. Amounts remain in USD until it loads.")
+        : gt("ČNB rate: 1 USD = {rate} CZK ({date}). Provider billing stays in USD.", {
+            rate: new Intl.NumberFormat(locale, { maximumFractionDigits: 3 }).format(
+              rate.czkPerUsd,
+            ),
+            date: rate.rateDate,
+          });
 
   return (
     <SettingsRow
-      {...searchableSetting("display-currency")}
-      title={t("settingsA.displayCurrency")}
+      {...setting("display-currency")}
+      title={gt("Display currency")}
       description={description}
-      resetAction={
-        currency !== DEFAULT_CLIENT_SETTINGS.displayCurrency ? (
-          <SettingResetButton
-            label={t("settingsA.displayCurrencyResetLabel")}
-            onClick={() =>
-              updateSettings({ displayCurrency: DEFAULT_CLIENT_SETTINGS.displayCurrency })
-            }
-          />
-        ) : null
-      }
       control={
         <Select
           value={currency}
           onValueChange={(value) => {
-            if (isDisplayCurrency(value)) updateSettings({ displayCurrency: value });
+            if (value === "USD" || value === "CZK") updateSettings({ displayCurrency: value });
           }}
         >
-          <SelectTrigger
-            size="sm"
-            className="w-full sm:w-40"
-            aria-label={t("settingsA.displayCurrency")}
-          >
+          <SelectTrigger size="sm" className="w-full sm:w-40" aria-label={gt("Display currency")}>
             <SelectValue>{CURRENCY_LABELS[currency]}</SelectValue>
           </SelectTrigger>
           <SelectPopup align="end" alignItemWithTrigger={false}>

@@ -1,4 +1,4 @@
-import { currentTranslator } from "~/i18n/I18nProvider";
+import { useGT } from "gt-react";
 import { ChevronDownIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -32,21 +32,16 @@ export function PullRequestCompactFilterMenu<Value extends string>({
   onChange: (value: Value) => void;
   className?: string;
 }) {
+  const gt = useGT();
   const current = options.find((option) => option.value === value) ?? options[0];
   if (!current) return null;
   return (
     <Menu>
       <MenuTrigger
         aria-label={
-          triggerLabel || iconOnly
-            ? currentTranslator()("settingsD.modeWithLabel", { mode: label, label: current.label })
-            : label
+          triggerLabel || iconOnly ? gt("{label}: {value}", { label, value: current.label }) : label
         }
-        title={
-          iconOnly
-            ? currentTranslator()("settingsD.modeWithLabel", { mode: label, label: current.label })
-            : undefined
-        }
+        title={iconOnly ? gt("{label}: {value}", { label, value: current.label }) : undefined}
         render={
           outlined ? (
             <Button variant="outline" size={iconOnly ? "icon" : "default"} />

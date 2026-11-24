@@ -1,7 +1,7 @@
 import type { FileDiffMetadata } from "@pierre/diffs";
 import type { PullRequestReviewGuideExcerpt, PullRequestReviewGuideStop } from "@t3tools/contracts";
-
-import { createTranslator, type Translate } from "./i18n/translate.ts";
+import { mFallback, msg } from "gt-i18n";
+import type { MFunctionType } from "gt-i18n/types";
 
 export function stepTourPosition(current: number, delta: 1 | -1, stopCount: number): number {
   return Math.max(Math.min(current + delta, stopCount - 1), 0);
@@ -16,13 +16,13 @@ export function stopFilePaths(stop: PullRequestReviewGuideStop): ReadonlyArray<s
   ];
 }
 
-/** Language of the result is English when `t` is omitted. */
 export function stopSubline(
   stop: PullRequestReviewGuideStop,
-  t: Translate = createTranslator("en"),
+  resolve: MFunctionType = mFallback,
 ): string {
   const count = stopFilePaths(stop).length;
-  return count === 0 ? t("pullRequest.contextNoCode") : t("pullRequest.stopFilesCount", { count });
+  if (count === 0) return resolve(msg("Context, no code"));
+  return resolve(msg("{count, plural, one {{count} file} other {{count} files}}", { count }));
 }
 
 function noteMarker(index: number): string {

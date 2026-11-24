@@ -1,8 +1,10 @@
+import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
+import { m } from "~/i18n/messages";
 import { MICROPHONE_PERMISSION_ERROR } from "@t3tools/client-runtime/voice-input";
 import { MicIcon, PauseIcon, PlayIcon, RotateCcwIcon, SquareIcon, XIcon } from "lucide-react";
+import { T, useGT, useMessages } from "gt-react";
 import { useEffect, useRef, useState } from "react";
 
-import { currentTranslator, useT } from "~/i18n/I18nProvider";
 import { useStableCallback } from "~/hooks/useStableCallback";
 import { requestMicrophone } from "../../speech/requestMicrophone";
 import workletUrl from "../../speech/pcmWorklet.ts?worker&url";
@@ -10,7 +12,7 @@ import { VoiceWaveform } from "../chat/VoiceInputPill";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
 import { SettingsRow } from "./settingsLayout";
-import { searchableSetting } from "./settingsSearch";
+import { useSearchableSetting } from "./settingsSearch";
 
 const LOOPBACK_SECONDS = 10;
 const formatTime = (seconds: number) =>
@@ -39,7 +41,9 @@ export function MicrophoneTest({
   /** Labels and device ids become readable once the browser grants access. */
   onMicrophoneAccess: () => void;
 }) {
-  const t = useT();
+  const searchableSetting = useSearchableSetting();
+  const gt = useGT();
+  const messages = useMessages();
   const [phase, setPhase] = useState<"idle" | "starting" | "recording" | "ready">("idle");
   const [recording, setRecording] = useState<{ url: string; duration: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -87,7 +91,9 @@ export function MicrophoneTest({
       typeof MediaRecorder === "undefined" ||
       typeof AudioWorkletNode === "undefined"
     ) {
-      setError(currentTranslator()("voiceSettings.micTestUnavailable"));
+      setError(
+        gt("Microphone testing is unavailable in this browser. Use HTTPS or the desktop app."),
+      );
       setPhase("idle");
       return;
     }
@@ -115,7 +121,7 @@ export function MicrophoneTest({
         releaseCapture();
         setLevel(0);
         if (!blob.size) {
-          setError(currentTranslator()("voiceSettings.micTestNoAudio"));
+          setError(gt("No audio was recorded. Try again."));
           setPhase("idle");
           return;
         }
@@ -127,7 +133,7 @@ export function MicrophoneTest({
         if (capture.current !== current) return;
         releaseCapture();
         setLevel(0);
-        setError(currentTranslator()("voiceSettings.micTestRecordFailed"));
+        setError(gt("Could not record microphone audio. Try again."));
         setPhase("idle");
       };
       recorder.addEventListener("error", onRecordingError);
@@ -136,7 +142,7 @@ export function MicrophoneTest({
           "ended",
           () => {
             if (capture.current !== current) return;
-            setError(currentTranslator()("voiceSettings.micTestDisconnected"));
+            setError(gt("The microphone disconnected."));
             if (recorder.state !== "inactive") recorder.stop();
           },
           { once: true },
@@ -177,12 +183,12 @@ export function MicrophoneTest({
       const name = typeof cause === "object" && cause !== null && "name" in cause && cause.name;
       setError(
         name === "NotAllowedError"
-          ? MICROPHONE_PERMISSION_ERROR
+          ? messages(MICROPHONE_PERMISSION_ERROR)
           : name === "NotFoundError"
-            ? currentTranslator()("voiceSettings.micTestNoMicrophone")
+            ? gt("No microphone found.")
             : cause instanceof Error
-              ? cause.message
-              : currentTranslator()("voice.couldNotAccessMic"),
+              ? (errorDisplayMessage(cause, m) ?? cause.message)
+              : gt("Could not access the microphone."),
       );
     }
   };
@@ -197,7 +203,7 @@ export function MicrophoneTest({
       <Button
         size="sm"
         variant="outline"
-        aria-label={t("voice.stopRecording")}
+        aria-label={gt("Stop recording")}
         disabled={phase !== "recording"}
         onClick={() => {
           const recorder = capture.current?.recorder;
@@ -205,12 +211,12 @@ export function MicrophoneTest({
         }}
       >
         <SquareIcon />
-        {t("voiceSettings.micTestStop")}
+        <T>Stop</T>
       </Button>
     ) : (
       <Button size="sm" variant="outline" onClick={() => void start()}>
         {phase === "ready" ? <RotateCcwIcon /> : <MicIcon />}
-        {phase === "ready" ? t("voice.recordAgain") : t("voiceSettings.micTestRecord")}
+        {phase === "ready" ? gt("Record again") : gt("Record")}
       </Button>
     );
   const panel = error ? (
@@ -219,7 +225,7 @@ export function MicrophoneTest({
     </p>
   ) : phase === "starting" ? (
     <span role="status" className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
-      {t("voice.openingMicrophone")}
+      <T>Opening microphone…</T>
     </span>
   ) : phase === "recording" ? (
     <>
@@ -229,12 +235,12 @@ export function MicrophoneTest({
       </div>
       <span
         className="ms-auto shrink-0 text-xs tabular-nums text-muted-foreground"
-        aria-label={t("voice.recordingTime")}
+        aria-label={gt("Recording time")}
       >
         {formatTime(elapsed)} / {formatTime(LOOPBACK_SECONDS)}
       </span>
       <meter
-        aria-label={t("voice.micInputLevel")}
+        aria-label={gt("Microphone input level")}
         min={0}
         max={1}
         value={level}
@@ -248,8 +254,8 @@ export function MicrophoneTest({
   return (
     <SettingsRow
       {...searchableSetting("microphone-test")}
-      title={t("voice.testMicrophone")}
-      description={t("voiceSettings.micTestDescription")}
+      title={gt("Test microphone")}
+      description={gt("Record ten seconds and play it back. The audio stays on this device.")}
       control={control}
     >
       {panel ? (
@@ -263,11 +269,7 @@ export function MicrophoneTest({
           <Button
             size="icon-sm"
             variant="ghost-muted"
-            aria-label={
-              phase === "ready"
-                ? t("voiceSettings.micTestDiscardRecording")
-                : t("voice.cancelMicTest")
-            }
+            aria-label={phase === "ready" ? gt("Discard recording") : gt("Cancel microphone test")}
             onClick={cancel}
           >
             <XIcon />
@@ -279,7 +281,7 @@ export function MicrophoneTest({
 }
 
 function MicrophonePlayback({ src, duration }: { src: string; duration: number }) {
-  const t = useT();
+  const gt = useGT();
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [position, setPosition] = useState(0);
@@ -317,19 +319,19 @@ function MicrophonePlayback({ src, duration }: { src: string; duration: number }
       <Button
         size="icon-sm-pill"
         variant="outline"
-        aria-label={playing ? t("voice.pauseRecording") : t("voice.playRecording")}
+        aria-label={playing ? gt("Pause recording") : gt("Play recording")}
         onClick={() => void togglePlayback()}
       >
         {playing ? <PauseIcon /> : <PlayIcon />}
       </Button>
       {failed ? (
         <p role="alert" className="min-w-0 flex-1 text-xs text-destructive">
-          {t("voice.couldNotPlay")}
+          <T>Could not play this recording. Try recording again.</T>
         </p>
       ) : (
         <input
           type="range"
-          aria-label={t("voice.playbackPosition")}
+          aria-label={gt("Recording playback position")}
           min={0}
           max={duration}
           step={0.01}

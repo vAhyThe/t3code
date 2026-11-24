@@ -1,14 +1,16 @@
-import { currentTranslator, useT } from "~/i18n/I18nProvider";
+import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import type { AuthConnectDevice, EnvironmentId } from "@t3tools/contracts";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import * as DateTime from "effect/DateTime";
+import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { useState } from "react";
 
 import type { ServerPairingLinkRecord } from "~/environments/primary";
 import { authEnvironment } from "~/state/auth";
+import { m } from "~/i18n/messages";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { Button } from "../ui/button";
 import { stackedThreadToast, toastManager } from "../ui/toast";
@@ -29,8 +31,8 @@ function reportFailure(title: string, result: Parameters<typeof isAtomCommandInt
       title,
       description:
         error instanceof Error
-          ? error.message
-          : currentTranslator()("settingsE.connectErrorFallback"),
+          ? (thrownErrorMessage(error, m) ?? error.message)
+          : m(msg("An error occurred.")),
     }),
   );
 }
@@ -49,7 +51,8 @@ export function ConnectDeviceApprovalSettings({
   /** Revokes now, or first asks to turn approval on when it is off. */
   readonly requestRevoke: (title: string, revoke: () => Promise<void>) => void;
 }) {
-  const t = useT();
+  const gt = useGT();
+  const resolve = useMessages();
   const approve = useAtomCommand(authEnvironment.approveConnectDevice, { reportFailure: false });
   const deny = useAtomCommand(authEnvironment.revokePairingLink, { reportFailure: false });
   const revoke = useAtomCommand(authEnvironment.revokeConnectDevice, { reportFailure: false });
@@ -62,7 +65,7 @@ export function ConnectDeviceApprovalSettings({
   };
 
   return (
-    <SettingsSection id="connect-devices" title={t("settingsE.connectDevicesTitle")}>
+    <SettingsSection id="connect-devices" title={gt("T3 Connect devices")}>
       {requests.map((request) => {
         const connectRequest = request.connectDeviceRequest;
         if (!connectRequest) return null;
@@ -72,13 +75,18 @@ export function ConnectDeviceApprovalSettings({
             <div className={ITEM_ROW_INNER_CLASSNAME}>
               <div className="min-w-0 flex-1 space-y-1">
                 <p className="text-sm font-medium text-foreground">
-                  {t("settingsE.connectWaitingForApproval")} ·{" "}
-                  <span className="font-mono tabular-nums">{connectRequest.verificationCode}</span>
+                  <T>
+                    Waiting for approval ·{" "}
+                    <span className="font-mono tabular-nums">
+                      <Var>{connectRequest.verificationCode}</Var>
+                    </span>
+                  </T>
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {t("settingsE.connectApprovalVerifyCode", {
-                    client: describeConnectDeviceClient(connectRequest),
-                  })}
+                  <T>
+                    <Var>{describeConnectDeviceClient(connectRequest, resolve)}</Var>. Approve only
+                    if the device in front of you shows this code.
+                  </T>
                 </p>
               </div>
               <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto sm:justify-end">
@@ -89,13 +97,13 @@ export function ConnectDeviceApprovalSettings({
                   onClick={() =>
                     void run(request.id, async () =>
                       reportFailure(
-                        t("settingsE.connectCouldNotDeny"),
+                        gt("Could not deny the device"),
                         await deny({ environmentId, input: { id: request.id } }),
                       ),
                     )
                   }
                 >
-                  {t("shellDevice.authDeny")}
+                  <T>Deny</T>
                 </Button>
                 <Button
                   size="xs"
@@ -103,13 +111,13 @@ export function ConnectDeviceApprovalSettings({
                   onClick={() =>
                     void run(request.id, async () =>
                       reportFailure(
-                        t("settingsE.connectCouldNotApprove"),
+                        gt("Could not approve the device"),
                         await approve({ environmentId, input: { pairingLinkId: request.id } }),
                       ),
                     )
                   }
                 >
-                  {busy ? t("shellDevice.deviceSaving") : t("shellDevice.authApprove")}
+                  {busy ? gt("Saving…") : gt("Approve")}
                 </Button>
               </div>
             </div>
@@ -123,14 +131,15 @@ export function ConnectDeviceApprovalSettings({
             <div className={ITEM_ROW_INNER_CLASSNAME}>
               <div className="min-w-0 flex-1 space-y-1">
                 <p className="text-sm font-medium text-foreground">
-                  {describeConnectDeviceClient(device)}
+                  {describeConnectDeviceClient(device, resolve)}
                 </p>
                 <p className="text-xs text-muted-foreground">
                   <span className="font-mono tabular-nums">{device.verificationCode}</span>
                   <span aria-hidden> · </span>
-                  {t("settingsE.connectTrustedSince", {
-                    time: formatAccessTimestamp(DateTime.formatIso(device.approvedAt)),
-                  })}
+                  <T>
+                    Trusted since{" "}
+                    <Var>{formatAccessTimestamp(DateTime.formatIso(device.approvedAt))}</Var>
+                  </T>
                 </p>
               </div>
               <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto sm:justify-end">
@@ -140,11 +149,11 @@ export function ConnectDeviceApprovalSettings({
                   disabled={!canWrite || busy}
                   onClick={() =>
                     requestRevoke(
-                      t("settingsE.connectRevokeDeviceTitle", { name: connectDeviceName(device) }),
+                      gt("Revoke {name}?", { name: connectDeviceName(device, resolve) }),
                       () =>
                         run(device.proofKeyThumbprint, async () =>
                           reportFailure(
-                            t("settingsE.connectCouldNotRevoke"),
+                            gt("Could not revoke the device"),
                             await revoke({
                               environmentId,
                               input: { proofKeyThumbprint: device.proofKeyThumbprint },
@@ -154,7 +163,7 @@ export function ConnectDeviceApprovalSettings({
                     )
                   }
                 >
-                  {busy ? t("settingsA.connectionsRevoking") : t("settingsA.connectionsRevoke")}
+                  {busy ? gt("Revoking…") : gt("Revoke")}
                 </Button>
               </div>
             </div>
@@ -163,7 +172,9 @@ export function ConnectDeviceApprovalSettings({
       })}
       {devices.length === 0 && requests.length === 0 ? (
         <div className={ITEM_ROW_CLASSNAME}>
-          <p className="text-xs text-muted-foreground/60">{t("settingsE.connectNoDevicesYet")}</p>
+          <p className="text-xs text-muted-foreground/60">
+            <T>No device has connected through T3 Connect yet.</T>
+          </p>
         </div>
       ) : null}
     </SettingsSection>

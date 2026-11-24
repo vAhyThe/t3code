@@ -1,9 +1,9 @@
 import type { CommandOutputView } from "@t3tools/client-runtime/state/command-output";
 import type { EnvironmentId, ThreadId, TurnItemId } from "@t3tools/contracts";
 import { TERMINAL_PALETTES, terminalOutputSpans } from "@t3tools/shared/terminalOutput";
+import { T, Var } from "gt-react";
 import { useLayoutEffect, useRef } from "react";
 
-import { useT } from "~/i18n/I18nProvider";
 import { useTheme } from "../../hooks/useTheme";
 import { useServerConfigs } from "../../state/entities";
 import { orchestrationEnvironment } from "../../state/orchestration";
@@ -41,7 +41,6 @@ export function CommandOutputPanel(props: {
   const scrollRef = useRef<HTMLDivElement>(null);
   const followRef = useRef(true);
   const text = data?.output.text ?? "";
-  const t = useT();
   const { resolvedTheme } = useTheme();
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- pins the output scroller's scrollTop to the bottom after each commit while the user follows
@@ -51,14 +50,26 @@ export function CommandOutputPanel(props: {
   });
 
   if (text.length === 0) {
-    if (error)
+    if (error) {
       return (
-        <div className="text-destructive">{t("chat.inspectorLoadOutputFailed", { error })}</div>
+        <div className="text-destructive">
+          <T>
+            Couldn&apos;t load output: <Var>{error}</Var>
+          </T>
+        </div>
       );
-    if (data === null)
-      return <div className="text-muted-foreground italic">{t("chat.inspectorLoadingOutput")}</div>;
+    }
+    if (data === null) {
+      return (
+        <div className="text-muted-foreground italic">
+          <T>Loading output…</T>
+        </div>
+      );
+    }
     return data.running ? null : (
-      <div className="text-muted-foreground italic">{t("chat.inspectorNoOutput")}</div>
+      <div className="text-muted-foreground italic">
+        <T>No output.</T>
+      </div>
     );
   }
   // Parse after all hooks to preserve the text/theme compiler cache.
@@ -74,7 +85,9 @@ export function CommandOutputPanel(props: {
       className="max-h-80 overflow-auto text-muted-foreground"
     >
       {data?.output.truncated ? (
-        <div className="italic">{t("chat.inspectorEarlierOutputHidden")}</div>
+        <div className="italic">
+          <T>Earlier output not shown</T>
+        </div>
       ) : null}
       {spans.map((span, index) =>
         span.style === null ? (

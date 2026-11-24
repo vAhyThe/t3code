@@ -1,8 +1,6 @@
-import { currentTranslator } from "~/i18n/I18nProvider";
-import { memo, useEffect, useState } from "react";
-import type { MessageKey } from "@t3tools/client-runtime/i18n";
-
-import { useRef } from "react";
+import { msg, T, useGT, useMessages } from "gt-react";
+import { memo, useEffect, useRef, useState } from "react";
+import { m, type MessageResolver } from "../../i18n/messages";
 import { isThemeColor, themeColorToHex, type ThemeColorRole } from "../../themePalette";
 import { cn } from "../../lib/utils";
 import { hexToHsv, hsvToHex, type HsvColor } from "../../lib/color";
@@ -10,72 +8,27 @@ import { ColorHueSlider, ColorSaturationValuePlane } from "../ui/color-picker";
 import { Input } from "../ui/input";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
-const THEME_COLOR_ROLE_LABEL_KEYS: Record<ThemeColorRole, MessageKey> = {
-  canvas: "settingsD.themeRoleCanvas",
-  chrome: "settingsD.themeRoleChrome",
-  toolbar: "settingsD.themeRoleToolbar",
-  toolbarForeground: "settingsD.themeRoleToolbarForeground",
-  toolbarBorder: "settingsD.themeRoleToolbarBorder",
-  toolbarControl: "settingsD.themeRoleToolbarControl",
-  toolbarControlForeground: "settingsD.themeRoleToolbarControlForeground",
-  toolbarControlHover: "settingsD.themeRoleToolbarControlHover",
-  surface: "settingsD.themeRoleSurface",
-  surfaceRaised: "settingsD.themeRoleSurfaceRaised",
-  surfaceOverlay: "settingsD.themeRoleSurfaceOverlay",
-  text: "settingsD.themeRoleText",
-  textMuted: "settingsD.themeRoleTextMuted",
-  border: "settingsD.themeRoleBorder",
-  input: "settingsD.themeRoleInput",
-  focus: "settingsD.themeRoleFocus",
-  accent: "settingsD.themeRoleAccent",
-  accentForeground: "settingsD.themeRoleAccentForeground",
-  secondary: "settingsD.themeRoleSecondary",
-  secondaryForeground: "settingsD.themeRoleSecondaryForeground",
-  muted: "settingsD.themeRoleMuted",
-  mutedForeground: "settingsD.themeRoleMutedForeground",
-  placeholder: "settingsD.themeRolePlaceholder",
-  secondaryLabel: "settingsD.themeRoleSecondaryLabel",
-  iconMuted: "settingsD.themeRoleIconMuted",
-  error: "settingsD.themeRoleError",
-  errorForeground: "settingsD.themeRoleErrorForeground",
-  errorSurface: "settingsD.themeRoleErrorSurface",
-  warning: "settingsD.themeRoleWarning",
-  warningForeground: "settingsD.themeRoleWarningForeground",
-  warningSurface: "settingsD.themeRoleWarningSurface",
-  update: "settingsD.themeRoleUpdate",
-  updateForeground: "settingsD.themeRoleUpdateForeground",
-  updateSurface: "settingsD.themeRoleUpdateSurface",
-  accentSurface: "settingsD.themeRoleAccentSurface",
-  accentSurfaceForeground: "settingsD.themeRoleAccentSurfaceForeground",
-  messageSurface: "settingsD.themeRoleMessageSurface",
-  messageForeground: "settingsD.themeRoleMessageForeground",
-  messageAction: "settingsD.themeRoleMessageAction",
-  messageActionForeground: "settingsD.themeRoleMessageActionForeground",
-  messageActionHover: "settingsD.themeRoleMessageActionHover",
-  codeBackground: "settingsD.themeRoleCodeBackground",
-  codeForeground: "settingsD.themeRoleCodeForeground",
-  searchMatchBackground: "settingsD.themeRoleSearchMatchBackground",
-  searchMatchForeground: "settingsD.themeRoleSearchMatchForeground",
-  searchMatchActiveBackground: "settingsD.themeRoleSearchMatchActiveBackground",
-  searchMatchActiveForeground: "settingsD.themeRoleSearchMatchActiveForeground",
-  sidebar: "settingsD.themeRoleSidebar",
-  sidebarForeground: "settingsD.themeRoleSidebarForeground",
-  sidebarMutedForeground: "settingsD.themeRoleSidebarMutedForeground",
-  sidebarControlSurface: "settingsD.themeRoleSidebarControlSurface",
-  sidebarRowHover: "settingsD.themeRoleSidebarRowHover",
-  sidebarRowActive: "settingsD.themeRoleSidebarRowActive",
-  sidebarRowSelected: "settingsD.themeRoleSidebarRowSelected",
-  sidebarBorder: "settingsD.themeRoleSidebarBorder",
-  terminalBackground: "settingsD.themeRoleTerminalBackground",
-  terminalForeground: "settingsD.themeRoleTerminalForeground",
-  terminalCursor: "settingsD.themeRoleTerminalCursor",
-  terminalSelection: "settingsD.themeRoleTerminalSelection",
-  terminalScrollbar: "settingsD.themeRoleTerminalScrollbar",
-  terminalScrollbarHover: "settingsD.themeRoleTerminalScrollbarHover",
+const THEME_ROLE_LABELS: Partial<Record<ThemeColorRole, string>> = {
+  canvas: msg("Background"),
+  toolbar: msg("Toolbar background"),
+  toolbarForeground: msg("Toolbar text"),
+  toolbarBorder: msg("Toolbar border"),
+  toolbarControl: msg("Toolbar control"),
+  toolbarControlForeground: msg("Toolbar control text"),
+  toolbarControlHover: msg("Toolbar control hover"),
+  accent: msg("Accent color"),
+  errorForeground: msg("Error text"),
+  errorSurface: msg("Error background"),
+  warningForeground: msg("Warning text"),
+  warningSurface: msg("Warning background"),
+  updateForeground: msg("Update text"),
+  updateSurface: msg("Update background"),
 };
 
-export function getThemeRoleLabel(role: ThemeColorRole): string {
-  return currentTranslator()(THEME_COLOR_ROLE_LABEL_KEYS[role]);
+export function getThemeRoleLabel(role: ThemeColorRole, resolve: MessageResolver = m): string {
+  const label = THEME_ROLE_LABELS[role];
+  if (label) return resolve(label);
+  return role.replace(/([A-Z])/g, " $1").replace(/^./, (character) => character.toUpperCase());
 }
 
 function themePickerAlphaSuffix(value: string): string {
@@ -158,7 +111,7 @@ function ThemeColorPickerPanel({
   committer: FrameCommitter;
   onChange: (value: string) => void;
 }) {
-  const t = currentTranslator();
+  const gt = useGT();
   const normalizedValue = normalizeThemePickerColor(value);
   const alphaSuffix = themePickerAlphaSuffix(value);
   const [hsv, setHsv] = useState(() => hexToHsv(normalizedValue));
@@ -212,7 +165,9 @@ function ThemeColorPickerPanel({
       <div className="flex items-center justify-between border-b border-border/70 px-4 py-3">
         <div className="min-w-0">
           <p className="truncate text-xs font-semibold text-foreground">{label}</p>
-          <p className="text-2xs text-muted-foreground">{t("settingsD.chooseColor")}</p>
+          <p className="text-2xs text-muted-foreground">
+            <T>Choose a color</T>
+          </p>
         </div>
         <span
           className="size-7 shrink-0 rounded-full shadow-sm"
@@ -227,7 +182,7 @@ function ThemeColorPickerPanel({
           onInteractionEnd={committer.flush}
         />
         <ColorHueSlider
-          label={t("settingsD.labelHue", { label })}
+          label={gt("{label} hue", { label })}
           value={hsv.h}
           onChange={(h) => commitHsv({ ...hsv, h })}
           onInteractionEnd={committer.flush}
@@ -235,7 +190,7 @@ function ThemeColorPickerPanel({
         <div className="grid grid-cols-[1fr_1.2fr] gap-2">
           <label className="grid min-w-0 gap-1">
             <span className="px-1 text-3xs font-semibold uppercase tracking-widest text-muted-foreground">
-              HEX{/* i18n-ignore: color format name, the same in every language */}
+              HEX
             </span>
             <span className="flex min-w-0 items-center gap-2 rounded-lg border border-input bg-background px-2 focus-within:border-ring">
               <span
@@ -243,7 +198,7 @@ function ThemeColorPickerPanel({
                 style={{ backgroundColor: currentColor }}
               />
               <input
-                aria-label={t("settingsD.labelPickerHexValue", { label })}
+                aria-label={gt("{label} picker hex value", { label })}
                 className="h-8 min-w-0 flex-1 bg-transparent font-mono text-xs text-foreground outline-none"
                 onBlur={() => {
                   setIsEditingText(false);
@@ -261,11 +216,11 @@ function ThemeColorPickerPanel({
           </label>
           <label className="grid min-w-0 gap-1">
             <span className="px-1 text-3xs font-semibold uppercase tracking-widest text-muted-foreground">
-              RGB{/* i18n-ignore: color format name, the same in every language */}
+              RGB
             </span>
             <span className="flex min-w-0 items-center rounded-lg border border-input bg-background px-2 focus-within:border-ring">
               <input
-                aria-label={t("settingsD.labelPickerRgbValue", { label })}
+                aria-label={gt("{label} picker RGB value", { label })}
                 className="h-8 min-w-0 flex-1 bg-transparent font-mono text-xs text-foreground outline-none"
                 onBlur={() => {
                   setIsEditingText(false);
@@ -302,6 +257,7 @@ function ThemeColorPicker({
   onEditCancel?: () => void;
   onInteract?: () => void;
 }) {
+  const gt = useGT();
   const [committer] = useState(createFrameCommitter);
   // Escape reverts the edit, so commits after it (the pending frame flushed on close, or a drag
   // still firing through the exit animation) are dropped instead of landing on the restored colors.
@@ -327,7 +283,7 @@ function ThemeColorPicker({
             <PopoverTrigger
               render={
                 <button
-                  aria-label={currentTranslator()("settingsD.chooseLabelColor", { label })}
+                  aria-label={gt("Choose {label} color", { label })}
                   className="relative flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full border border-foreground/30 transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring"
                   onFocus={onInteract}
                   onPointerDown={onInteract}
@@ -342,9 +298,7 @@ function ThemeColorPicker({
             />
           }
         />
-        <TooltipPopup side="top">
-          {currentTranslator()("settingsD.chooseLabelColor", { label })}
-        </TooltipPopup>
+        <TooltipPopup side="top">{gt("Choose {label} color", { label })}</TooltipPopup>
       </Tooltip>
       <PopoverPopup
         align="end"
@@ -387,8 +341,9 @@ export const ThemeColorField = memo(function ThemeColorField({
   selected?: boolean;
   label?: string;
 }) {
-  const t = currentTranslator();
-  const label = customLabel ?? getThemeRoleLabel(role);
+  const gt = useGT();
+  const messages = useMessages();
+  const label = customLabel ?? getThemeRoleLabel(role, messages);
   const isColorValue = isThemeColor(value);
   const swatchValue = isColorValue ? value : "#000000";
   const editorValue = value.trim().toLowerCase().startsWith("oklch(")
@@ -408,9 +363,7 @@ export const ThemeColorField = memo(function ThemeColorField({
           render={
             <button
               aria-label={
-                selected
-                  ? t("settingsD.hideLabelUsage", { label })
-                  : t("settingsD.showLabelUsage", { label })
+                selected ? gt("Hide {label} usage", { label }) : gt("Show {label} usage", { label })
               }
               aria-pressed={selected}
               className="flex min-w-0 flex-1 cursor-pointer items-center rounded-md text-left text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
@@ -423,8 +376,8 @@ export const ThemeColorField = memo(function ThemeColorField({
         />
         <TooltipPopup side="top">
           {selected
-            ? t("settingsD.hideWhereLabelUsed", { label })
-            : t("settingsD.showWhereLabelUsed", { label })}
+            ? gt("Hide where {label} is used", { label })
+            : gt("Show where {label} is used", { label })}
         </TooltipPopup>
       </Tooltip>
       <div className="ml-auto flex shrink-0 items-center gap-2">
@@ -438,7 +391,7 @@ export const ThemeColorField = memo(function ThemeColorField({
         />
         <Input
           aria-invalid={!isColorValue}
-          aria-label={t("settingsD.labelHexValue", { label })}
+          aria-label={gt("{label} hex value", { label })}
           className="w-28 shrink-0"
           font="mono"
           id={`${role}-hex`}

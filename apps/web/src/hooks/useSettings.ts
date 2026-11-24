@@ -1,3 +1,4 @@
+import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { useRef, useSyncExternalStore, use } from "react";
 import { useSyncExternalStoreWithSelector } from "use-sync-external-store/with-selector";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
@@ -54,6 +55,8 @@ import { primaryServerSettingsAtom, serverEnvironment } from "~/state/server";
 import { useEnvironments, usePrimaryEnvironment } from "~/state/environments";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { useTheme } from "./useTheme";
+import { msg } from "gt-react";
+import { m } from "~/i18n/messages";
 import {
   environmentSession,
   environmentSessionStatesAtom,
@@ -62,7 +65,6 @@ import {
 } from "~/state/session";
 import { environmentIdsKey } from "~/state/environmentAtomList";
 import { appAtomRegistry } from "~/rpc/atomRegistry";
-import { currentTranslator } from "~/i18n/I18nProvider";
 
 const CLIENT_SETTINGS_PERSISTENCE_ERROR_SCOPE = "[CLIENT_SETTINGS]";
 
@@ -464,8 +466,8 @@ export function useUpdateEnvironmentModelPreferences(environmentId: EnvironmentI
     } catch {
       toastManager.add({
         type: "error",
-        title: currentTranslator()("shellRest.modelPreferencesNotSaved"),
-        description: currentTranslator()("shellRest.couldNotLoadModelPreferences"),
+        title: m(msg("Model preferences not saved")),
+        description: m(msg("Could not load saved model preferences. Try again.")),
       });
       return;
     }
@@ -491,8 +493,8 @@ export function useToggleEnvironmentModelFavorite(environmentId: EnvironmentId |
       } catch {
         toastManager.add({
           type: "error",
-          title: currentTranslator()("shellRest.favoritesNotSaved"),
-          description: currentTranslator()("shellRest.couldNotLoadModelPreferences"),
+          title: m(msg("Favorites not saved")),
+          description: m(msg("Could not load saved model preferences. Try again.")),
         });
         return;
       }
@@ -572,8 +574,8 @@ export function usePrimarySettings<T = UnifiedSettings>(
   return useMergedSettings(settings, selector);
 }
 
-export const PRIMARY_SETTINGS_UNAVAILABLE_MESSAGE = currentTranslator()(
-  "shellRest.settingSavedOnServer",
+export const PRIMARY_SETTINGS_UNAVAILABLE_MESSAGE = msg(
+  "This setting is saved on a server, and the hosted app is not anchored to one. Change it from the desktop app or from the server's own address.",
 );
 
 /** Hosted clients have no primary: usePrimarySettings reads defaults and cannot write. */
@@ -601,10 +603,20 @@ function useSharedSettingsSyncTargetIds(includePending = false): ReadonlyArray<E
   });
 }
 
+function deniedSettingsDescription(environmentLabel: string | null | undefined): string {
+  return environmentLabel == null
+    ? m(msg("This connection lacks permission to change settings on the selected environment."))
+    : m(
+        msg("This connection lacks permission to change settings on {environments}.", {
+          environments: environmentLabel,
+        }),
+      );
+}
+
 function useUpdateSettingsTarget(environmentId: EnvironmentId | null) {
   useEnvironmentScope(environmentId, AuthSettingsWriteScope);
   const persist = useAtomCommand(serverEnvironment.updateSettings, {
-    label: "server settings update", // i18n-ignore: diagnostic label, not shown in UI
+    label: "server settings update",
     reportFailure: false,
   });
   const { environments } = useEnvironments();
@@ -621,14 +633,15 @@ function useUpdateSettingsTarget(environmentId: EnvironmentId | null) {
       const error = squashAtomCommandFailure(result);
       toastManager.add({
         type: "error",
-        title: currentTranslator()("shellRest.settingNotSaved"),
-        description: currentTranslator()("shellRest.couldNotSaveOnEnvironment", {
-          label,
-          error:
-            error instanceof Error
-              ? error.message
-              : currentTranslator()("shellRest.saveFailedRetry"),
-        }),
+        title: m(msg("Setting not saved")),
+        description: m(
+          msg("Could not save on {label}: {error}", {
+            label,
+            error:
+              (error instanceof Error ? thrownErrorMessage(error, m) : null) ??
+              m(msg("The save failed. Try reconnecting and saving again.")),
+          }),
+        ),
       });
     }
     return result;
@@ -649,22 +662,20 @@ function useUpdateSettingsTarget(environmentId: EnvironmentId | null) {
       options?.onFailed?.();
       toastManager.add({
         type: "warning",
-        title: currentTranslator()("shellRest.settingNotSaved"),
-        description: currentTranslator()("shellRest.lacksPermissionToChangeSettings", {
-          environment:
-            environments.find((target) => target.environmentId === environmentId)?.label ??
-            currentTranslator()("shellRest.selectedEnvironment"),
-        }),
+        title: m(msg("Setting not saved")),
+        description: deniedSettingsDescription(
+          environments.find((target) => target.environmentId === environmentId)?.label,
+        ),
       });
     }
     if (Object.keys(serverPatch).length > 0 && canWriteServerPatch) {
       const { sharedPatch, localPatch } = splitSharedServerPatch(serverPatch);
       // Dropping the write silently leaves the control looking saved.
-      const warnUnsaved = (description = PRIMARY_SETTINGS_UNAVAILABLE_MESSAGE) => {
+      const warnUnsaved = (description = m(PRIMARY_SETTINGS_UNAVAILABLE_MESSAGE)) => {
         options?.onFailed?.();
         return toastManager.add({
           type: "warning",
-          title: currentTranslator()("shellRest.settingNotSaved"),
+          title: m(msg("Setting not saved")),
           description,
         });
       };
@@ -716,11 +727,13 @@ function useUpdateSettingsTarget(environmentId: EnvironmentId | null) {
         if (writes.length === 0) {
           warnUnsaved(
             deniedLabels.length > 0
-              ? currentTranslator()("shellRest.lacksPermissionOnEnvironments", {
-                  environments: deniedLabels.join(", "),
-                })
+              ? m(
+                  msg("This connection lacks permission to change settings on {environments}.", {
+                    environments: deniedLabels.join(", "),
+                  }),
+                )
               : targets.size > 0
-                ? currentTranslator()("shellRest.updateOlderServersToSave")
+                ? m(msg("Update older servers to save this setting."))
                 : undefined,
           );
         } else {
@@ -742,13 +755,14 @@ function useUpdateSettingsTarget(environmentId: EnvironmentId | null) {
               if (result._tag !== "Failure" || isAtomCommandInterrupted(result)) return [];
               const error = squashAtomCommandFailure(result);
               return [
-                currentTranslator()("shellRest.couldNotSaveOnEnvironment", {
-                  label,
-                  error:
-                    error instanceof Error
-                      ? error.message
-                      : currentTranslator()("shellRest.saveFailedRetry"),
-                }),
+                m(
+                  msg("Could not save on {label}: {error}", {
+                    label,
+                    error:
+                      (error instanceof Error ? thrownErrorMessage(error, m) : null) ??
+                      m(msg("The save failed. Try reconnecting and saving again.")),
+                  }),
+                ),
               ];
             });
             if (
@@ -765,16 +779,12 @@ function useUpdateSettingsTarget(environmentId: EnvironmentId | null) {
               type: "error",
               title:
                 saved.length > 0
-                  ? currentTranslator()("shellRest.settingSavedOnSomeEnvironments")
-                  : currentTranslator()("shellRest.settingNotSaved"),
+                  ? m(msg("Setting saved on some environments"))
+                  : m(msg("Setting not saved")),
               description: [
                 ...failures,
                 ...(saved.length > 0
-                  ? [
-                      currentTranslator()("shellRest.savedOnEnvironments", {
-                        environments: saved.join(", "),
-                      }),
-                    ]
+                  ? [m(msg("Saved on {environments}.", { environments: saved.join(", ") }))]
                   : []),
               ].join("\n"),
             });

@@ -1,18 +1,12 @@
-import type { Translate } from "@t3tools/client-runtime/i18n";
-import { useT } from "~/i18n/I18nProvider";
+import { useFormatMoney } from "../../hooks/useFormatMoney";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import type { UsageProviderKind } from "@t3tools/contracts";
+import { T, useGT, useLocale, useMessages } from "gt-react";
 import { useLayoutEffect, useRef, useState } from "react";
 
 import type { DailyTotals, HourlyTotals } from "@t3tools/shared/usageMerge";
-import {
-  formatDayShort,
-  formatHourShort,
-  spansYears,
-  formatRelativeHourShort,
-  formatTokens,
-} from "@t3tools/shared/usageFormat";
-import { useFormatMoney } from "~/hooks/useFormatMoney";
+import { formatDayShort, formatHourShort, formatTokens } from "@t3tools/shared/usageFormat";
+import { formatRelativeHourShort } from "@t3tools/shared/usageFormatCopy";
 import { cn } from "~/lib/utils";
 import { PROVIDER_ORDER, PROVIDER_PRESENTATION } from "./usageProviders";
 import { observeResize } from "~/lib/observeResize";
@@ -224,15 +218,6 @@ function buildChart(
   return { columns, scale, stepX, paths: paths.toSorted((a, b) => b.total - a.total) };
 }
 
-function chartAriaLabel(resolution: string, metric: string, t: Translate) {
-  if (resolution === "hour") {
-    return metric === "tokens"
-      ? t("shellDevice.usageHourlyTokens")
-      : t("shellDevice.usageHourlyCost");
-  }
-  return metric === "tokens" ? t("shellDevice.usageDailyTokens") : t("shellDevice.usageDailyCost");
-}
-
 function UsageChartTooltip({
   tooltipRef,
   label,
@@ -248,7 +233,6 @@ function UsageChartTooltip({
   readonly loadingProviders: ReadonlySet<UsageProviderKind>;
   readonly format: (value: number) => string;
 }) {
-  const t = useT();
   const partial = providers.some((provider) => loadingProviders.has(provider));
   return (
     <div
@@ -284,7 +268,9 @@ function UsageChartTooltip({
         );
       })}
       <div className="mt-1 flex items-center justify-between gap-3 border-t border-border pt-1">
-        <span className="text-muted-foreground">{t("shellDevice.usageTotal")}</span>
+        <span className="text-muted-foreground">
+          <T>Total</T>
+        </span>
         <span className={cn("tabular-nums", partial ? "text-muted-foreground" : "text-foreground")}>
           {format(column?.total ?? 0)}
         </span>
@@ -428,8 +414,10 @@ export function UsageProviderChart({
   timeZone,
   hour12,
 }: UsageProviderChartProps) {
-  const t = useT();
+  const gt = useGT();
+  const locale = useLocale();
   const formatMoney = useFormatMoney();
+  const m = useMessages();
   const periods = resolution === "hour" ? hours : days;
   const totals: readonly (DailyTotals | HourlyTotals)[] = resolution === "hour" ? hourly : daily;
   const byPeriod = new Map(
@@ -446,15 +434,14 @@ export function UsageProviderChart({
   const toY = (value: number) => valueToY(value, scale.max);
   const seriesClassName = (loading: boolean) =>
     cn("transition-opacity", loading && "opacity-40 delay-150");
-  const format = metric === "tokens" ? formatTokens : formatMoney;
-  const withYear = spansYears(periods);
+  const format = metric === "tokens" ? formatTokens : (value: number) => formatMoney(value, locale);
   const formatPeriod = (period: string) =>
     resolution === "hour"
-      ? formatHourShort(period, timeZone, hour12)
-      : formatDayShort(period, withYear);
+      ? formatHourShort(period, timeZone, hour12, locale)
+      : formatDayShort(period, locale, days[0]?.slice(0, 4) !== days.at(-1)?.slice(0, 4));
   const formatTooltipPeriod = (period: string) =>
     resolution === "hour" && referenceTime !== undefined
-      ? formatRelativeHourShort(period, referenceTime, timeZone, hour12)
+      ? formatRelativeHourShort(period, referenceTime, timeZone, hour12, m, locale)
       : formatPeriod(period);
 
   return (
@@ -540,39 +527,52 @@ export function UsageProviderChart({
         </span>
       </div>
 
-      {/* The plot and its axes are hover-only; this carries the same figures for screen readers. */}
-      <table className="sr-only">
-        <caption>{chartAriaLabel(resolution, metric, t)}</caption>
-        <thead>
-          <tr>
-            <th scope="col">
-              {resolution === "hour" ? t("shellDevice.usageHour") : t("shellDevice.usageDay")}
-            </th>
-            {providers.map((provider) => (
-              <th key={provider} scope="col">
-                {PROVIDER_PRESENTATION[provider].label}
-              </th>
-            ))}
-            {providers.length > 1 ? <th scope="col">{t("shellDevice.usageTotal")}</th> : null}
-          </tr>
-        </thead>
-        <tbody>
-          {periods.map((period, index) => {
-            const column = columns[index];
-            return (
-              <tr key={period}>
-                <th scope="row">{formatTooltipPeriod(period)}</th>
-                {providers.map((provider) => (
-                  <td key={provider}>
-                    {format(column?.bands.find((band) => band.provider === provider)?.value ?? 0)}
-                  </td>
-                ))}
-                {providers.length > 1 ? <td>{format(column?.total ?? 0)}</td> : null}
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+      {/* The plot and its axes are hover-only; this carries the same figures for screen readers.
+          sr-only sits on a wrapper: Firefox does not clip a table's caption by the table's own box. */}
+      <div className="sr-only">
+        <table>
+          <caption>
+            {resolution === "hour"
+              ? metric === "tokens"
+                ? gt("Hourly processed tokens by provider")
+                : gt("Hourly cost by provider")
+              : metric === "tokens"
+                ? gt("Daily processed tokens by provider")
+                : gt("Daily cost by provider")}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">{resolution === "hour" ? gt("Hour") : gt("Day")}</th>
+              {providers.map((provider) => (
+                <th key={provider} scope="col">
+                  {PROVIDER_PRESENTATION[provider].label}
+                </th>
+              ))}
+              {providers.length > 1 ? (
+                <th scope="col">
+                  <T>Total</T>
+                </th>
+              ) : null}
+            </tr>
+          </thead>
+          <tbody>
+            {periods.map((period, index) => {
+              const column = columns[index];
+              return (
+                <tr key={period}>
+                  <th scope="row">{formatTooltipPeriod(period)}</th>
+                  {providers.map((provider) => (
+                    <td key={provider}>
+                      {format(column?.bands.find((band) => band.provider === provider)?.value ?? 0)}
+                    </td>
+                  ))}
+                  {providers.length > 1 ? <td>{format(column?.total ?? 0)}</td> : null}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import type { DeviceServiceState, EnvironmentId } from "@t3tools/contracts";
+import { T, useGT } from "gt-react";
 import { useState } from "react";
 import { Button } from "~/components/ui/button";
-import { useT } from "~/i18n/I18nProvider";
 import { deviceEnvironment } from "~/state/device";
 import { useAtomCommand } from "~/state/use-atom-command";
 
@@ -12,8 +12,8 @@ export function DeviceHostUpdates({
   state: DeviceServiceState;
   environmentId: EnvironmentId;
 }) {
+  const gt = useGT();
   const retry = useAtomCommand(deviceEnvironment.list);
-  const t = useT();
   const [pending, setPending] = useState<string | null>(null);
   if (state.hostStatus === "disabled") return null;
   return (
@@ -33,13 +33,18 @@ export function DeviceHostUpdates({
               <p className="whitespace-pre-wrap break-words text-muted-foreground">
                 {status.detail ??
                   (failed
-                    ? t("shellDevice.deviceSupportStartFailed")
+                    ? gt("Device support could not start.")
                     : status.status === "installing"
-                      ? t("shellDevice.deviceInstallingTools")
-                      : t("shellDevice.deviceStartingTools"))}
+                      ? gt("Installing device tools…")
+                      : gt("Starting device tools…"))}
               </p>
               {failed ? (
-                <p className="mt-1 text-muted-foreground">{t("shellDevice.deviceRetryHint")}</p>
+                <p className="mt-1 text-muted-foreground">
+                  <T>
+                    Check the host connection and network access, then retry. Your device settings
+                    are saved.
+                  </T>
+                </p>
               ) : null}
             </div>
             {failed && state.supportsHostRetry ? (
@@ -54,7 +59,7 @@ export function DeviceHostUpdates({
                   );
                 }}
               >
-                {pending === host.id ? t("shellDevice.deviceRetrying") : t("common.retry")}
+                {pending === host.id ? gt("Retrying…") : gt("Retry")}
               </Button>
             ) : null}
           </div>

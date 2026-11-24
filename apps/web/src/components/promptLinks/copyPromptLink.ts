@@ -1,3 +1,4 @@
+import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import { isAttachmentOnlyBootstrapPrompt } from "@t3tools/shared/composerContextReferences";
 import {
@@ -17,9 +18,9 @@ import { writeTextToClipboard } from "~/hooks/useCopyToClipboard";
 import { configuredHostedAppUrl } from "~/hostedPairing";
 import { draftModelSelectionApplies } from "~/lib/chatThreadActions";
 
-import { currentTranslator } from "~/i18n/I18nProvider";
-
 import { stackedThreadToast, toastManager } from "../ui/toast";
+import { msg } from "gt-react";
+import { m } from "~/i18n/messages";
 
 /** A shareable link to a prompt on the hosted app, or null when the prompt cannot fit in one. */
 export function promptLinkFor(
@@ -76,12 +77,11 @@ export async function copyPromptLink(link: string): Promise<void> {
   try {
     await writeTextToClipboard(link);
   } catch (error) {
-    const t = currentTranslator();
     toastManager.add(
       stackedThreadToast({
         type: "error",
-        title: t("chat.promptLinkCopyFailed"),
-        description: error instanceof Error ? error.message : t("chat.errorOccurred"),
+        title: m(msg("Could not copy the prompt link")),
+        description: thrownErrorMessage(error, m) ?? m(msg("An error occurred.")),
       }),
     );
   }

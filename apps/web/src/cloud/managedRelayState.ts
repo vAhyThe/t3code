@@ -44,7 +44,7 @@ const managedRelayMutationScheduler = createAtomCommandScheduler();
 export const deregisterManagedRelayEnvironmentCommand = createRuntimeCommand(
   managedRelayAtomRuntime,
   {
-    label: "web:managed-relay:deregister-environment", // i18n-ignore: atom command ID
+    label: "web:managed-relay:deregister-environment",
     scheduler: managedRelayMutationScheduler,
     concurrency: {
       mode: "serial",

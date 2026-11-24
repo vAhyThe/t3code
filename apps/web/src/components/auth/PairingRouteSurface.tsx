@@ -1,7 +1,7 @@
 import { Alert, AlertDescription } from "../ui/alert";
 import type { AuthSessionState } from "@t3tools/contracts";
-import type { Translate } from "@t3tools/client-runtime/i18n";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
+import { msg, T, useGT, useMessages, Var } from "gt-react";
 import React, { startTransition, useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { connectPairing } from "../../connection/onboarding";
@@ -11,20 +11,19 @@ import {
   submitServerAuthCredential,
 } from "../../environments/primary";
 import { readHostedPairingRequest } from "../../hostedPairing";
-import { currentTranslator, useT } from "../../i18n/I18nProvider";
-import { Trans } from "../../i18n/Trans";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { StandalonePage, StandalonePageHeader } from "../ui/standalone-page";
 import { useAtomCommand } from "../../state/use-atom-command";
+import { m, type MessageResolver } from "../../i18n/messages";
 
 export function PairingPendingSurface() {
-  useT();
+  const gt = useGT();
   return (
     <StandalonePage>
       <StandalonePageHeader
-        title={currentTranslator()("shellDevice.pairingWithEnvironment")}
-        description={currentTranslator()("shellDevice.pairingValidating")}
+        title={gt("Pairing with this environment")}
+        description={gt("Validating the pairing link and preparing your session.")}
       />
     </StandalonePage>
   );
@@ -39,7 +38,8 @@ export function PairingRouteSurface({
   initialErrorMessage?: string;
   onAuthenticated: () => void;
 }) {
-  const t = useT();
+  const gt = useGT();
+  const messages = useMessages();
   const [autoPairToken] = useState(peekPairingTokenFromUrl);
   const [credential, setCredential] = useState(autoPairToken ?? "");
   const [errorMessage, setErrorMessage] = useState(initialErrorMessage ?? "");
@@ -90,14 +90,14 @@ export function PairingRouteSurface({
   return (
     <StandalonePage>
       <StandalonePageHeader
-        title={currentTranslator()("shellDevice.pairEnvironment")}
-        description={describeAuthGate(auth.bootstrapMethods, currentTranslator())}
+        title={gt("Pair with this environment")}
+        description={describeAuthGate(auth.bootstrapMethods, messages)}
       />
 
       <form className="mt-6 space-y-4" onSubmit={(event) => void handleSubmit(event)}>
         <div className="space-y-2">
           <label className="text-sm font-medium" htmlFor="pairing-token">
-            {t("shellDevice.pairingTokenLabel")}
+            <T>Pairing token</T>
           </label>
           <Input
             id="pairing-token"
@@ -107,7 +107,7 @@ export function PairingRouteSurface({
             disabled={isSubmitting}
             nativeInput
             onChange={(event) => setCredential(event.currentTarget.value)}
-            placeholder={t("shellDevice.pairingTokenPlaceholder")}
+            placeholder={gt("Paste a one-time token or pairing secret")}
             spellCheck={false}
             value={credential}
           />
@@ -121,7 +121,7 @@ export function PairingRouteSurface({
 
         <div className="flex flex-wrap gap-2">
           <Button disabled={isSubmitting} size="sm" type="submit">
-            {isSubmitting ? t("shellDevice.pairingSubmitting") : t("common.continue")}
+            {isSubmitting ? gt("Pairing...") : gt("Continue")}
           </Button>
           <Button
             disabled={isSubmitting}
@@ -129,31 +129,31 @@ export function PairingRouteSurface({
             size="sm"
             variant="outline"
           >
-            {t("shellDevice.pairingReloadApp")}
+            <T>Reload app</T>
           </Button>
         </div>
       </form>
 
       <div className="mt-6 rounded-lg border border-border/70 bg-background/55 px-3 py-3 text-xs leading-relaxed text-muted-foreground">
-        {describeSupportedMethods(auth.bootstrapMethods, t)}
+        {describeSupportedMethods(auth.bootstrapMethods, messages)}
       </div>
     </StandalonePage>
   );
 }
 
 export function HostedPairingRouteSurface() {
-  const t = useT();
   const connectPairingEnvironment = useAtomCommand(connectPairing, {
     reportFailure: false,
   });
   const [request] = useState(readHostedPairingRequest);
+  const gt = useGT();
   const [status, setStatus] = useState<"pairing" | "paired" | "error">(
     request ? "pairing" : "error",
   );
-  const [message, setMessage] = useState(
+  const [message, setMessage] = useState(() =>
     request
-      ? t("shellDevice.pairingBackendConnecting")
-      : t("shellDevice.pairingMissingHostOrToken"),
+      ? m(msg("Connecting to this backend."))
+      : m(msg("This pairing link is missing its backend host or token.")),
   );
   const [canRetry, setCanRetry] = useState(false);
   const submitAttemptedRef = useRef(false);
@@ -162,20 +162,22 @@ export function HostedPairingRouteSurface() {
   const submitHostedPairingRequest = async () => {
     if (!request) {
       setStatus("error");
-      setMessage(currentTranslator()("shellDevice.pairingMissingHostOrToken"));
+      setMessage(gt("This pairing link is missing its backend host or token."));
       setCanRetry(false);
       return;
     }
 
     if (tokenSubmittedRef.current) {
       setStatus("error");
-      setMessage(currentTranslator()("shellDevice.pairingTokenAlreadySubmitted"));
+      setMessage(
+        gt("This one-time pairing token was already submitted. Request a new pairing link."),
+      );
       setCanRetry(false);
       return;
     }
 
     setStatus("pairing");
-    setMessage(currentTranslator()("shellDevice.pairingBackendConnecting"));
+    setMessage(gt("Connecting to this backend."));
     setCanRetry(false);
     tokenSubmittedRef.current = true;
 
@@ -186,9 +188,9 @@ export function HostedPairingRouteSurface() {
     if (result._tag === "Success") {
       setStatus("paired");
       setMessage(
-        currentTranslator()("shellDevice.pairingEnvironmentSaved", {
-          name: request.label || currentTranslator()("shellDevice.pairingEnvironmentFallbackName"),
-        }),
+        request.label
+          ? gt("{environment} is saved in this browser.", { environment: request.label })
+          : gt("The environment is saved in this browser."),
       );
       return;
     }
@@ -197,9 +199,10 @@ export function HostedPairingRouteSurface() {
     setStatus("error");
     setCanRetry(true);
     setMessage(
-      currentTranslator()("shellDevice.pairingRetryHint", {
-        error: errorMessageFromUnknown(squashAtomCommandFailure(result)),
-      }),
+      gt(
+        "{error} If the backend accepted this one-time token, request a new pairing link before retrying.",
+        { error: errorMessageFromUnknown(squashAtomCommandFailure(result)) },
+      ),
     );
   };
 
@@ -223,46 +226,49 @@ export function HostedPairingRouteSurface() {
       <StandalonePageHeader
         title={
           status === "paired"
-            ? t("shellDevice.pairingBackendPaired")
+            ? gt("Backend paired")
             : status === "error"
-              ? t("shellDevice.pairingFailed")
-              : t("shellDevice.pairingBackend")
+              ? gt("Pairing failed")
+              : gt("Pairing backend")
         }
         description={message}
       />
 
       {request ? (
         <div className="mt-5 rounded-lg border border-border/70 bg-background/55 px-3 py-3 text-xs leading-relaxed text-muted-foreground">
-          <Trans
-            k="shellDevice.pairingHostLine"
-            params={{ host: request.host }}
-            components={{
-              // oxlint-disable-next-line react/no-unstable-nested-components -- Trans invokes this render callback directly.
-              host: (children) => <span className="font-mono text-foreground/80">{children}</span>,
-            }}
-          />
+          <T>
+            Host:{" "}
+            <span className="font-mono text-foreground/80">
+              <Var>{request.host}</Var>
+            </span>
+          </T>
         </div>
       ) : null}
 
       {status === "error" ? (
         <Alert variant="error" className="mt-5">
-          <AlertDescription>{t("shellDevice.pairingHostedVerify")}</AlertDescription>
+          <AlertDescription>
+            <T>
+              Verify the backend is reachable from this browser, supports CORS for hosted clients,
+              and is served over HTTPS when opening this page from HTTPS.
+            </T>
+          </AlertDescription>
         </Alert>
       ) : null}
 
       <div className="mt-6 flex flex-wrap gap-2">
         {status === "pairing" ? (
           <Button disabled size="sm">
-            {t("shellDevice.pairingSubmitting")}
+            <T>Pairing...</T>
           </Button>
         ) : canRetry ? (
           <Button size="sm" onClick={() => void submitHostedPairingRequest()}>
-            {t("common.tryAgain")}
+            <T>Try again</T>
           </Button>
         ) : null}
         {status === "paired" ? (
           <Button size="sm" variant="outline" onClick={() => (window.location.href = "/")}>
-            {t("shellDevice.pairingOpenApp")}
+            <T>Open app</T>
           </Button>
         ) : null}
       </div>
@@ -279,28 +285,48 @@ function errorMessageFromUnknown(error: unknown): string {
     return error;
   }
 
-  return currentTranslator()("shellDevice.pairingAuthFailed");
+  return m(msg("Authentication failed."));
 }
 
-function describeAuthGate(bootstrapMethods: ReadonlyArray<string>, t: Translate): string {
+function describeAuthGate(
+  bootstrapMethods: ReadonlyArray<string>,
+  resolve: MessageResolver,
+): string {
   if (bootstrapMethods.includes("desktop-bootstrap")) {
-    return t("shellDevice.pairingGateTrusted");
+    return resolve(
+      msg("This environment expects a trusted pairing credential before the app can connect."),
+    );
   }
 
-  return t("shellDevice.pairingGateToken");
+  return resolve(msg("Enter a pairing token to start a session with this environment."));
 }
 
-function describeSupportedMethods(bootstrapMethods: ReadonlyArray<string>, t: Translate): string {
+function describeSupportedMethods(
+  bootstrapMethods: ReadonlyArray<string>,
+  resolve: MessageResolver,
+): string {
   if (
     bootstrapMethods.includes("desktop-bootstrap") &&
     bootstrapMethods.includes("one-time-token")
   ) {
-    return t("shellDevice.pairingMethodsBoth");
+    return resolve(
+      msg(
+        "Desktop-managed pairing and one-time pairing tokens are both accepted for this environment.",
+      ),
+    );
   }
 
   if (bootstrapMethods.includes("desktop-bootstrap")) {
-    return t("shellDevice.pairingMethodsDesktop");
+    return resolve(
+      msg(
+        "This environment is desktop-managed. Open it from the desktop app or paste a bootstrap credential if one was issued explicitly.",
+      ),
+    );
   }
 
-  return t("shellDevice.pairingMethodsToken");
+  return resolve(
+    msg(
+      "This environment accepts one-time pairing tokens. Pairing links can open this page directly, or you can paste the token here.",
+    ),
+  );
 }

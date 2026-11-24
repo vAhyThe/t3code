@@ -61,9 +61,10 @@ import * as Stream from "effect/Stream";
 import * as Schedule from "effect/Schedule";
 import * as Scope from "effect/Scope";
 import * as SynchronizedRef from "effect/SynchronizedRef";
+import { msg } from "gt-i18n";
 
 import * as DesktopEnvironment from "../app/DesktopEnvironment.ts";
-import { currentDesktopTranslator } from "../i18n/desktopTranslator.ts";
+import { m } from "../i18n/messages.ts";
 import * as DesktopRendererHistory from "../telemetry/DesktopRendererHistory.ts";
 import {
   MENU_ACTION_CHANNEL,
@@ -183,7 +184,7 @@ const buildPreviewPictureInPictureDataUrl = (): string => {
     </style>
   </head>
   <body>
-    <img id="preview-frame" alt="${currentDesktopTranslator()("desktop.livePreviewAlt")}">
+    <img id="preview-frame" alt="Live browser preview">
     <script>
       const frame = document.getElementById("preview-frame");
       window.previewPictureInPicture.onFrame((next) => {
@@ -3146,7 +3147,6 @@ const makeNativeOperations = Effect.fn("PreviewManager.makeOperations")(function
           },
           () => wc.getTitle().trim(),
         );
-        const t = currentDesktopTranslator();
         const pictureInPictureWindow = yield* attempt(
           {
             operation: "pictureInPicture.create",
@@ -3161,8 +3161,8 @@ const makeNativeOperations = Effect.fn("PreviewManager.makeOperations")(function
               minHeight: PICTURE_IN_PICTURE_MIN_HEIGHT,
               title:
                 title.length > 0
-                  ? t("desktop.previewWindowTitle", { title })
-                  : t("desktop.previewWindowUntitled"),
+                  ? m(msg("Preview · {title}"), { title })
+                  : m(msg("Browser preview")),
               show: false,
               alwaysOnTop: true,
               autoHideMenuBar: true,

@@ -1,17 +1,14 @@
 import type { DevicePlatformAvailability } from "@t3tools/contracts";
+import { useGT } from "gt-react";
 import { Check, Minus } from "lucide-react";
-import { useT } from "~/i18n/I18nProvider";
 import { Tooltip, TooltipTrigger, TooltipPopup } from "../ui/tooltip";
-
-const platformName = (platform: DevicePlatformAvailability["platform"]) =>
-  platform === "ios" ? "iOS" : "Android";
 
 export function DeviceHostAvailability({
   platforms,
 }: {
   platforms: ReadonlyArray<DevicePlatformAvailability>;
 }) {
-  const t = useT();
+  const gt = useGT();
   return (
     <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
       {platforms.map((platform) => (
@@ -19,17 +16,17 @@ export function DeviceHostAvailability({
           <TooltipTrigger render={<span tabIndex={0} className="inline-flex items-center gap-1" />}>
             {platform.available ? <Check className="size-3" /> : <Minus className="size-3" />}
             {platform.available
-              ? t("shellDevice.devicePlatformAvailable", {
-                  platform: platformName(platform.platform),
+              ? gt("{platform} available", {
+                  platform: platform.platform === "ios" ? "iOS" : "Android",
                 })
-              : t("shellDevice.devicePlatformUnavailable", {
-                  platform: platformName(platform.platform),
+              : gt("{platform} unavailable", {
+                  platform: platform.platform === "ios" ? "iOS" : "Android",
                 })}
           </TooltipTrigger>
           <TooltipPopup>
             {platform.reason ??
-              t("shellDevice.devicePlatformAvailable", {
-                platform: platformName(platform.platform),
+              gt("{platform} available", {
+                platform: platform.platform === "ios" ? "iOS" : "Android",
               })}
           </TooltipPopup>
         </Tooltip>

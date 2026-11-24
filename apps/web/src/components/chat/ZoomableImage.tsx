@@ -1,6 +1,5 @@
-import { useImperativeHandle, useRef, useState, type Ref } from "react";
-import { useT } from "~/i18n/I18nProvider";
-import { useSyncExternalStore } from "react";
+import { useGT } from "gt-react";
+import { useImperativeHandle, useRef, useState, useSyncExternalStore, type Ref } from "react";
 import { flushSync } from "react-dom";
 
 import {
@@ -53,7 +52,7 @@ export function ZoomableImage({
   onError: () => void;
   ref?: Ref<ZoomableImageHandle>;
 }) {
-  const t = useT();
+  const gt = useGT();
   const viewportRef = useRef<HTMLDivElement>(null);
   const [naturalSize, setNaturalSize] = useState({ width: 0, height: 0 });
   const viewerSize = useSyncExternalStore(subscribeViewerSize, getViewerSize);
@@ -162,8 +161,10 @@ export function ZoomableImage({
       <div
         ref={attachViewport}
         role="region"
-        aria-label={t("chat.zoomableImageLabel", { name })}
-        aria-description={t("shellRest.zoomableImagePinchHelp")}
+        aria-label={gt("{name}, zoomable image", { name })}
+        aria-description={gt(
+          "Click to zoom in or return to fit. Pinch or Ctrl+scroll to zoom, scroll or drag to pan. Use Enter to toggle zoom, plus or minus to zoom, and 0 to fit.",
+        )}
         tabIndex={0}
         className="max-w-[var(--media-width)] overflow-auto overscroll-contain rounded-lg bg-background shadow-2xl ring-1 ring-border/70 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring"
         style={{
@@ -257,7 +258,7 @@ export function ZoomableImage({
         />
       </div>
       <span className="sr-only" aria-live="polite">
-        {Math.round(zoom * 100)}% zoom
+        {gt("{percent}% zoom", { percent: Math.round(zoom * 100) })}
       </span>
     </div>
   );

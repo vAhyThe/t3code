@@ -1,9 +1,14 @@
+import { resolveLocale } from "@t3tools/client-runtime/locales";
 import { getTranslationsSnapshot } from "gt-react";
 
-import { updateClientSettings } from "../hooks/useSettings";
-import { localeStore } from "./I18nProvider";
+import {
+  getClientSettings,
+  subscribeClientSettings,
+  updateClientSettings,
+} from "../hooks/useSettings";
 import { initializeI18n } from "./initializeI18n";
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "./locales";
+import { setActiveLocale } from "./messages";
 
 type LocaleTranslations = Awaited<ReturnType<typeof getTranslationsSnapshot>>;
 
@@ -42,15 +47,19 @@ function activateLocale(locale: string): void {
     return;
   }
   snapshot = { locale, translations: { ...loadedTranslations } };
+  setActiveLocale(locale);
   document.documentElement.lang = locale;
   for (const listener of listeners) listener();
 }
 
 function applyLanguageSetting(): void {
-  // Czech fork: the interface language (system, Czech or English) drives GT as well, so one picker
-  // sets every string. Upstream's own language setting is not shown.
-  const locale = localeStore.getLocale();
-  requestedLocale = SUPPORTED_LOCALES.includes(locale) ? locale : DEFAULT_LOCALE;
+  // Not desktopBridge.getSystemLocale(): that is the regional/time locale, not the UI language.
+  requestedLocale = resolveLocale(
+    getClientSettings().language,
+    navigator.languages,
+    SUPPORTED_LOCALES,
+    DEFAULT_LOCALE,
+  );
   void whenLocaleReady();
 }
 
@@ -61,7 +70,7 @@ export function persistGTLocale(locale: string): void {
 
 export function startI18n(): void {
   initializeI18n(persistGTLocale);
-  localeStore.subscribe(applyLanguageSetting);
+  subscribeClientSettings(applyLanguageSetting);
   applyLanguageSetting();
 }
 

@@ -1,9 +1,8 @@
-import { currentTranslator } from "~/i18n/I18nProvider";
-import type { Translate } from "@t3tools/client-runtime/i18n";
 import type { DeviceHubAccess } from "@t3tools/client-runtime/state/deviceHubAccess";
 import type { DevicePermission, DeviceSummary, DeviceTextSize } from "@t3tools/contracts";
 import { ChevronDown, X } from "lucide-react";
 import { useAtomValue } from "@effect/atom-react";
+import { msg, T, useGT, useMessages } from "gt-react";
 import { useState } from "react";
 
 import { Button } from "~/components/ui/button";
@@ -19,70 +18,67 @@ import {
 import { Spinner } from "~/components/ui/spinner";
 import { Switch } from "~/components/ui/switch";
 import { Toggle, ToggleGroup } from "~/components/ui/toggle-group";
-import { useT } from "~/i18n/I18nProvider";
 import { cn } from "~/lib/utils";
 import type { DeviceControls } from "./useDeviceControls";
 import { deviceEventLogAtom } from "./deviceHubAtoms";
 
-const textSizeOptions = (t: Translate): ReadonlyArray<{ value: DeviceTextSize; label: string }> => [
-  { value: "small", label: t("shellDevice.deviceTextSizeSmall") },
-  { value: "default", label: t("shellDevice.deviceTextSizeDefault") },
-  { value: "large", label: t("shellDevice.deviceTextSizeLarge") },
-  { value: "extra-large", label: t("shellDevice.deviceTextSizeExtraLarge") },
+const TEXT_SIZES: ReadonlyArray<{ value: DeviceTextSize; label: string }> = [
+  { value: "small", label: msg("Small") },
+  { value: "default", label: msg("Default") },
+  { value: "large", label: msg("Large") },
+  { value: "extra-large", label: msg("Extra large") },
 ];
 
-const colorFilterOptions = (t: Translate) =>
-  [
-    { value: "none", label: t("shellDevice.deviceColorFilterNone") },
-    { value: "grayscale", label: t("shellDevice.deviceColorFilterGrayscale") },
-    { value: "red-green", label: t("shellDevice.deviceColorFilterProtanopia") },
-    { value: "green-red", label: t("shellDevice.deviceColorFilterDeuteranopia") },
-    { value: "blue-yellow", label: t("shellDevice.deviceColorFilterTritanopia") },
-  ] as const;
+const COLOR_FILTERS = [
+  { value: "none", label: msg("None") },
+  { value: "grayscale", label: msg("Grayscale") },
+  { value: "red-green", label: msg("Red / green (protanopia)") },
+  { value: "green-red", label: msg("Green / red (deuteranopia)") },
+  { value: "blue-yellow", label: msg("Blue / yellow (tritanopia)") },
+] as const;
 
-const orientationOptions = (t: Translate) =>
-  [
-    { value: "portrait", label: t("shellDevice.deviceOrientationPortrait") },
-    { value: "landscape_left", label: t("shellDevice.deviceOrientationLandscapeLeft") },
-    { value: "portrait_upside_down", label: t("shellDevice.deviceOrientationUpsideDown") },
-    { value: "landscape_right", label: t("shellDevice.deviceOrientationLandscapeRight") },
-  ] as const;
+const ORIENTATIONS = [
+  { value: "portrait", label: msg("Portrait") },
+  { value: "landscape_left", label: msg("Landscape left") },
+  { value: "portrait_upside_down", label: msg("Upside down") },
+  { value: "landscape_right", label: msg("Landscape right") },
+] as const;
 
-const iosPermissionOptions = (
-  t: Translate,
-): ReadonlyArray<{ value: DevicePermission; label: string }> => [
-  { value: "camera", label: t("shellDevice.devicePermCamera") },
-  { value: "microphone", label: t("shellDevice.devicePermMicrophone") },
-  { value: "photos", label: t("shellDevice.devicePermPhotos") },
-  { value: "contacts", label: t("shellDevice.devicePermContacts") },
-  { value: "calendar", label: t("shellDevice.devicePermCalendar") },
-  { value: "reminders", label: t("shellDevice.devicePermReminders") },
-  { value: "location", label: t("shellDevice.deviceLocation") },
-  { value: "notifications", label: t("shellDevice.devicePermNotifications") },
-  { value: "motion", label: t("shellDevice.devicePermMotion") },
-  { value: "media-library", label: t("shellDevice.devicePermMediaLibrary") },
-  { value: "faceid", label: t("shellDevice.devicePermFaceId") },
+const IOS_PERMISSIONS: ReadonlyArray<{ value: DevicePermission; label: string }> = [
+  { value: "camera", label: msg("Camera") },
+  { value: "microphone", label: msg("Microphone") },
+  { value: "photos", label: msg("Photos") },
+  { value: "contacts", label: msg("Contacts") },
+  { value: "calendar", label: msg("Calendar") },
+  { value: "reminders", label: msg("Reminders") },
+  { value: "location", label: msg("Location") },
+  { value: "notifications", label: msg("Notifications") },
+  { value: "motion", label: msg("Motion") },
+  { value: "media-library", label: msg("Media library") },
+  { value: "faceid", label: msg("Face ID") },
 ];
 
-const androidPermissionOptions = (
-  t: Translate,
-): ReadonlyArray<{ value: DevicePermission; label: string }> => [
-  { value: "camera", label: t("shellDevice.devicePermCamera") },
-  { value: "microphone", label: t("shellDevice.devicePermMicrophone") },
-  { value: "photos", label: t("shellDevice.devicePermPhotos") },
-  { value: "contacts", label: t("shellDevice.devicePermContacts") },
-  { value: "calendar", label: t("shellDevice.devicePermCalendar") },
-  { value: "location", label: t("shellDevice.deviceLocation") },
-  { value: "notifications", label: t("shellDevice.devicePermNotifications") },
-  { value: "motion", label: t("shellDevice.devicePermPhysicalActivity") },
+const ANDROID_PERMISSIONS: ReadonlyArray<{ value: DevicePermission; label: string }> = [
+  { value: "camera", label: msg("Camera") },
+  { value: "microphone", label: msg("Microphone") },
+  { value: "photos", label: msg("Photos") },
+  { value: "contacts", label: msg("Contacts") },
+  { value: "calendar", label: msg("Calendar") },
+  { value: "location", label: msg("Location") },
+  { value: "notifications", label: msg("Notifications") },
+  { value: "motion", label: msg("Physical activity") },
 ];
 
 const LOCATION_PRESETS = [
-  { label: "San Francisco", latitude: 37.7749, longitude: -122.4194 }, // i18n-ignore: place name is the preset id
-  { label: "New York", latitude: 40.7128, longitude: -74.006 }, // i18n-ignore: place name is the preset id
-  { label: "London", latitude: 51.5074, longitude: -0.1278 }, // i18n-ignore: place name is the preset id
-  { label: "Stockholm", latitude: 59.3293, longitude: 18.0686 }, // i18n-ignore: place name is the preset id
-  { label: "Tokyo", latitude: 35.6762, longitude: 139.6503 }, // i18n-ignore: place name is the preset id
+  {
+    label: msg("San Francisco", { $context: "city name" }),
+    latitude: 37.7749,
+    longitude: -122.4194,
+  },
+  { label: msg("New York", { $context: "city name" }), latitude: 40.7128, longitude: -74.006 },
+  { label: msg("London", { $context: "city name" }), latitude: 51.5074, longitude: -0.1278 },
+  { label: msg("Stockholm", { $context: "city name" }), latitude: 59.3293, longitude: 18.0686 },
+  { label: msg("Tokyo", { $context: "city name" }), latitude: 35.6762, longitude: 139.6503 },
 ] as const;
 
 export function DeviceToolsPanel(props: {
@@ -98,20 +94,22 @@ export function DeviceToolsPanel(props: {
   const { device, controls } = props;
   const { detail, pending, error, foregroundApp, disabled, act } = controls;
   const settings = detail?.settings;
-  const t = useT();
   const isIos = device.platform === "ios";
+  const gt = useGT();
 
   return (
     <div
       className={cn("flex min-h-0 flex-col border-border bg-background text-sm", props.className)}
     >
       <div className="flex h-9 shrink-0 items-center gap-2 border-b px-3">
-        <span className="font-medium">{t("shellDevice.deviceToolsHeading")}</span>
+        <span className="font-medium">
+          <T>Tools</T>
+        </span>
         {pending ? <Spinner size="sm" /> : null}
         <Button
           size="icon-xs"
           variant="ghost-muted"
-          aria-label={t("shellDevice.deviceCloseTools")}
+          aria-label={gt("Close tools")}
           className="ml-auto"
           onClick={props.onClose}
         >
@@ -124,20 +122,20 @@ export function DeviceToolsPanel(props: {
         ) : null}
         {detail === null && !error ? (
           <div className="flex items-center gap-2 px-3 py-3 text-xs text-muted-foreground">
-            <Spinner size="sm" /> {t("shellDevice.deviceReadingSettings")}
+            <Spinner size="sm" /> <T>Reading device settings…</T>
           </div>
         ) : null}
 
         {props.hostDiagnostics ? (
-          <Section title={t("shellDevice.deviceHostDiagnostics")}>
+          <Section title={gt("Host diagnostics")}>
             <p className="whitespace-pre-line text-xs text-muted-foreground">
               {props.hostDiagnostics}
             </p>
           </Section>
         ) : null}
 
-        <Section title={currentTranslator()("chat.skillSourceApp")}>
-          <Row label={currentTranslator()("shellDevice.deviceForeground")}>
+        <Section title={gt("App", { $context: "section heading for the foreground app" })}>
+          <Row label={gt("Foreground", { $context: "the app currently in the foreground" })}>
             <span className="truncate font-mono text-xs">{foregroundApp?.id ?? "-"}</span>
           </Row>
           {foregroundApp ? (
@@ -148,7 +146,7 @@ export function DeviceToolsPanel(props: {
                 disabled={disabled}
                 onClick={() => void act({ type: "terminateApp", appId: foregroundApp.id })}
               >
-                {t("shellDevice.deviceTerminate")}
+                <T>Terminate</T>
               </Button>
               <Button
                 size="xs"
@@ -156,36 +154,28 @@ export function DeviceToolsPanel(props: {
                 disabled={disabled}
                 onClick={() => void act({ type: "launchApp", appId: foregroundApp.id })}
               >
-                {t("shellDevice.deviceRelaunch")}
+                <T>Relaunch</T>
               </Button>
             </div>
           ) : null}
           <SubmitRow
-            placeholder={t("shellDevice.deviceOpenUrlPlaceholder")}
-            action={t("shellDevice.deviceOpen")}
+            placeholder={gt("https://… or myapp://")}
+            action={gt("Open", { $context: "verb, opens a URL" })}
             disabled={disabled}
             onSubmit={(url) => act({ type: "openUrl", url })}
           />
           <SubmitRow
-            placeholder={
-              isIos
-                ? t("shellDevice.deviceBundleIdPlaceholder")
-                : t("shellDevice.devicePackageNamePlaceholder")
-            }
-            action={t("shellDevice.deviceLaunch")}
+            placeholder={isIos ? gt("Bundle ID to launch") : gt("Package name to launch")}
+            action={gt("Launch", { $context: "verb, launches an app" })}
             disabled={disabled}
             onSubmit={(appId) => act({ type: "launchApp", appId })}
           />
         </Section>
 
-        <Section
-          title={
-            isIos ? t("shellDevice.deviceSimulatorSection") : t("shellDevice.deviceEmulatorSection")
-          }
-        >
-          <Row label={t("shellDevice.deviceAppearance")}>
+        <Section title={isIos ? gt("Simulator") : gt("Emulator")}>
+          <Row label={gt("Appearance")}>
             <ToggleGroup
-              aria-label={t("shellDevice.deviceAppearance")}
+              aria-label={gt("Appearance")}
               value={settings?.appearance ? [settings.appearance] : []}
               disabled={disabled}
               onValueChange={(value) => {
@@ -194,24 +184,28 @@ export function DeviceToolsPanel(props: {
                   void act({ type: "setAppearance", value: next });
               }}
             >
-              <Toggle value="light">{t("shellDevice.deviceAppearanceLight")}</Toggle>
-              <Toggle value="dark">{t("shellDevice.deviceAppearanceDark")}</Toggle>
+              <Toggle value="light">
+                <T context="appearance mode">Light</T>
+              </Toggle>
+              <Toggle value="dark">
+                <T context="appearance mode">Dark</T>
+              </Toggle>
             </ToggleGroup>
           </Row>
-          <Row label={t("shellDevice.deviceTextSize")}>
+          <Row label={gt("Text size")}>
             <ChoiceSelect
-              ariaLabel={t("shellDevice.deviceTextSize")}
+              ariaLabel={gt("Text size")}
               value={settings?.textSize ?? null}
-              options={textSizeOptions(t)}
+              options={TEXT_SIZES}
               disabled={disabled}
               onChange={(value) => act({ type: "setTextSize", value })}
             />
           </Row>
           {isIos ? (
             <>
-              <Row label={t("shellDevice.deviceLiquidGlass")}>
+              <Row label="Liquid Glass">
                 <ToggleGroup
-                  aria-label={t("shellDevice.deviceLiquidGlass")}
+                  aria-label="Liquid Glass"
                   value={settings?.liquidGlass ? [settings.liquidGlass] : []}
                   disabled={disabled || settings?.liquidGlass === undefined}
                   onValueChange={(value) => {
@@ -221,34 +215,38 @@ export function DeviceToolsPanel(props: {
                     }
                   }}
                 >
-                  <Toggle value="clear">{t("shellDevice.deviceLiquidGlassClear")}</Toggle>
-                  <Toggle value="tinted">{t("shellDevice.deviceLiquidGlassTinted")}</Toggle>
+                  <Toggle value="clear">
+                    <T context="Liquid Glass style">Clear</T>
+                  </Toggle>
+                  <Toggle value="tinted">
+                    <T context="Liquid Glass style">Tinted</T>
+                  </Toggle>
                 </ToggleGroup>
               </Row>
-              <Row label={t("shellDevice.deviceColorFilter")}>
+              <Row label={gt("Color filter")}>
                 <ChoiceSelect
-                  ariaLabel={t("shellDevice.deviceColorFilter")}
+                  ariaLabel={gt("Color filter")}
                   value={settings?.colorFilter ?? null}
-                  options={colorFilterOptions(t)}
+                  options={COLOR_FILTERS}
                   disabled={disabled}
                   onChange={(value) => act({ type: "setColorFilter", value })}
                 />
               </Row>
             </>
           ) : (
-            <Row label={t("shellDevice.deviceOrientation")}>
+            <Row label={gt("Orientation")}>
               <ChoiceSelect
-                ariaLabel={t("shellDevice.deviceOrientation")}
+                ariaLabel={gt("Orientation")}
                 value={null}
-                placeholder={t("shellDevice.deviceRotateTo")}
-                options={orientationOptions(t)}
+                placeholder={gt("Rotate to…")}
+                options={ORIENTATIONS}
                 disabled={disabled}
                 onChange={(value) => act({ type: "setOrientation", value })}
               />
             </Row>
           )}
           <SwitchRow
-            label={t("shellDevice.deviceReduceMotion")}
+            label={gt("Reduce Motion")}
             checked={settings?.reduceMotion}
             disabled={disabled}
             onChange={(value) => act({ type: "setToggle", setting: "reduceMotion", value })}
@@ -256,13 +254,13 @@ export function DeviceToolsPanel(props: {
           {isIos ? (
             <>
               <SwitchRow
-                label={t("shellDevice.deviceIncreaseContrast")}
+                label={gt("Increase Contrast")}
                 checked={settings?.increaseContrast}
                 disabled={disabled}
                 onChange={(value) => act({ type: "setToggle", setting: "increaseContrast", value })}
               />
               <SwitchRow
-                label={t("shellDevice.deviceReduceTransparency")}
+                label={gt("Reduce Transparency")}
                 checked={settings?.reduceTransparency}
                 disabled={disabled}
                 onChange={(value) =>
@@ -270,13 +268,13 @@ export function DeviceToolsPanel(props: {
                 }
               />
               <SwitchRow
-                label={t("shellDevice.deviceShowBorders")}
+                label={gt("Show Borders")}
                 checked={settings?.showBorders}
                 disabled={disabled}
                 onChange={(value) => act({ type: "setToggle", setting: "showBorders", value })}
               />
               <SwitchRow
-                label={t("shellDevice.deviceVoiceOver")}
+                label="VoiceOver"
                 checked={settings?.voiceOver}
                 disabled={disabled}
                 onChange={(value) => act({ type: "setToggle", setting: "voiceOver", value })}
@@ -284,7 +282,7 @@ export function DeviceToolsPanel(props: {
             </>
           ) : (
             <SwitchRow
-              label={t("shellDevice.deviceNetwork")}
+              label={gt("Network")}
               checked={settings?.networkEnabled}
               disabled={disabled}
               onChange={(value) => act({ type: "setToggle", setting: "networkEnabled", value })}
@@ -292,9 +290,9 @@ export function DeviceToolsPanel(props: {
           )}
         </Section>
 
-        <Section title={t("shellDevice.deviceAccessibility")}>
+        <Section title={gt("Accessibility")}>
           <SwitchRow
-            label={t("shellDevice.deviceOverlayElementFrames")}
+            label={gt("Overlay element frames")}
             checked={props.axOverlay}
             disabled={props.access === null}
             onChange={(value) => {
@@ -312,7 +310,7 @@ export function DeviceToolsPanel(props: {
         />
 
         <PermissionsSection
-          permissions={isIos ? iosPermissionOptions(t) : androidPermissionOptions(t)}
+          permissions={isIos ? IOS_PERMISSIONS : ANDROID_PERMISSIONS}
           canReset={isIos}
           defaultAppId={foregroundApp?.id ?? ""}
           disabled={disabled}
@@ -322,10 +320,10 @@ export function DeviceToolsPanel(props: {
         />
 
         {isIos ? (
-          <Section title={t("shellDevice.devicePushNotification")}>
+          <Section title={gt("Push notification")}>
             <SubmitRow
-              placeholder={t("shellDevice.devicePushAlertText")}
-              action={t("shellDevice.deviceSend")}
+              placeholder={gt("Alert text")}
+              action={gt("Send", { $context: "verb, sends a push notification" })}
               disabled={disabled || !foregroundApp}
               onSubmit={(payload) =>
                 foregroundApp
@@ -334,7 +332,9 @@ export function DeviceToolsPanel(props: {
               }
             />
             {!foregroundApp ? (
-              <p className="text-xs text-muted-foreground">{t("shellDevice.deviceOpenAppFirst")}</p>
+              <p className="text-xs text-muted-foreground">
+                <T>Open an app first.</T>
+              </p>
             ) : null}
           </Section>
         ) : null}
@@ -390,7 +390,8 @@ function ChoiceSelect<V extends string>(props: {
   readonly placeholder?: string;
   readonly onChange: (value: V) => Promise<unknown>;
 }) {
-  const t = useT();
+  const gt = useGT();
+  const m = useMessages();
   const current = props.options.find((option) => option.value === props.value);
   return (
     <Select
@@ -403,18 +404,16 @@ function ChoiceSelect<V extends string>(props: {
       <SelectTrigger size="xs" className="w-40" aria-label={props.ariaLabel}>
         <SelectValue>
           {current ? (
-            current.label
+            m(current.label)
           ) : (
-            <span className="text-muted-foreground">
-              {props.placeholder ?? t("shellDevice.deviceUnknown")}
-            </span>
+            <span className="text-muted-foreground">{props.placeholder ?? gt("Unknown")}</span>
           )}
         </SelectValue>
       </SelectTrigger>
       <SelectPopup align="end" alignItemWithTrigger={false}>
         {props.options.map((option) => (
           <SelectItem key={option.value} value={option.value}>
-            {option.label}
+            {m(option.label)}
           </SelectItem>
         ))}
       </SelectPopup>
@@ -471,7 +470,8 @@ function LocationSection(props: {
   readonly onSet: (latitude: number, longitude: number) => Promise<unknown>;
   readonly onClear: () => Promise<unknown>;
 }) {
-  const t = useT();
+  const gt = useGT();
+  const m = useMessages();
   const [latitude, setLatitude] = useState("");
   const [longitude, setLongitude] = useState("");
   const parsed = { latitude: Number(latitude), longitude: Number(longitude) };
@@ -481,13 +481,13 @@ function LocationSection(props: {
     Math.abs(parsed.latitude) <= 90 &&
     Math.abs(parsed.longitude) <= 180;
   return (
-    <Section title={t("shellDevice.deviceLocation")}>
+    <Section title={gt("Location")}>
       <div className="flex gap-1.5">
         <Input
           size="compact"
           font="mono"
           className="min-w-0 flex-1"
-          placeholder={t("shellDevice.deviceLatitude")}
+          placeholder={gt("Latitude")}
           inputMode="decimal"
           value={latitude}
           disabled={props.disabled}
@@ -497,7 +497,7 @@ function LocationSection(props: {
           size="compact"
           font="mono"
           className="min-w-0 flex-1"
-          placeholder={t("shellDevice.deviceLongitude")}
+          placeholder={gt("Longitude")}
           inputMode="decimal"
           value={longitude}
           disabled={props.disabled}
@@ -516,21 +516,17 @@ function LocationSection(props: {
             void props.onSet(preset.latitude, preset.longitude);
           }}
         >
-          <SelectTrigger
-            size="xs"
-            className="w-32"
-            aria-label={t("shellDevice.deviceLocationPreset")}
-          >
+          <SelectTrigger size="xs" className="w-32" aria-label={gt("Location preset")}>
             <SelectValue>
               <span className="text-muted-foreground">
-                {t("shellDevice.devicePresetPlaceholder")}
+                <T>Preset…</T>
               </span>
             </SelectValue>
           </SelectTrigger>
           <SelectPopup align="start" alignItemWithTrigger={false}>
             {LOCATION_PRESETS.map((preset) => (
               <SelectItem key={preset.label} value={preset.label}>
-                {preset.label}
+                {m(preset.label)}
               </SelectItem>
             ))}
           </SelectPopup>
@@ -541,7 +537,7 @@ function LocationSection(props: {
           disabled={props.disabled || !valid}
           onClick={() => void props.onSet(parsed.latitude, parsed.longitude)}
         >
-          {t("shellDevice.deviceSet")}
+          <T context="verb, applies the location">Set</T>
         </Button>
         {props.canClear ? (
           <Button
@@ -554,7 +550,7 @@ function LocationSection(props: {
               void props.onClear();
             }}
           >
-            {t("shellDevice.deviceClear")}
+            <T context="verb, clears the location">Clear</T>
           </Button>
         ) : null}
       </div>
@@ -573,25 +569,25 @@ function PermissionsSection(props: {
     decision: "grant" | "revoke" | "reset",
   ) => Promise<unknown>;
 }) {
-  const t = useT();
+  const gt = useGT();
   const [appId, setAppId] = useState("");
   const [permission, setPermission] = useState<DevicePermission>("camera");
   const resolvedAppId = appId.trim() || props.defaultAppId;
   const decide = (decision: "grant" | "revoke" | "reset") =>
     void props.onDecide(resolvedAppId, permission, decision);
   return (
-    <Section title={t("shellDevice.devicePermissions")}>
+    <Section title={gt("Permissions")}>
       <Input
         size="compact"
         font="mono"
-        placeholder={props.defaultAppId || t("shellDevice.deviceAppId")}
+        placeholder={props.defaultAppId || gt("App ID")}
         value={appId}
         disabled={props.disabled}
         onChange={(event) => setAppId(event.target.value)}
       />
       <div className="flex flex-wrap items-center gap-1.5">
         <ChoiceSelect
-          ariaLabel={t("shellDevice.devicePermission")}
+          ariaLabel={gt("Permission")}
           value={permission}
           options={props.permissions}
           disabled={props.disabled}
@@ -606,7 +602,7 @@ function PermissionsSection(props: {
           disabled={props.disabled || !resolvedAppId}
           onClick={() => decide("grant")}
         >
-          {t("shellDevice.deviceGrant")}
+          <T>Grant</T>
         </Button>
         <Button
           size="xs"
@@ -614,7 +610,7 @@ function PermissionsSection(props: {
           disabled={props.disabled || !resolvedAppId}
           onClick={() => decide("revoke")}
         >
-          {t("shellDevice.deviceRevoke")}
+          <T>Revoke</T>
         </Button>
         {props.canReset ? (
           <Button
@@ -623,7 +619,7 @@ function PermissionsSection(props: {
             disabled={props.disabled || !resolvedAppId}
             onClick={() => decide("reset")}
           >
-            {t("shellDevice.deviceReset")}
+            <T context="verb, resets the permission">Reset</T>
           </Button>
         ) : null}
       </div>
@@ -635,13 +631,12 @@ function EventLogSection(props: {
   readonly access: DeviceHubAccess;
   readonly device: DeviceSummary;
 }) {
-  const t = useT();
   const [open, setOpen] = useState(false);
 
   return (
     <Collapsible open={open} onOpenChange={setOpen}>
       <CollapsibleTrigger className="flex w-full items-center gap-1.5 border-b px-3 py-2.5 text-left text-xs font-medium text-muted-foreground">
-        {t("shellDevice.deviceEventLog")}
+        <T>Event log</T>
         <ChevronDown
           className={cn("ml-auto size-3.5 transition-transform", open && "rotate-180")}
         />
@@ -669,7 +664,7 @@ function EventLogEntries(props: {
     <ol className="max-h-64 overflow-y-auto px-3 py-2 font-mono text-2xs leading-relaxed">
       {entries.length === 0 ? (
         <li className="text-muted-foreground">
-          {currentTranslator()("shellDevice.deviceNoEvents")}
+          <T>No events yet.</T>
         </li>
       ) : (
         entries.map((entry) => (

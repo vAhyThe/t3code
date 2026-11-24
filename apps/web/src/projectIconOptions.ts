@@ -1,6 +1,10 @@
-import { currentTranslator } from "~/i18n/I18nProvider";
+import { ProjectMonogramText } from "@t3tools/contracts";
+import * as Schema from "effect/Schema";
+import { msg } from "gt-react";
 import { lucideIconNames } from "./lib/lucideIconByName";
 export { PROJECT_ICON_COLORS, projectIconColorClassName } from "./projectIconColors";
+
+const isProjectMonogramText = Schema.is(ProjectMonogramText);
 
 const POPULAR_PROJECT_ICONS: ReadonlyArray<string> = [
   "folder-code",
@@ -30,192 +34,49 @@ const POPULAR_PROJECT_ICONS: ReadonlyArray<string> = [
 ];
 
 export const PROJECT_EMOJIS: ReadonlyArray<{ readonly emoji: string; readonly label: string }> = [
-  {
-    emoji: "💻",
-    get label() {
-      return currentTranslator()("shellRest.iconLabelComputer");
-    },
-  },
-  {
-    emoji: "🛠️",
-    get label() {
-      return currentTranslator()("shellRest.iconLabelTools");
-    },
-  },
-  {
-    emoji: "🚀",
-    get label() {
-      return currentTranslator()("shellRest.iconLabelRocket");
-    },
-  },
-  {
-    emoji: "🤖",
-    get label() {
-      return currentTranslator()("shellRest.iconLabelRobot");
-    },
-  },
-  {
-    emoji: "✨",
-    get label() {
-      return currentTranslator()("shellRest.iconLabelSparkles");
-    },
-  },
-  {
-    emoji: "⚡",
-    get label() {
-      return currentTranslator()("shellRest.iconLabelLightning");
-    },
-  },
-  {
-    emoji: "🌐",
-    get label() {
-      return currentTranslator()("shellRest.iconLabelWeb");
-    },
-  },
-  {
-    emoji: "📱",
-    get label() {
-      return currentTranslator()("shellRest.iconLabelMobile");
-    },
-  },
-  {
-    emoji: "🖥️",
-    get label() {
-      return currentTranslator()("shellRest.iconLabelDesktop");
-    },
-  },
-  {
-    emoji: "⌨️",
-    get label() {
-      return currentTranslator()("shellRest.iconLabelKeyboard");
-    },
-  },
-  {
-    emoji: "⚙️",
-    get label() {
-      return currentTranslator()("shellRest.iconLabelGear");
-    },
-  },
-  {
-    emoji: "🗄️",
-    get label() {
-      return currentTranslator()("shellRest.iconLabelDatabase");
-    },
-  },
-  {
-    emoji: "☁️",
-    get label() {
-      return currentTranslator()("shellRest.iconLabelCloud");
-    },
-  },
-  {
-    emoji: "📦",
-    get label() {
-      return currentTranslator()("shellRest.iconLabelPackage");
-    },
-  },
-  {
-    emoji: "📚",
-    get label() {
-      return currentTranslator()("shellRest.iconLabelBooks");
-    },
-  },
-  {
-    emoji: "🧪",
-    get label() {
-      return currentTranslator()("shellRest.iconLabelTestTube");
-    },
-  },
-  {
-    emoji: "🔒",
-    get label() {
-      return currentTranslator()("shellRest.iconLabelLock");
-    },
-  },
-  {
-    emoji: "🎮",
-    get label() {
-      return currentTranslator()("shellRest.iconLabelGame");
-    },
-  },
-  {
-    emoji: "🎵",
-    get label() {
-      return currentTranslator()("shellRest.iconLabelMusic");
-    },
-  },
-  {
-    emoji: "🎬",
-    get label() {
-      return currentTranslator()("shellRest.iconLabelMovie");
-    },
-  },
-  {
-    emoji: "🖼️",
-    get label() {
-      return currentTranslator()("shellRest.iconLabelPicture");
-    },
-  },
-  {
-    emoji: "🛍️",
-    get label() {
-      return currentTranslator()("shellRest.iconLabelShopping");
-    },
-  },
-  {
-    emoji: "🔥",
-    get label() {
-      return currentTranslator()("shellRest.iconLabelFire");
-    },
-  },
-  {
-    emoji: "💡",
-    get label() {
-      return currentTranslator()("shellRest.iconLabelIdea");
-    },
-  },
-  {
-    emoji: "🧩",
-    get label() {
-      return currentTranslator()("shellRest.iconLabelPuzzle");
-    },
-  },
-  {
-    emoji: "📊",
-    get label() {
-      return currentTranslator()("shellRest.iconLabelChart");
-    },
-  },
-  {
-    emoji: "🧠",
-    get label() {
-      return currentTranslator()("shellRest.iconLabelBrain");
-    },
-  },
-  {
-    emoji: "🦄",
-    get label() {
-      return currentTranslator()("shellRest.iconLabelUnicorn");
-    },
-  },
-  {
-    emoji: "🐙",
-    get label() {
-      return currentTranslator()("shellRest.iconLabelOctopus");
-    },
-  },
-  {
-    emoji: "🌱",
-    get label() {
-      return currentTranslator()("shellRest.iconLabelSeedling");
-    },
-  },
+  { emoji: "💻", label: msg("Computer", { $context: "emoji name, project icon" }) },
+  { emoji: "🛠️", label: msg("Tools", { $context: "emoji name, project icon" }) },
+  { emoji: "🚀", label: msg("Rocket", { $context: "emoji name, project icon" }) },
+  { emoji: "🤖", label: msg("Robot", { $context: "emoji name, project icon" }) },
+  { emoji: "✨", label: msg("Sparkles", { $context: "emoji name, project icon" }) },
+  { emoji: "⚡", label: msg("Lightning", { $context: "emoji name, project icon" }) },
+  { emoji: "🌐", label: msg("Web", { $context: "emoji name, project icon" }) },
+  { emoji: "📱", label: msg("Mobile", { $context: "emoji name, project icon" }) },
+  { emoji: "🖥️", label: msg("Desktop", { $context: "emoji name, project icon" }) },
+  { emoji: "⌨️", label: msg("Keyboard", { $context: "emoji name, project icon" }) },
+  { emoji: "⚙️", label: msg("Gear", { $context: "emoji name, project icon" }) },
+  { emoji: "🗄️", label: msg("Database", { $context: "emoji name, project icon" }) },
+  { emoji: "☁️", label: msg("Cloud", { $context: "emoji name, project icon" }) },
+  { emoji: "📦", label: msg("Package", { $context: "emoji name, project icon" }) },
+  { emoji: "📚", label: msg("Books", { $context: "emoji name, project icon" }) },
+  { emoji: "🧪", label: msg("Test tube", { $context: "emoji name, project icon" }) },
+  { emoji: "🔒", label: msg("Lock", { $context: "emoji name, project icon" }) },
+  { emoji: "🎮", label: msg("Game", { $context: "emoji name, project icon" }) },
+  { emoji: "🎵", label: msg("Music", { $context: "emoji name, project icon" }) },
+  { emoji: "🎬", label: msg("Movie", { $context: "emoji name, project icon" }) },
+  { emoji: "🖼️", label: msg("Picture", { $context: "emoji name, project icon" }) },
+  { emoji: "🛍️", label: msg("Shopping", { $context: "emoji name, project icon" }) },
+  { emoji: "🔥", label: msg("Fire", { $context: "emoji name, project icon" }) },
+  { emoji: "💡", label: msg("Idea", { $context: "emoji name, project icon" }) },
+  { emoji: "🧩", label: msg("Puzzle", { $context: "emoji name, project icon" }) },
+  { emoji: "📊", label: msg("Chart", { $context: "emoji name, project icon" }) },
+  { emoji: "🧠", label: msg("Brain", { $context: "emoji name, project icon" }) },
+  { emoji: "🦄", label: msg("Unicorn", { $context: "emoji name, project icon" }) },
+  { emoji: "🐙", label: msg("Octopus", { $context: "emoji name, project icon" }) },
+  { emoji: "🌱", label: msg("Seedling", { $context: "emoji name, project icon" }) },
 ];
 
 export function filterProjectIconNames(query: string): ReadonlyArray<string> {
   const normalized = query.trim().toLowerCase().replaceAll(/\s+/g, "-");
   if (!normalized) return POPULAR_PROJECT_ICONS;
   return lucideIconNames.filter((name) => name.includes(normalized)).slice(0, 60);
+}
+
+// The server also rejects monograms longer than two graphemes (ProjectCommands.ts).
+export function isValidProjectMonogram(text: string): boolean {
+  if (!isProjectMonogramText(text)) return false;
+  const segments = new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text);
+  return Array.from(segments).length <= 2;
 }
 
 export function firstEmoji(value: string): string | null {

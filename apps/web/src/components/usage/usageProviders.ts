@@ -1,4 +1,3 @@
-import { currentTranslator } from "~/i18n/I18nProvider";
 import type { UsageProviderKind } from "@t3tools/contracts";
 
 import { ProviderDriverKind } from "@t3tools/contracts";
@@ -13,37 +12,33 @@ type UsageProviderPresentation = {
 
 export const PROVIDER_PRESENTATION = {
   codex: {
-    label: currentTranslator()("shellDevice.onboardingBrandCodex"), // i18n-ignore: product name
+    label: "Codex",
     color: "var(--contrast-foreground)",
     driverKind: ProviderDriverKind.make("codex"),
   },
   claude: {
-    label: currentTranslator()("shellDevice.onboardingBrandClaudeCode"), // i18n-ignore: product name
+    label: "Claude Code",
     color: "#d97757",
     driverKind: ProviderDriverKind.make("claudeAgent"),
   },
   grok: {
-    label: "Grok Build", // i18n-ignore: product name
+    label: "Grok Build",
     color: "color-mix(in oklab, var(--contrast-foreground) 72%, var(--background))",
     driverKind: ProviderDriverKind.make("grok"),
   },
-  cursor: {
-    label: currentTranslator()("shellDevice.usageBrandCursor"),
-    color: "#8b8b8b",
-    driverKind: ProviderDriverKind.make("cursor"),
-  }, // i18n-ignore: product name
+  cursor: { label: "Cursor", color: "#8b8b8b", driverKind: ProviderDriverKind.make("cursor") },
   opencode: {
-    label: "OpenCode", // i18n-ignore: product name
+    label: "OpenCode",
     color: "#5b9bbd",
     driverKind: ProviderDriverKind.make("opencode"),
   },
   antigravity: {
-    label: "Antigravity", // i18n-ignore: product name
+    label: "Antigravity",
     color: "#8c7bd1",
     driverKind: ProviderDriverKind.make("antigravity"),
   },
   pi: {
-    label: "Pi", // i18n-ignore: product name
+    label: "Pi",
     color: "#4d9f8a",
     driverKind: ProviderDriverKind.make("pi"),
   },

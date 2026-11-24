@@ -1,8 +1,7 @@
-import { currentTranslator } from "~/i18n/I18nProvider";
-
 import type { DevicePlatform, EnvironmentId } from "@t3tools/contracts";
 import { useAtomValue } from "@effect/atom-react";
 import { AsyncResult, Atom } from "effect/reactivity";
+import { T, useGT } from "gt-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { cn } from "~/lib/utils";
@@ -100,6 +99,7 @@ export function DeviceStreamView(props: {
 }) {
   const model = deviceModel(props.platform, props.deviceName ?? "");
   const isDuo = model?.id === "iphone-duo";
+  const gt = useGT();
   const [presentation, setPresentation] = useState<"phone" | "flat">("phone");
   const [keyboardAttached, setKeyboardAttached] = useState(false);
   const cancelPhoneInputRef = useRef<(() => void) | null>(null);
@@ -228,13 +228,13 @@ export function DeviceStreamView(props: {
 
   const phoneUnavailableReason =
     isDuo && !screen?.supportsHingeAngle
-      ? currentTranslator()("shellDevice.deviceDuo3dRequiresHub")
+      ? gt("iPhone Duo 3D requires Device Hub {version} or newer", { version: "0.11.0" })
       : phoneUnavailable
-        ? currentTranslator()("shellDevice.device3dUnavailableBrowser")
+        ? gt("3D is unavailable on this browser")
         : mjpegUrl
-          ? currentTranslator()("shellDevice.device3dRequiresH264")
+          ? gt("3D requires the H.264 stream")
           : props.axOverlay
-            ? currentTranslator()("shellDevice.device3dTurnOffAxFrames")
+            ? gt("Turn off accessibility frames to use 3D")
             : null;
 
   const keyboardSource = deviceKeyboard(props.platform, props.deviceName ?? "");
@@ -325,9 +325,7 @@ export function DeviceStreamView(props: {
         tabIndex={0}
         role="application"
         aria-label={
-          props.platform === "ios"
-            ? currentTranslator()("shellDevice.deviceIosSimulatorScreen")
-            : currentTranslator()("shellDevice.deviceAndroidEmulatorScreen")
+          props.platform === "ios" ? gt("iOS Simulator screen") : gt("Android Emulator screen")
         }
         onKeyDown={(event) => {
           if (event.target !== event.currentTarget) return;
@@ -449,7 +447,7 @@ export function DeviceStreamView(props: {
               size="xs"
               aria-pressed={!!showPhone}
               disabled={!!phoneUnavailableReason}
-              title={phoneUnavailableReason ?? currentTranslator()("shellDevice.deviceShow3dPhone")}
+              title={phoneUnavailableReason ?? gt("Show 3D phone")}
               onClick={() => setPresentation("phone")}
             >
               3D
@@ -460,7 +458,7 @@ export function DeviceStreamView(props: {
               aria-pressed={!showPhone}
               onClick={() => setPresentation("flat")}
             >
-              {currentTranslator()("shellDevice.deviceFlat")}
+              <T context="flat device view">Flat</T>
             </Button>
           </div>
         ) : null}
@@ -468,10 +466,8 @@ export function DeviceStreamView(props: {
           <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center p-2">
             <span className="rounded-md bg-background/85 px-2 py-1 text-xs text-muted-foreground">
               {inputState.detail
-                ? currentTranslator()("shellDevice.deviceInputDisconnectedDetail", {
-                    detail: inputState.detail,
-                  })
-                : currentTranslator()("shellDevice.deviceInputDisconnected")}
+                ? gt("Input disconnected ({detail}), reconnecting…", { detail: inputState.detail })
+                : gt("Input disconnected, reconnecting…")}
             </span>
           </div>
         ) : null}
@@ -479,20 +475,18 @@ export function DeviceStreamView(props: {
           // Shown only once the device has been silent for two seconds.
           <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center p-2 transition-opacity delay-2000 duration-0 starting:opacity-0">
             <span className="rounded-md bg-background/85 px-2 py-1 text-xs text-muted-foreground">
-              {currentTranslator()("shellDevice.deviceWaitingForVideo")}
+              <T>Waiting for device video…</T>
             </span>
           </div>
         ) : null}
         {status !== "streaming" && !(retainingFrame && showPhone) ? (
           <div className="absolute inset-0">
             <DeviceLoadingView
-              name={props.deviceName ?? currentTranslator()("shellDevice.deviceFallbackName")}
+              name={props.deviceName ?? gt("Device")}
               description={props.deviceDescription ?? ""}
               stage="stream"
               message={
-                status === "error"
-                  ? (detail ?? currentTranslator()("shellDevice.deviceStreamFailed"))
-                  : currentTranslator()("shellDevice.deviceConnectingVideo")
+                status === "error" ? (detail ?? gt("Stream failed.")) : gt("Connecting video…")
               }
               error={status === "error"}
             >
@@ -506,7 +500,7 @@ export function DeviceStreamView(props: {
                     session?.reconnect();
                   }}
                 >
-                  {currentTranslator()("shellDevice.deviceReconnect")}
+                  <T>Reconnect</T>
                 </Button>
               ) : null}
             </DeviceLoadingView>
