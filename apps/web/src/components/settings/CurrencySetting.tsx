@@ -22,20 +22,19 @@ export function CurrencySetting() {
   const rate = useUsdCzkRate(currency === "CZK");
   const description =
     currency !== "CZK"
-      ? gt("Display currency only. Provider billing stays in USD.")
+      ? gt`Display currency only. Provider billing stays in USD.`
       : rate === null
-        ? gt("The exchange rate is unavailable. Amounts remain in USD until it loads.")
-        : gt("ČNB rate: 1 USD = {rate} CZK ({date}). Provider billing stays in USD.", {
+        ? gt`The exchange rate is unavailable. Amounts remain in USD until it loads.`
+        : gt`ČNB rate: 1 USD = ${{
             rate: new Intl.NumberFormat(locale, { maximumFractionDigits: 3 }).format(
               rate.czkPerUsd,
             ),
-            date: rate.rateDate,
-          });
+          }} CZK (${{ date: rate.rateDate }}). Provider billing stays in USD.`;
 
   return (
     <SettingsRow
       {...setting("display-currency")}
-      title={gt("Display currency")}
+      title={gt`Display currency`}
       description={description}
       control={
         <Select
@@ -44,7 +43,7 @@ export function CurrencySetting() {
             if (value === "USD" || value === "CZK") updateSettings({ displayCurrency: value });
           }}
         >
-          <SelectTrigger size="sm" className="w-full sm:w-40" aria-label={gt("Display currency")}>
+          <SelectTrigger size="sm" className="w-full sm:w-40" aria-label={gt`Display currency`}>
             <SelectValue>{CURRENCY_LABELS[currency]}</SelectValue>
           </SelectTrigger>
           <SelectPopup align="end" alignItemWithTrigger={false}>
