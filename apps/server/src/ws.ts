@@ -150,6 +150,8 @@ import * as NativeChildWorkQuery from "./orchestration-v2/NativeChildWorkQuery.t
 import * as ServerConfig from "./config.ts";
 import * as EnvironmentTheme from "./environmentTheme.ts";
 import * as Keybindings from "./keybindings.ts";
+import * as PeonPing from "./peonPing/PeonPingService.ts";
+import { readPeonPingPreview } from "./peonPing/peonPingPreview.ts";
 import * as ExternalLauncher from "./process/externalLauncher.ts";
 import * as ThreadManagementService from "./orchestration-v2/ThreadManagementService.ts";
 import * as ThreadViewers from "./orchestration-v2/ThreadViewers.ts";
@@ -2094,6 +2096,7 @@ export const layerWsRpc = (
       const nativeChildWork = yield* NativeChildWorkQuery.NativeChildWorkQuery;
       const keybindings = yield* Keybindings.Keybindings;
       const featureFlags = yield* FeatureFlags.FeatureFlags;
+      const peonPing = yield* PeonPing.PeonPingService;
       const environmentTheme = yield* EnvironmentTheme.EnvironmentThemeService;
       const externalLauncher = yield* ExternalLauncher.ExternalLauncher;
       const remoteOpenTargets = yield* RemoteOpenTargets.RemoteOpenTargets;
@@ -3685,6 +3688,15 @@ export const layerWsRpc = (
           }),
         [WS_METHODS.serverDiscoverSourceControl]: (_input) => sourceControlDiscovery.discover,
         [WS_METHODS.serverCheckSecretSource]: (input) => secretCheck.check(input.source),
+        [WS_METHODS.peonPingStatus]: (_input) => peonPing.status,
+        [WS_METHODS.peonPingPacks]: (_input) => peonPing.packs,
+        [WS_METHODS.peonPingProjectState]: (input) => peonPing.projectState(input),
+        [WS_METHODS.peonPingSetProject]: (input) => peonPing.setProject(input),
+        [WS_METHODS.peonPingSetGlobal]: (input) => peonPing.setGlobalEnabled(input.enabled),
+        [WS_METHODS.peonPingPreview]: (input) =>
+          readPeonPingPreview(input.pack).pipe(
+            Effect.provideService(PeonPing.PeonPingService, peonPing),
+          ),
         [WS_METHODS.serverGetTraceDiagnostics]: (_input) =>
           TraceDiagnostics.readTraceDiagnostics({
             traceFilePath: config.serverTracePath,

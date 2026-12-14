@@ -803,6 +803,102 @@ const layerGitManagerTest = layerGitFixtureTemplates.pipe(
 );
 
 it.layer(layerGitManagerTest)("GitManager", (it) => {
+  const peonConfigRel = NodePath.join(".claude", "hooks", "peon-ping", "config.json");
+  const createPeonWorktree = (repoDir: string, branch: string) =>
+    Effect.gen(function* () {
+      const { manager } = yield* makeManager();
+      const worktreePath = NodePath.join(yield* makeTempDir("t3code-peon-worktrees-"), branch);
+      const result = yield* manager.createWorktree({
+        cwd: repoDir,
+        refName: "main",
+        newRefName: `feature/${branch}`,
+        path: worktreePath,
+      });
+      return result.worktree.path;
+    });
+
+  it.effect("createWorktree copies the project peon-ping config into the new worktree", () =>
+    Effect.gen(function* () {
+      const repoDir = yield* makeTempDir("t3code-git-manager-peon-");
+      yield* initRepo(repoDir);
+      const config = '{\n  "enabled": true,\n  "active_pack": "glados",\n  "t3_managed": true\n}\n';
+      yield* makeDirectory(NodePath.dirname(NodePath.join(repoDir, peonConfigRel)));
+      NodeFS.writeFileSync(NodePath.join(repoDir, peonConfigRel), config);
+
+      const worktreePath = yield* createPeonWorktree(repoDir, "peon-copy");
+
+      expect(NodeFS.readFileSync(NodePath.join(worktreePath, peonConfigRel), "utf8")).toBe(config);
+    }),
+  );
+
+  it.effect("createWorktree without a project peon-ping config writes none", () =>
+    Effect.gen(function* () {
+      const repoDir = yield* makeTempDir("t3code-git-manager-peon-");
+      yield* initRepo(repoDir);
+
+      const worktreePath = yield* createPeonWorktree(repoDir, "peon-none");
+
+      expect(NodeFS.existsSync(NodePath.join(worktreePath, "README.md"))).toBe(true);
+      expect(NodeFS.existsSync(NodePath.join(worktreePath, ".claude"))).toBe(false);
+    }),
+  );
+
+  it.effect("createWorktree still succeeds when the peon-ping config is unreadable", () =>
+    Effect.gen(function* () {
+      const repoDir = yield* makeTempDir("t3code-git-manager-peon-");
+      yield* initRepo(repoDir);
+      // A directory where the config file should be cannot be read as a file.
+      yield* makeDirectory(NodePath.join(repoDir, peonConfigRel));
+
+      const worktreePath = yield* createPeonWorktree(repoDir, "peon-unreadable");
+
+      expect(NodeFS.existsSync(NodePath.join(worktreePath, "README.md"))).toBe(true);
+      expect(NodeFS.existsSync(NodePath.join(worktreePath, peonConfigRel))).toBe(false);
+    }),
+  );
+
+  it.effect("createWorktree does not follow a symlinked peon-ping config", () =>
+    Effect.gen(function* () {
+      const repoDir = yield* makeTempDir("t3code-git-manager-peon-");
+      yield* initRepo(repoDir);
+      const outsideDir = yield* makeTempDir("t3code-git-manager-peon-outside-");
+      const outsideFile = NodePath.join(outsideDir, "secret.json");
+      NodeFS.writeFileSync(outsideFile, '{"secret":true}\n');
+      yield* makeDirectory(NodePath.dirname(NodePath.join(repoDir, peonConfigRel)));
+      NodeFS.symlinkSync(outsideFile, NodePath.join(repoDir, peonConfigRel));
+
+      const worktreePath = yield* createPeonWorktree(repoDir, "peon-symlink");
+
+      expect(NodeFS.existsSync(NodePath.join(worktreePath, "README.md"))).toBe(true);
+      expect(NodeFS.existsSync(NodePath.join(worktreePath, peonConfigRel))).toBe(false);
+    }),
+  );
+
+  it.effect(
+    "createWorktree does not write peon-ping config through a symlinked .claude in the worktree",
+    () =>
+      Effect.gen(function* () {
+        const repoDir = yield* makeTempDir("t3code-git-manager-peon-");
+        yield* initRepo(repoDir);
+        // A committed `.claude` symlink lands in every worktree checkout.
+        const outsideDir = yield* makeTempDir("t3code-git-manager-peon-outside-");
+        NodeFS.symlinkSync(outsideDir, NodePath.join(repoDir, ".claude"));
+        yield* runGit(repoDir, ["add", ".claude"]);
+        yield* runGit(repoDir, ["commit", "-m", "Link .claude"]);
+        // The source checkout swaps the link for a real config; the new worktree still gets the link.
+        NodeFS.unlinkSync(NodePath.join(repoDir, ".claude"));
+        yield* makeDirectory(NodePath.dirname(NodePath.join(repoDir, peonConfigRel)));
+        NodeFS.writeFileSync(NodePath.join(repoDir, peonConfigRel), '{"active_pack":"glados"}\n');
+
+        const worktreePath = yield* createPeonWorktree(repoDir, "peon-target-symlink");
+
+        expect(NodeFS.lstatSync(NodePath.join(worktreePath, ".claude")).isSymbolicLink()).toBe(
+          true,
+        );
+        expect(NodeFS.existsSync(NodePath.join(outsideDir, "hooks"))).toBe(false);
+      }),
+  );
+
   it.effect("status reports the listed PR whose head is the branch", () =>
     Effect.gen(function* () {
       const repoDir = yield* makeTempDir("t3code-git-manager-");

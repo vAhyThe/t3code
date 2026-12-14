@@ -12,13 +12,15 @@ import * as Stream from "effect/Stream";
 import { vi } from "vite-plus/test";
 import type * as Electron from "electron";
 
-const { focusedWebContents, ownerWindow } = vi.hoisted(() => ({
+const { focusedWebContents, ownerWindow, imageFromDataUrl } = vi.hoisted(() => ({
   focusedWebContents: vi.fn(),
   ownerWindow: vi.fn(),
+  imageFromDataUrl: vi.fn(),
 }));
 vi.mock("electron", () => ({
   webContents: { getFocusedWebContents: focusedWebContents },
   BrowserWindow: { fromWebContents: ownerWindow },
+  nativeImage: { createFromDataURL: imageFromDataUrl },
 }));
 
 import * as DesktopEnvironment from "../../app/DesktopEnvironment.ts";
@@ -28,6 +30,9 @@ import * as DesktopBackendPool from "../../backend/DesktopBackendPool.ts";
 import * as DesktopAppSettings from "../../settings/DesktopAppSettings.ts";
 import * as DesktopShellEnvironment from "../../shell/DesktopShellEnvironment.ts";
 import * as DesktopManagedPolicy from "../../app/DesktopManagedPolicy.ts";
+import * as DesktopAssets from "../../app/DesktopAssets.ts";
+import * as DesktopConfig from "../../app/DesktopConfig.ts";
+import * as ElectronApp from "../../electron/ElectronApp.ts";
 import * as DesktopWslEnvironment from "../../wsl/DesktopWslEnvironment.ts";
 import * as ElectronDialog from "../../electron/ElectronDialog.ts";
 import * as ElectronWindow from "../../electron/ElectronWindow.ts";
@@ -40,8 +45,75 @@ import {
   probeRemoteEditors,
   readMedia,
   syncHtmlFullscreen,
+  setThemeIcon,
   toLocalBackendPath,
 } from "./window.ts";
+
+describe("setThemeIcon", () => {
+  it.effect(
+    "applies bounded PNG icons, restores the default and refuses invalid images or other platforms",
+    () =>
+      Effect.gen(function* () {
+        const applied: Array<string | Electron.NativeImage> = [];
+        const valid = {
+          isEmpty: () => false,
+          getSize: () => ({ width: 1024, height: 1024 }),
+        } as Electron.NativeImage;
+        imageFromDataUrl.mockReset();
+        imageFromDataUrl.mockImplementation((source: string) =>
+          source.endsWith("YmFk")
+            ? { isEmpty: () => true }
+            : source.endsWith("bGFyZ2U=")
+              ? { isEmpty: () => false, getSize: () => ({ width: 4096, height: 4096 }) }
+              : valid,
+        );
+        const apply = (source: string | null, platform: NodeJS.Platform = "darwin") =>
+          setThemeIcon.handler(source).pipe(
+            Effect.provide(
+              Layer.mergeAll(
+                DesktopEnvironment.layer({
+                  dirname: "/repo/apps/desktop/dist-electron",
+                  homeDirectory: "/Users/test",
+                  platform,
+                  processArch: "arm64",
+                  appVersion: "0.1.11",
+                  appPath: "/repo/apps/desktop",
+                  isPackaged: false,
+                  resourcesPath: "/repo/resources",
+                  runningUnderArm64Translation: false,
+                }).pipe(
+                  Layer.provide(Layer.mergeAll(NodeServices.layer, DesktopConfig.layerTest({}))),
+                ),
+                Layer.mock(DesktopAssets.DesktopAssets)({
+                  iconPaths: Effect.succeed({
+                    png: Option.some("/default-icon.png"),
+                    ico: Option.none(),
+                    icns: Option.none(),
+                  }),
+                }),
+                Layer.mock(ElectronApp.ElectronApp)({
+                  setDockIcon: (icon) =>
+                    Effect.sync(() => {
+                      applied.push(icon);
+                    }),
+                }),
+              ),
+            ),
+          );
+        assert.isTrue(yield* apply("data:image/png;base64,dmFsaWQ="));
+        assert.deepEqual(applied, [valid]);
+        assert.isTrue(yield* apply(null));
+        assert.deepEqual(applied, [valid, "/default-icon.png"]);
+        assert.isFalse(yield* apply("data:image/png;base64,YmFk"));
+        assert.isFalse(yield* apply("data:image/png;base64,bGFyZ2U="));
+        assert.isFalse(yield* apply("data:image/png;base64,dmFsaWQ=", "linux"));
+        assert.deepEqual(applied, [valid, "/default-icon.png"]);
+        assert.isTrue(
+          (yield* Effect.exit(apply("https://example.com/icon.png")))._tag === "Failure",
+        );
+      }),
+  );
+});
 
 const readyWslConfig: DesktopBackendManager.DesktopBackendStartConfig = {
   executablePath: "wsl.exe",

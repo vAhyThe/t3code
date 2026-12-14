@@ -88,6 +88,7 @@ import {
 } from "../textGeneration/TextGenerationPresets.ts";
 import * as ProjectionStore from "../orchestration-v2/ProjectionStore.ts";
 import * as ProjectStore from "../orchestration-v2/ProjectStore.ts";
+import { copyProjectPeonConfig } from "../peonPing/copyProjectPeonConfig.ts";
 import * as ProjectSetupScriptRunner from "../project/ProjectSetupScriptRunner.ts";
 import * as PullRequestService from "../pullRequest/PullRequestService.ts";
 import { createdPullRequestKey } from "./linkCreatedPullRequest.ts";
@@ -1110,6 +1111,13 @@ export const make = Effect.gen(function* () {
     Stream.runForEach(() => gitCore.clearWorktreeCheckoutCache),
     Effect.forkScoped,
   );
+  // Every worktree this service creates needs it: the config is git-excluded, so git skips it.
+  const copyPeonConfigInto = (cwd: string, worktreePath: string) =>
+    copyProjectPeonConfig(cwd, worktreePath).pipe(
+      Effect.provideService(FileSystem.FileSystem, fileSystem),
+      Effect.provideService(Path.Path, path),
+    );
+
   const createWorktree: GitManager["Service"]["createWorktree"] = Effect.fn(
     "GitManager.createWorktree",
   )(function* (input, options) {
@@ -1128,6 +1136,7 @@ export const make = Effect.gen(function* () {
     if (input.newRefName && input.baseRefName) {
       yield* shareBranchBase(input.cwd, input.newRefName);
     }
+    yield* copyPeonConfigInto(input.cwd, result.worktree.path);
     return result;
   });
 
@@ -4530,6 +4539,7 @@ export const make = Effect.gen(function* () {
         pullRequestWithRemoteInfo,
         worktree.worktree.refName,
       );
+      yield* copyPeonConfigInto(input.cwd, worktree.worktree.path);
       yield* maybeRunSetupScript(worktree.worktree.path);
 
       return {

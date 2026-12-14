@@ -14,10 +14,15 @@ import {
   type RuntimeMode,
   type OrchestrationV2ThreadShell,
   ThreadId,
+  PeonPingError,
+  type PeonPingErrorCode,
+  type PeonPingSetProjectInput,
+  type PeonPingStatus,
 } from "@t3tools/contracts";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as Effect from "effect/Effect";
+import * as Exit from "effect/Exit";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 import * as Layer from "effect/Layer";
@@ -35,6 +40,7 @@ import * as Project from "../../../project/ProjectService.ts";
 import * as ProjectCloneTracker from "../../../project/ProjectCloneTracker.ts";
 import * as ManagedProjectFolders from "../../../project/ManagedProjectFolders.ts";
 import * as HandoffImport from "../../../peer/handoff/HandoffImport.ts";
+import * as PeonPing from "../../../peonPing/PeonPingService.ts";
 import * as PeerForwarding from "../../../peer/PeerForwarding.ts";
 import * as GitVcsDriver from "../../../vcs/GitVcsDriver.ts";
 import * as VcsProcess from "../../../vcs/VcsProcess.ts";
@@ -1074,5 +1080,126 @@ it.effect("an agent cannot delete the built-in scratch project, even with force"
       code: "invalid_request",
       message: expect.stringMatching(/scratch|no project/i),
     });
+  }),
+);
+
+const peonHarness = (options?: {
+  readonly setFails?: PeonPingErrorCode;
+  readonly runtimeModeCeiling?: RuntimeMode;
+}) => {
+  const harness = clientLaunchHarness({
+    runtimeModeCeiling: options?.runtimeModeCeiling ?? "full-access",
+    launched: [],
+  });
+  const setCalls: Array<PeonPingSetProjectInput> = [];
+  const status: PeonPingStatus = {
+    available: true,
+    globalPack: "glados",
+    globalEnabled: true,
+  };
+  const dependencies = Layer.merge(
+    harness.dependencies,
+    Layer.succeed(PeonPing.PeonPingService, {
+      status: Effect.succeed(status),
+      packs: Effect.succeed({ packs: [], catalogError: null }),
+      projectState: () => Effect.succeed({ kind: "on", pack: "glados", managed: true } as const),
+      setProject: (input) =>
+        options?.setFails === undefined
+          ? Effect.sync(() => {
+              setCalls.push(input);
+              return input.enabled
+                ? ({ kind: "on", pack: input.pack ?? "glados", managed: true } as const)
+                : ({ kind: "off" } as const);
+            })
+          : Effect.fail(new PeonPingError({ code: options.setFails, message: "Not ours." })),
+      setGlobalEnabled: () => Effect.succeed(status),
+      previewFile: () => Effect.succeed(null),
+    }),
+  );
+  return { ...harness, setCalls, status, dependencies };
+};
+
+const handlePeon = Effect.fn("test.handlePeon")(function* (
+  harness: ReturnType<typeof peonHarness>,
+  params: { readonly enabled?: boolean; readonly pack?: string },
+) {
+  const toolkit = yield* ProjectToolkit.pipe(
+    Effect.provide(
+      McpToolAccess.HandlersLayer.layer(ProjectHandlers.layer).pipe(
+        Layer.provide(harness.dependencies),
+      ),
+    ),
+  );
+  return yield* toolkit
+    .handle("t3_project_peon_ping", { projectId: harness.projectId, ...params })
+    .pipe(Stream.unwrap, Stream.runCollect, Effect.provide(harness.dependencies), Effect.exit);
+});
+
+it.effect("peon: without enabled the tool reads the project's state and the status", () =>
+  Effect.gen(function* () {
+    const harness = peonHarness();
+    const exit = yield* handlePeon(harness, {});
+    expect(Exit.isSuccess(exit)).toBe(true);
+    if (Exit.isSuccess(exit))
+      expect(exit.value.at(-1)?.result).toEqual({
+        status: harness.status,
+        state: { kind: "on", pack: "glados", managed: true },
+      });
+    expect(harness.setCalls).toEqual([]);
+
+    // A pack alone would read and change nothing; it is refused instead.
+    const packOnly = yield* handlePeon(harness, { pack: "peon" });
+    if (Exit.isSuccess(packOnly))
+      expect(packOnly.value.at(-1)?.result).toMatchObject({
+        code: "invalid_request",
+        message: "pack needs enabled:true; without enabled the tool only reads.",
+      });
+    else expect.fail("the refusal was not returned");
+    expect(harness.setCalls).toEqual([]);
+  }),
+);
+
+it.effect("peon: with enabled the tool sets the project's pack, never overwriting by force", () =>
+  Effect.gen(function* () {
+    const harness = peonHarness();
+    const exit = yield* handlePeon(harness, { enabled: true, pack: "peon" });
+    expect(harness.setCalls).toEqual([
+      { projectId: harness.projectId, enabled: true, pack: "peon" },
+    ]);
+    if (Exit.isSuccess(exit))
+      expect(exit.value.at(-1)?.result).toEqual({
+        status: harness.status,
+        state: { kind: "on", pack: "peon", managed: true },
+      });
+    else expect.fail("the set failed");
+  }),
+);
+
+it.effect("peon: a hand-written config comes back as a failure, not a defect", () =>
+  Effect.gen(function* () {
+    const harness = peonHarness({ setFails: "unmanaged_config" });
+    const exit = yield* handlePeon(harness, { enabled: false });
+    if (Exit.isSuccess(exit))
+      expect(exit.value.at(-1)?.result).toMatchObject({ code: "invalid_request" });
+    else expect.fail("the failure was not returned");
+  }),
+);
+
+it.effect("peon: a caller without full access can read the state but not change it", () =>
+  Effect.gen(function* () {
+    const harness = peonHarness({ runtimeModeCeiling: "approval-required" });
+    const read = yield* handlePeon(harness, {});
+    if (Exit.isSuccess(read))
+      expect(read.value.at(-1)?.result).toEqual({
+        status: harness.status,
+        state: { kind: "on", pack: "glados", managed: true },
+      });
+    else expect.fail("the read failed");
+
+    const set = yield* handlePeon(harness, { enabled: true, pack: "peon" });
+    if (Exit.isSuccess(set))
+      expect(set.value.at(-1)?.result).toMatchObject({ code: "capability_denied" });
+    else expect.fail("the refusal was not returned");
+    expect(harness.setCalls).toEqual([]);
   }),
 );

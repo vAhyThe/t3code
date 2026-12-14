@@ -1,13 +1,14 @@
 import { pipe } from "effect/Function";
-import type { DesktopBridge } from "@t3tools/contracts";
+import type { DesktopBridge, ScopedProjectRef } from "@t3tools/contracts";
 import { safeErrorLogAttributes } from "@t3tools/client-runtime/errors";
 import * as Schema from "effect/Schema";
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import {
   applyThemePalette,
   CUSTOM_THEMES_STORAGE_KEY,
   invalidateCustomThemes,
   canonicalThemePreference,
+  getThemeDefinition,
   isKnownThemePreference,
   getThemePreferenceMode,
   getThemePreviewAppearance,
@@ -25,6 +26,14 @@ import {
   type ThemeHalves,
   type ThemePreferenceMode,
 } from "../themePalette";
+import {
+  parseProjectThemeOverrides,
+  PROJECT_THEME_OVERRIDES_STORAGE_KEY,
+  projectThemeKey,
+  resolveProjectThemeOverride,
+  serializeProjectThemeOverrides,
+  withProjectThemeOverride,
+} from "../projectTheme.logic";
 
 type Theme = ThemePreference;
 type ThemeSnapshot = {
@@ -34,6 +43,8 @@ type ThemeSnapshot = {
   followSystem: boolean;
   appearanceMode: ThemePreferenceMode;
   themeHalves: ThemeHalves | null;
+  /** Rendered instead of `theme` and `themeHalves` while the shown thread's project sets one. */
+  projectThemeOverride: string | null;
 };
 
 type DesktopThemeBridge = Pick<DesktopBridge, "setTheme">;
@@ -47,6 +58,7 @@ const DEFAULT_THEME_SNAPSHOT: ThemeSnapshot = {
   followSystem: true,
   appearanceMode: "system",
   themeHalves: null,
+  projectThemeOverride: null,
 };
 
 export function readThemeHalves(): ThemeHalves | null {
@@ -129,6 +141,26 @@ let snapshotStale = true;
 let lastDesktopTheme: "light" | "dark" | "system" | null = null;
 let lastAppliedTheme: Omit<ThemeSnapshot, "resolvedTheme"> | null = null;
 let themeStorageReadFailure: ThemeStorageError | null = null;
+let activeProjectThemeKey: string | null = null;
+
+function readProjectThemeOverrides() {
+  if (typeof window === "undefined") return {};
+  try {
+    return parseProjectThemeOverrides(
+      window.localStorage.getItem(PROJECT_THEME_OVERRIDES_STORAGE_KEY),
+    );
+  } catch {
+    return {};
+  }
+}
+
+function readActiveProjectThemeOverride(): string | null {
+  return resolveProjectThemeOverride(
+    readProjectThemeOverrides(),
+    activeProjectThemeKey,
+    (themeId) => getThemeDefinition(themeId)?.id ?? null,
+  );
+}
 
 function emitChange() {
   snapshotStale = true;
@@ -312,14 +344,18 @@ function applyTheme(theme: Theme, { suppressTransitions = false, preservePreview
   const followSystem = appearanceMode === "system";
   const systemDark = followSystem ? getSystemDark() : false;
   const themeHalves = readStoredThemeHalves();
+  const projectThemeOverride = readActiveProjectThemeOverride();
+  const renderedTheme = projectThemeOverride ?? theme;
+  const renderedHalves = projectThemeOverride === null ? themeHalves : null;
   if (
     lastAppliedTheme?.theme === theme &&
     lastAppliedTheme.systemDark === systemDark &&
     lastAppliedTheme.followSystem === followSystem &&
     lastAppliedTheme.appearanceMode === appearanceMode &&
+    lastAppliedTheme.projectThemeOverride === projectThemeOverride &&
     themeHalvesSignature(lastAppliedTheme.themeHalves) === themeHalvesSignature(themeHalves)
   ) {
-    syncDesktopTheme(theme, followSystem, appearanceMode);
+    syncDesktopTheme(renderedTheme, followSystem, appearanceMode, renderedHalves);
     return;
   }
 
@@ -327,17 +363,27 @@ function applyTheme(theme: Theme, { suppressTransitions = false, preservePreview
     document.documentElement.classList.add("no-transitions");
   }
   const resolvedAppearance = resolveThemeAppearance(
+    renderedTheme,
+    systemDark,
+    followSystem,
+    appearanceMode,
+    renderedHalves,
+  );
+  applyThemePalette(
+    resolveThemeHalf(renderedTheme, renderedHalves, resolvedAppearance),
+    resolvedAppearance,
+  );
+  document.documentElement.classList.toggle("dark", resolvedAppearance === "dark");
+  lastAppliedTheme = {
     theme,
     systemDark,
     followSystem,
     appearanceMode,
     themeHalves,
-  );
-  applyThemePalette(resolveThemeHalf(theme, themeHalves, resolvedAppearance), resolvedAppearance);
-  document.documentElement.classList.toggle("dark", resolvedAppearance === "dark");
-  lastAppliedTheme = { theme, systemDark, followSystem, appearanceMode, themeHalves };
+    projectThemeOverride,
+  };
   syncBrowserChromeTheme();
-  syncDesktopTheme(theme, followSystem, appearanceMode);
+  syncDesktopTheme(renderedTheme, followSystem, appearanceMode, renderedHalves);
   if (suppressTransitions) {
     // Force a reflow so the no-transitions class takes effect before removal
     void document.documentElement.offsetHeight;
@@ -363,12 +409,12 @@ async function syncDesktopThemePreference(
 
 function syncDesktopTheme(
   theme: Theme,
-  followSystem?: boolean,
-  appearanceMode?: ThemePreferenceMode,
+  followSystem: boolean,
+  appearanceMode: ThemePreferenceMode,
+  halves: ThemeHalves | null,
 ) {
   if (typeof window === "undefined") return;
   const bridge = window.desktopBridge;
-  const halves = readStoredThemeHalves();
   const desktopTheme = resolveDesktopTheme(theme, followSystem, appearanceMode, halves);
   if (!bridge || typeof bridge.setTheme !== "function" || lastDesktopTheme === desktopTheme) {
     return;
@@ -405,13 +451,14 @@ function getSnapshot(): ThemeSnapshot {
   const followSystem = appearanceMode === "system";
   const systemDark = followSystem ? getSystemDark() : false;
   const themeHalves = readStoredThemeHalves();
+  const projectThemeOverride = readActiveProjectThemeOverride();
 
   const resolvedTheme = resolveThemeAppearance(
-    theme,
+    projectThemeOverride ?? theme,
     systemDark,
     followSystem,
     appearanceMode,
-    themeHalves,
+    projectThemeOverride === null ? themeHalves : null,
   );
   if (
     lastSnapshot &&
@@ -420,12 +467,21 @@ function getSnapshot(): ThemeSnapshot {
     lastSnapshot.systemDark === systemDark &&
     lastSnapshot.followSystem === followSystem &&
     lastSnapshot.appearanceMode === appearanceMode &&
+    lastSnapshot.projectThemeOverride === projectThemeOverride &&
     themeHalvesSignature(lastSnapshot.themeHalves) === themeHalvesSignature(themeHalves)
   ) {
     return lastSnapshot;
   }
 
-  lastSnapshot = { theme, resolvedTheme, systemDark, followSystem, appearanceMode, themeHalves };
+  lastSnapshot = {
+    theme,
+    resolvedTheme,
+    systemDark,
+    followSystem,
+    appearanceMode,
+    themeHalves,
+    projectThemeOverride,
+  };
   return lastSnapshot;
 }
 
@@ -449,7 +505,11 @@ function handleStorageChange(e: StorageEvent) {
   } else if (e.key === THEME_FOLLOW_SYSTEM_STORAGE_KEY) {
     applyTheme(getStored(), { suppressTransitions: true });
     emitChange();
-  } else if (e.key === THEME_APPEARANCE_MODE_STORAGE_KEY || e.key === THEME_HALVES_STORAGE_KEY) {
+  } else if (
+    e.key === THEME_APPEARANCE_MODE_STORAGE_KEY ||
+    e.key === THEME_HALVES_STORAGE_KEY ||
+    e.key === PROJECT_THEME_OVERRIDES_STORAGE_KEY
+  ) {
     applyTheme(getStored(), { suppressTransitions: true });
     emitChange();
   } else if (e.key === CUSTOM_THEMES_STORAGE_KEY || e.key === null) {
@@ -639,6 +699,67 @@ export function refreshTheme({ preservePreview = false } = {}): void {
   emitChange();
 }
 
+function setActiveProjectThemeKey(key: string | null): void {
+  if (activeProjectThemeKey === key) return;
+  activeProjectThemeKey = key;
+  applyTheme(getStored(), { suppressTransitions: true });
+  emitChange();
+}
+
+/** Renders the project's theme override while the caller stays mounted for that project. */
+export function useActiveProjectTheme(projectRef: ScopedProjectRef | null): void {
+  const key =
+    projectRef === null ? null : projectThemeKey(projectRef.environmentId, projectRef.projectId);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- repaints the document with the shown project's theme and restores the app theme on leave
+  useEffect(() => {
+    if (key === null) return;
+    setActiveProjectThemeKey(key);
+    return () => setActiveProjectThemeKey(null);
+  }, [key]);
+}
+
+function readStoredProjectThemeOverride(key: string): string | null {
+  return readProjectThemeOverrides()[key] ?? null;
+}
+
+/** The stored id, which may name a published theme that is not available right now. */
+export function useProjectThemeOverride(key: string): string | null {
+  return useSyncExternalStore(
+    subscribe,
+    () => readStoredProjectThemeOverride(key),
+    () => null,
+  );
+}
+
+export function setProjectThemeOverride(
+  keys: ReadonlyArray<string>,
+  themeId: string | null,
+): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const next = serializeProjectThemeOverrides(
+      withProjectThemeOverride(readProjectThemeOverrides(), keys, themeId),
+    );
+    if (next === null) window.localStorage.removeItem(PROJECT_THEME_OVERRIDES_STORAGE_KEY);
+    else window.localStorage.setItem(PROJECT_THEME_OVERRIDES_STORAGE_KEY, next);
+  } catch (cause) {
+    const error = new ThemeStorageError({
+      operation: "write",
+      storageKey: PROJECT_THEME_OVERRIDES_STORAGE_KEY,
+      cause,
+    });
+    console.error(error.message, {
+      operation: error.operation,
+      storageKey: error.storageKey,
+      ...safeErrorLogAttributes(error),
+    });
+    return false;
+  }
+  applyTheme(getStored(), { suppressTransitions: true });
+  emitChange();
+  return true;
+}
+
 export function useTheme() {
   const snapshot = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const { theme, resolvedTheme } = snapshot;
@@ -665,5 +786,6 @@ export function useTheme() {
     appearanceMode: snapshot.appearanceMode,
     resolvedTheme,
     themeHalves: snapshot.themeHalves,
+    projectThemeOverride: snapshot.projectThemeOverride,
   } as const;
 }

@@ -219,6 +219,7 @@ type TimelineFollow = ReturnType<typeof useTimelineFollow>;
 
 interface ComposerSendInput {
   readonly workspaceMissing?: boolean;
+  readonly onMessageSent?: (threadRef: ScopedThreadRef) => void;
   readonly environmentId: EnvironmentId;
   readonly routeThreadKey: string;
   readonly currentRouteThreadKeyRef: { readonly current: string | null };
@@ -324,6 +325,7 @@ interface ComposerSendInput {
  */
 export function useComposerSend(input: ComposerSendInput) {
   const {
+    onMessageSent,
     environmentId,
     routeThreadKey,
     currentRouteThreadKeyRef,
@@ -1710,6 +1712,7 @@ export function useComposerSend(input: ComposerSendInput) {
             },
           });
         }
+        onMessageSent?.(scopeThreadRef(environmentId, threadIdForSend));
         if (checkoutPullRequestUrl) {
           linkCheckoutPullRequest(
             scopeThreadRef(environmentId, threadIdForSend),

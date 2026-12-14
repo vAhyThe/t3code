@@ -5,6 +5,7 @@ import {
   containsSecretReference,
   authScopeRequiredResponse,
   AssetCreateUrlInput,
+  PeonPingProjectStateInput,
   AuthAccessReadScope,
   ServerSettingsPatch,
   ProviderInstanceMutation,
@@ -133,6 +134,13 @@ export const RPC_REQUIRED_SCOPES = {
   [WS_METHODS.serverLogoutAcpRegistry]: AuthProvidersManageScope,
   [WS_METHODS.serverDiscoverSourceControl]: AuthOrchestrationReadScope,
   [WS_METHODS.serverGetTraceDiagnostics]: AuthDiagnosticsReadScope,
+  [WS_METHODS.peonPingStatus]: AuthOrchestrationReadScope,
+  [WS_METHODS.peonPingPacks]: AuthOrchestrationReadScope,
+  [WS_METHODS.peonPingProjectState]: AuthOrchestrationReadScope,
+  [WS_METHODS.peonPingSetProject]: AuthOrchestrationOperateScope,
+  // Rewrites the host-wide peon-ping config, not one project's.
+  [WS_METHODS.peonPingSetGlobal]: AuthSettingsWriteScope,
+  [WS_METHODS.peonPingPreview]: AuthOrchestrationReadScope,
   [WS_METHODS.serverGetProcessDiagnostics]: AuthDiagnosticsReadScope,
   // Thread load balancing reads host load, so it needs thread scope rather than diagnostics scope.
   [WS_METHODS.serverGetHostResources]: AuthOrchestrationReadScope,
@@ -331,6 +339,9 @@ const sendsProviderSignOutPrompt = (method: string, payload: unknown): boolean =
       return false;
   }
 };
+const decodePeonPingProjectStateInput = Schema.decodeUnknownSync(
+  Schema.toType(PeonPingProjectStateInput),
+);
 
 const requiredScopesForRpcCall = (
   method: string,
@@ -349,6 +360,12 @@ const requiredScopesForRpcCall = (
         ? AuthFilesystemReadScope
         : AuthOrchestrationReadScope,
     ];
+  }
+  if (method === WS_METHODS.peonPingProjectState) {
+    // A bare workspace root reads an arbitrary host folder, not a known project.
+    return "workspaceRoot" in decodePeonPingProjectStateInput(payload)
+      ? [AuthOrchestrationReadScope, AuthFilesystemReadScope]
+      : [AuthOrchestrationReadScope];
   }
   if (method === WS_METHODS.serverUpdateSettings) return requiredScopesForSettingsUpdate(payload);
   // These send the credential they are given to a URL the caller names, as a saved setting would.

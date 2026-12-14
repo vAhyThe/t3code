@@ -2,6 +2,11 @@ import { settlePromise } from "@t3tools/client-runtime/state/runtime";
 import { useGT, useMessages } from "gt-react";
 import { useState } from "react";
 
+import { reportPeonPingFailure } from "../../lib/peonPingProject";
+import { usePrimaryEnvironmentId } from "../../state/environments";
+import { useEnvironmentQuery } from "../../state/query";
+import { serverEnvironment } from "../../state/server";
+import { useAtomCommand } from "../../state/use-atom-command";
 import {
   hasDesktopNotifications,
   hasNotificationSound,
@@ -9,7 +14,9 @@ import {
   unlockNotificationAudio,
 } from "../../threadNotifications";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
+import { Switch } from "../ui/switch";
 import { SettingsRow } from "./settingsLayout";
+import { useOptionalSettingsScope } from "./SettingsScopeContext";
 import { useSearchableSetting } from "./settingsSearch";
 import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
 
@@ -80,6 +87,57 @@ export function NotificationSettings() {
             ))}
           </SelectPopup>
         </Select>
+      }
+    />
+  );
+}
+
+/** Spec §4.3: the way back from muting peon-ping outside chosen projects. */
+export function PeonPingGlobalSetting() {
+  const searchableSetting = useSearchableSetting();
+  const gt = useGT();
+  const scopedEnvironmentId = useOptionalSettingsScope()?.environment?.environmentId ?? null;
+  const primaryEnvironmentId = usePrimaryEnvironmentId();
+  const environmentId = scopedEnvironmentId ?? primaryEnvironmentId;
+  const status = useEnvironmentQuery(
+    environmentId === null ? null : serverEnvironment.peonPingStatus({ environmentId, input: {} }),
+  );
+  const setGlobal = useAtomCommand(serverEnvironment.peonPingSetGlobal, { reportFailure: false });
+  // The set answers with the new value; it stands in until the refreshed status catches up.
+  const [override, setOverride] = useState<{
+    readonly enabled: boolean;
+    readonly after: number;
+  } | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  if (environmentId === null || status.data?.available !== true) return null;
+  const checked =
+    override !== null && override.after >= status.dataUpdatedAt
+      ? override.enabled
+      : status.data.globalEnabled;
+  return (
+    <SettingsRow
+      {...searchableSetting("peon-ping-global")}
+      title={gt`Peon-ping outside chosen projects`}
+      description={gt`When off, peon-ping plays only in projects where you turned it on.`}
+      control={
+        <Switch
+          aria-label={gt`Peon-ping outside chosen projects`}
+          checked={checked}
+          disabled={saving}
+          onCheckedChange={async (enabled) => {
+            const after = status.dataUpdatedAt;
+            setOverride({ enabled, after });
+            setSaving(true);
+            const result = await setGlobal({ environmentId, input: { enabled } });
+            setSaving(false);
+            if (reportPeonPingFailure(result)) setOverride(null);
+            else if (result._tag === "Success") {
+              setOverride({ enabled: result.value.globalEnabled, after });
+            }
+            status.refresh();
+          }}
+        />
       }
     />
   );

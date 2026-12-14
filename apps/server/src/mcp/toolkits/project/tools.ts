@@ -23,6 +23,8 @@ import {
   SourceControlCloneRepositoryResult,
   OrchestratorMcpThreadImportInput,
   OrchestratorMcpThreadImportResult,
+  PeonPingProjectState,
+  PeonPingStatus,
 } from "@t3tools/contracts";
 import * as FileSystem from "effect/FileSystem";
 import * as DocumentText from "../../../provider/DocumentText.ts";
@@ -42,6 +44,7 @@ import * as ManagedProjectFolders from "../../../project/ManagedProjectFolders.t
 import * as ThreadManagementService from "../../../orchestration-v2/ThreadManagementService.ts";
 import * as SourceControlRepositoryService from "../../../sourceControl/SourceControlRepositoryService.ts";
 import * as GitVcsDriver from "../../../vcs/GitVcsDriver.ts";
+import * as PeonPing from "../../../peonPing/PeonPingService.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 
 const shared = {
@@ -132,6 +135,20 @@ const ProjectCloneTool = Tool.make("t3_project_clone", {
 })
   .annotate(Tool.Destructive, true)
   .annotate(Tool.OpenWorld, true);
+const ProjectPeonPingTool = Tool.make("t3_project_peon_ping", {
+  ...shared,
+  description: "Read or set this project's peon-ping sound pack (Claude Code). Off means silent.",
+  parameters: Schema.Struct({
+    environmentId: OrchestratorMcpEnvironmentTarget,
+    projectId: ProjectId,
+    enabled: Schema.optional(Schema.Boolean),
+    pack: Schema.optional(Schema.String),
+  }),
+  success: Schema.Struct({ status: PeonPingStatus, state: PeonPingProjectState }),
+  dependencies: [...shared.dependencies, PeonPing.PeonPingService],
+})
+  .annotate(Tool.Readonly, false)
+  .annotate(Tool.Destructive, false);
 const ThreadLaunchTool = Tool.make("t3_thread_launch", {
   ...shared,
   description:
@@ -226,4 +243,5 @@ export const ProjectToolkit = Toolkit.make(
   ProjectUpdateTool,
   ProjectDeleteTool,
   ProjectCloneTool,
+  ProjectPeonPingTool,
 );

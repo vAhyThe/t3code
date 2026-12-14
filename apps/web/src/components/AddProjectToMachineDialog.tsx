@@ -26,6 +26,7 @@ import { T, useGT, Var, plural, part } from "gt-react";
 import { create } from "zustand";
 
 import { type DraftId, useComposerDraftStore } from "../composerDraftStore";
+import { useAddProjectPeonPing } from "../hooks/useAddProjectPeonPing";
 import { useAddProjectTargets } from "../hooks/useAddProjectTargets";
 import { useNewThreadHandler } from "../hooks/useHandleNewThread";
 import { useLogicalProjectEnvironments } from "../hooks/useLogicalProjectEnvironments";
@@ -45,6 +46,7 @@ import { projectEnvironment } from "../state/projects";
 import { useDebouncedValue } from "../state/queries";
 import { useEnvironmentQuery } from "../state/query";
 import { EnvironmentMachineIcon } from "./EnvironmentMachineIcon";
+import { PeonPingProjectField } from "./PeonPingProjectField";
 import { Button } from "./ui/button";
 import { Checkbox } from "./ui/checkbox";
 import {
@@ -74,6 +76,8 @@ const useRequest = create<{ request: AddProjectToMachineRequest | null; session:
 }));
 
 let endRequestWithProject: (() => void) | null = null;
+
+const PEON_PING_TARGET = { key: "clone-to-machine", prefillRoot: null } as const;
 
 /** Opens the dialog that clones a project onto another connected machine. */
 export function openAddProjectToMachine(request: AddProjectToMachineRequest) {
@@ -140,6 +144,8 @@ function AddProjectToMachineDialog({ request }: { request: AddProjectToMachineRe
   );
   const [pathOverride, setPathOverride] = useState<string | null>(null);
   const destinationPath = pathOverride ?? defaultPath;
+  // The clone needs an empty destination, so there is no config there to prefill from.
+  const peonPing = useAddProjectPeonPing(target?.environmentId ?? null, PEON_PING_TARGET);
 
   const capabilities = source?.serverConfig?.environment.capabilities;
   const canListFiles = capabilities?.ignoredFileListing === true;
@@ -233,6 +239,7 @@ function AddProjectToMachineDialog({ request }: { request: AddProjectToMachineRe
     }
     setSubmitting(true);
     setError(null);
+    const peonPingAfterCreate = peonPing.afterCreate(target.environmentId, PEON_PING_TARGET.key);
     const requestedId = newProjectId();
     // The clone list can arrive before the start reply.
     const releaseToastHold = holdProjectCloneToasts(
@@ -252,6 +259,7 @@ function AddProjectToMachineDialog({ request }: { request: AddProjectToMachineRe
           remoteUrl,
           destinationPath: destinationPath.trim(),
           files: [...selectedFiles.keys()],
+          ...(peonPingAfterCreate ? { afterClone: peonPingAfterCreate } : {}),
         },
         request.onReady ? { waitUntilReady: true } : undefined,
       );
@@ -507,6 +515,15 @@ function AddProjectToMachineDialog({ request }: { request: AddProjectToMachineRe
                   </T>
                 </p>
               </div>
+            ) : null}
+
+            {target ? (
+              <PeonPingProjectField
+                environmentId={target.environmentId}
+                value={peonPing.draft}
+                onChange={peonPing.setDraft}
+                busy={submitting}
+              />
             ) : null}
 
             {error ? <p className="text-destructive-foreground text-sm">{error}</p> : null}

@@ -1,4 +1,6 @@
 import { themeCssValueFetches, themeCssWithoutDeclarations } from "@t3tools/shared/themeCss";
+import { syncThemeClock } from "./themeClock";
+import { syncDesktopThemeIcon } from "./desktopThemeIcon";
 
 // Theme CSS comes from imported files and from agents, so it must not fetch: a
 // url() on an attribute selector can send what is on screen to another host.
@@ -122,4 +124,6 @@ export function applyThemeCss(css: string | undefined): void {
     throw error;
   }
   appliedCss = next;
+  syncThemeClock(next);
+  syncDesktopThemeIcon();
 }

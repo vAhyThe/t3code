@@ -831,6 +831,12 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("notification toast popup completion input approval failure")],
   },
   {
+    id: "peon-ping-global",
+    title: msg("Peon-ping outside chosen projects"),
+    to: "/settings/general",
+    searchTerms: [msg("peon ping sound claude hook mute everywhere global")],
+  },
+  {
     id: "language",
     title: msg("Language"),
     to: "/settings/general",

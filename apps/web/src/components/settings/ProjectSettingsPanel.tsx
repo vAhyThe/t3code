@@ -22,6 +22,10 @@ import { T, useGT, useMessages, plural, part } from "gt-react";
 import { useComposerDraftStore } from "../../composerDraftStore";
 import { releaseProjectDraftUploads } from "../../lib/composerDraftUploads";
 import { persistClientSettingsUpdate, useClientSettings } from "../../hooks/useSettings";
+import { setProjectThemeOverride, useProjectThemeOverride } from "../../hooks/useTheme";
+import { projectThemeKey } from "../../projectTheme.logic";
+import { getThemeDefinition } from "../../themePalette";
+import { notifyThemeSaveFailure, useThemeCards } from "../CommandPaletteThemeItems";
 import { readLocalApi } from "../../localApi";
 import { derivePhysicalProjectKey } from "@t3tools/client-runtime/state/project-grouping";
 import {
@@ -55,6 +59,7 @@ import { ProjectActionsSettings } from "./ProjectActionsSettings";
 import { ProjectDefaultsSettings } from "./ProjectDefaultsSettings";
 import { ProjectRepositoriesSettings } from "./ProjectRepositoriesSettings";
 import { ProjectWorktreeLayoutSettings } from "./ProjectWorktreeLayoutSettings";
+import { ProjectPeonPingSetting } from "./ProjectPeonPingSetting";
 import {
   defaultProjectIcon,
   hasDefaultProjectIcon,
@@ -146,6 +151,45 @@ function CheckoutGroupingSelect({ member }: { member: SidebarProjectGroupMember 
         <SelectItem hideIndicator value="separate">
           {m(PROJECT_GROUPING_MODE_LABELS.separate)}
         </SelectItem>
+      </SelectPopup>
+    </Select>
+  );
+}
+
+const APP_THEME_VALUE = "__app";
+
+// Theme overrides are client-local like the app theme, so they need no project write access.
+function ProjectThemeSelect({ members }: { members: ReadonlyArray<SidebarProjectGroupMember> }) {
+  const gt = useGT();
+  const keys = members.map((member) => projectThemeKey(member.environmentId, member.id));
+  const override = useProjectThemeOverride(keys[0]!);
+  const themes = useThemeCards().flatMap(({ id, label }) => (id === null ? [] : [{ id, label }]));
+  const selection = override ?? APP_THEME_VALUE;
+  return (
+    <Select
+      value={selection}
+      onValueChange={(value) => {
+        if (typeof value !== "string") return;
+        const saved = setProjectThemeOverride(keys, value === APP_THEME_VALUE ? null : value);
+        if (!saved) notifyThemeSaveFailure();
+      }}
+    >
+      <SelectTrigger size="sm" aria-label={gt`Project theme`}>
+        <SelectValue>
+          {override === null
+            ? gt`Use app theme`
+            : (getThemeDefinition(override)?.label ?? override)}
+        </SelectValue>
+      </SelectTrigger>
+      <SelectPopup align="end" alignItemWithTrigger={false}>
+        <SelectItem hideIndicator value={APP_THEME_VALUE}>
+          <T>Use app theme</T>
+        </SelectItem>
+        {themes.map((card) => (
+          <SelectItem hideIndicator key={card.id} value={card.id}>
+            {card.label}
+          </SelectItem>
+        ))}
       </SelectPopup>
     </Select>
   );
@@ -637,6 +681,21 @@ function ProjectDetail({
                 >
                   <T>Choose file</T>
                 </Button>
+              </div>
+            }
+          />
+          <ProjectPeonPingSetting
+            key={`${filePickerProject.environmentId}:${filePickerProject.id}`}
+            environmentId={filePickerProject.environmentId}
+            projectId={filePickerProject.id}
+            disabled={!editableIds.has(filePickerProject.environmentId)}
+          />
+          <SettingsRow
+            title={gt`Theme`}
+            description={gt`Shown while you work in this project's threads on this device. Elsewhere the app theme applies.`}
+            control={
+              <div className="w-full sm:w-64">
+                <ProjectThemeSelect members={group.memberProjects} />
               </div>
             }
           />

@@ -32,11 +32,16 @@ function resolveActiveThemeColors(
 }
 
 export function useHtmlRenderTheme() {
-  const { theme, resolvedTheme, themeHalves } = useTheme();
+  const { theme, resolvedTheme, themeHalves, projectThemeOverride } = useTheme();
   // Custom and published palettes can be edited in place, under an unchanged preference.
   const colors = useSyncExternalStore(
     subscribeToCustomThemes,
-    () => resolveActiveThemeColors(theme, themeHalves, resolvedTheme),
+    () =>
+      resolveActiveThemeColors(
+        projectThemeOverride ?? theme,
+        projectThemeOverride === null ? themeHalves : null,
+        resolvedTheme,
+      ),
     () => getStandardThemeColors(resolvedTheme),
   );
   const sans = useClientSettings((settings) => settings.fontFamilySans);

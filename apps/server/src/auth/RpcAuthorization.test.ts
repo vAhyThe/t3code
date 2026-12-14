@@ -8,8 +8,8 @@ import {
   DEFAULT_SERVER_SETTINGS,
   EnvironmentId,
   ProviderDriverKind,
-  ProviderInstanceId,
   ProjectId,
+  ProviderInstanceId,
   IssueTrackerKind,
   SecretProviderId,
   ThreadId,
@@ -912,3 +912,49 @@ it.effect("requires provider management to send /logout through chat", () =>
     ]);
   }).pipe(Effect.scoped),
 );
+
+it.effect("needs filesystem read to check peon-ping state by a bare workspace root", () =>
+  Effect.gen(function* () {
+    const group = WsRpcGroup.omit(
+      ...[...WsRpcGroup.requests.keys()].filter(
+        (
+          tag,
+        ): tag is Exclude<
+          keyof typeof RPC_REQUIRED_SCOPES,
+          typeof WS_METHODS.peonPingProjectState
+        > => tag !== WS_METHODS.peonPingProjectState,
+      ),
+    );
+    let handled = 0;
+    const client = yield* RpcTest.makeClient(group).pipe(
+      Effect.provide(
+        Layer.mergeAll(
+          group.toLayerHandler(WS_METHODS.peonPingProjectState, () =>
+            Effect.sync(() => {
+              handled++;
+              return { kind: "off" as const };
+            }),
+          ),
+          RpcAuthorization.layer([AuthOrchestrationReadScope]),
+        ),
+      ),
+    );
+    yield* client[WS_METHODS.peonPingProjectState]({ projectId: ProjectId.make("project:a") });
+    expect(
+      yield* client[WS_METHODS.peonPingProjectState]({ workspaceRoot: "/repo" }).pipe(Effect.flip),
+    ).toMatchObject({
+      requiredScope: AuthOrchestrationReadScope,
+      requiredPermission: AuthFilesystemReadScope,
+    });
+    expect(handled).toBe(1);
+  }).pipe(Effect.scoped),
+);
+
+it("keeps the host-wide peon-ping switch behind settings write and previews at read", () => {
+  expect(requiredScopeForRpcMethod(WS_METHODS.peonPingSetGlobal)).toBe(AuthSettingsWriteScope);
+  // Previews read only installed pack sounds, the same reach as the pack list.
+  expect(requiredScopeForRpcMethod(WS_METHODS.peonPingPreview)).toBe(AuthOrchestrationReadScope);
+  expect(requiredScopeForRpcMethod(WS_METHODS.peonPingSetProject)).toBe(
+    AuthOrchestrationOperateScope,
+  );
+});

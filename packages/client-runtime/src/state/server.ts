@@ -2109,6 +2109,38 @@ export function createServerEnvironmentAtoms<R, E>(
       label: "environment-data:server:process-diagnostics",
       tag: WS_METHODS.serverGetProcessDiagnostics,
     }),
+    peonPingStatus: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:peon-ping:status",
+      tag: WS_METHODS.peonPingStatus,
+      staleTimeMs: 60_000,
+    }),
+    // Merges the remote catalog; mount it only while the pack picker is open.
+    peonPingPacks: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:peon-ping:packs",
+      tag: WS_METHODS.peonPingPacks,
+      staleTimeMs: 3_600_000,
+    }),
+    peonPingProjectState: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:peon-ping:project-state",
+      tag: WS_METHODS.peonPingProjectState,
+    }),
+    peonPingSetProject: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:peon-ping:set-project",
+      tag: WS_METHODS.peonPingSetProject,
+      concurrency: {
+        mode: "singleFlight",
+        key: ({ environmentId, input }) => JSON.stringify([environmentId, input]),
+      },
+    }),
+    peonPingSetGlobal: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:peon-ping:set-global",
+      tag: WS_METHODS.peonPingSetGlobal,
+    }),
+    // A command, not a query: audio stays out of the atom cache until someone presses play.
+    peonPingPreview: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:peon-ping:preview",
+      tag: WS_METHODS.peonPingPreview,
+    }),
     hostResources: createEnvironmentQueryAtomFamily(runtime, {
       label: "environment-data:server:host-resources",
       idleTtlMs: 0,

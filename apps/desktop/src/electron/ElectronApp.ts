@@ -68,7 +68,7 @@ export class ElectronApp extends Context.Service<
       args?: readonly string[],
     ) => Effect.Effect<boolean>;
     readonly setDesktopName: (desktopName: string) => Effect.Effect<void>;
-    readonly setDockIcon: (iconPath: string) => Effect.Effect<void>;
+    readonly setDockIcon: (icon: string | Electron.NativeImage) => Effect.Effect<void>;
     readonly appendCommandLineSwitch: (switchName: string, value?: string) => Effect.Effect<void>;
     readonly onBeforeQuitForUpdate: (
       listener: () => void,
@@ -217,9 +217,9 @@ export const make = ElectronApp.of({
       linuxApp.setDesktopName?.(desktopName);
     });
   }),
-  setDockIcon: Effect.fn("ElectronApp.setDockIcon")(function (iconPath) {
+  setDockIcon: Effect.fn("ElectronApp.setDockIcon")(function (icon) {
     return Effect.sync(() => {
-      Electron.app.dock?.setIcon(iconPath);
+      Electron.app.dock?.setIcon(icon);
     });
   }),
   appendCommandLineSwitch: Effect.fn("ElectronApp.appendCommandLineSwitch")(

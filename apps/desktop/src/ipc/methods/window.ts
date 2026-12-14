@@ -6,6 +6,7 @@ import {
   DesktopEnvironmentBootstrapSchema,
   DesktopMediaReadSchema,
   DesktopThemeSchema,
+  DesktopThemeIconSchema,
   EDITORS,
   EditorId,
   PickedThemeFileSchema,
@@ -33,6 +34,7 @@ import * as DesktopBackendManager from "../../backend/DesktopBackendManager.ts";
 import * as DesktopBackendPool from "../../backend/DesktopBackendPool.ts";
 import * as DesktopLocalEnvironmentAuth from "../../backend/DesktopLocalEnvironmentAuth.ts";
 import * as DesktopEnvironment from "../../app/DesktopEnvironment.ts";
+import * as DesktopAssets from "../../app/DesktopAssets.ts";
 import * as DesktopManagedPolicy from "../../app/DesktopManagedPolicy.ts";
 import * as DesktopPrimaryPaste from "../../app/DesktopPrimaryPaste.ts";
 import * as DesktopAppSettings from "../../settings/DesktopAppSettings.ts";
@@ -374,6 +376,31 @@ export const setTheme = DesktopIpc.makeIpcMethod({
   handler: Effect.fn("desktop.ipc.window.setTheme")(function* (theme) {
     const electronTheme = yield* ElectronTheme.ElectronTheme;
     yield* electronTheme.setSource(theme);
+  }),
+});
+
+export const setThemeIcon = DesktopIpc.makeIpcMethod({
+  channel: IpcChannels.SET_THEME_ICON_CHANNEL,
+  payload: DesktopThemeIconSchema,
+  result: Schema.Boolean,
+  handler: Effect.fn("desktop.ipc.window.setThemeIcon")(function* (image) {
+    const environment = yield* DesktopEnvironment.DesktopEnvironment;
+    if (environment.platform !== "darwin") return false;
+    const app = yield* ElectronApp.ElectronApp;
+    if (image === null) {
+      const assets = yield* DesktopAssets.DesktopAssets;
+      const icons = yield* assets.iconPaths;
+      const fallback = Option.orElse(icons.png, () => icons.icns);
+      if (Option.isNone(fallback)) return false;
+      yield* app.setDockIcon(fallback.value);
+      return true;
+    }
+    const icon = Electron.nativeImage.createFromDataURL(image);
+    if (icon.isEmpty()) return false;
+    const size = icon.getSize();
+    if (size.width < 1 || size.height < 1 || size.width > 1024 || size.height > 1024) return false;
+    yield* app.setDockIcon(icon);
+    return true;
   }),
 });
 

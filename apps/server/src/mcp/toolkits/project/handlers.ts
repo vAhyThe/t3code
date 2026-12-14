@@ -11,6 +11,7 @@ import {
   type Project as ProjectRecord,
   type ServerProvider,
   T3_PROJECT_FILE_NAME,
+  type PeonPingError,
 } from "@t3tools/contracts";
 import * as Digest from "effect/crypto/Digest";
 import * as Effect from "effect/Effect";
@@ -31,6 +32,7 @@ import { mutateProjectWithClone } from "../../../project/ProjectMutation.ts";
 import * as ManagedProjectFolders from "../../../project/ManagedProjectFolders.ts";
 import * as Repositories from "../../../sourceControl/SourceControlRepositoryService.ts";
 import * as GitVcsDriver from "../../../vcs/GitVcsDriver.ts";
+import * as PeonPing from "../../../peonPing/PeonPingService.ts";
 import * as ServerSettings from "../../../serverSettings.ts";
 import * as ProviderRegistry from "../../../provider/ProviderRegistry.ts";
 import * as DateTime from "effect/DateTime";
@@ -66,6 +68,23 @@ function projectFailure(error: Project.ProjectServiceError) {
           ? "The workspace is already registered to a project."
           : "The project is not empty; force=true is required to delete it.";
   return new OrchestratorMcpFailure({ code: "invalid_request", message });
+}
+
+/** What the caller can fix becomes invalid_request; a disk or host fault stays opaque. */
+function peonPingFailure(error: PeonPingError) {
+  switch (error.code) {
+    case "unmanaged_config":
+    case "install_failed":
+    case "not_available":
+      return new OrchestratorMcpFailure({ code: "invalid_request", message: error.message });
+    case "project_not_found":
+      return new OrchestratorMcpFailure({
+        code: "invalid_request",
+        message: "The project was not found.",
+      });
+    case "io":
+      return unavailable();
+  }
 }
 
 function worktreeCheckHint(
@@ -765,6 +784,39 @@ export const layer = McpToolAccess.toLayer(ProjectToolkit, {
         commandId: yield* newCommandId(),
       }).pipe(Effect.mapError(projectFailure));
     }),
+  ),
+  // Reading needs no write access; only a change does.
+  t3_project_peon_ping: McpToolAccess.either(
+    (input) => input.enabled === undefined,
+    McpToolAccess.reads(({ projectId, pack }) =>
+      Effect.gen(function* () {
+        yield* readCaller();
+        if (pack !== undefined)
+          return yield* new OrchestratorMcpFailure({
+            code: "invalid_request",
+            message: "pack needs enabled:true; without enabled the tool only reads.",
+          });
+        const peonPing = yield* PeonPing.PeonPingService;
+        const state = yield* peonPing
+          .projectState({ projectId })
+          .pipe(Effect.mapError(peonPingFailure));
+        return { status: yield* peonPing.status, state };
+      }),
+    ),
+    McpToolAccess.writesEnvironment(({ projectId, enabled, pack }) =>
+      Effect.gen(function* () {
+        const peonPing = yield* PeonPing.PeonPingService;
+        // overwriteUnmanaged stays a user's choice in the UI, never an agent's.
+        const state = yield* peonPing
+          .setProject({
+            projectId,
+            enabled: enabled === true,
+            ...(pack === undefined ? {} : { pack }),
+          })
+          .pipe(Effect.mapError(peonPingFailure));
+        return { status: yield* peonPing.status, state };
+      }),
+    ),
   ),
   t3_project_clone: McpToolAccess.writesEnvironment(
     (input) =>

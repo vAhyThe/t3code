@@ -1,6 +1,76 @@
-import { expect, it } from "vite-plus/test";
+import { expect, it, vi } from "vite-plus/test";
+import { fakeTimers, stubGlobal } from "../test/render";
 
 import { applyThemeCss } from "./themeCss";
+
+it("keeps the desktop icon on the latest theme and restores the default without an icon", async () => {
+  const icons: Array<string | null> = [];
+  using _bridge = stubGlobal("desktopBridge", {
+    setThemeIcon: async (image: string | null) => {
+      icons.push(image);
+      return true;
+    },
+  });
+  using _css = { [Symbol.dispose]: () => applyThemeCss(undefined) };
+  const css = (fill: string) => {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="${fill}"/></svg>`;
+    return `:root { --t3-app-icon: url("data:image/svg+xml;base64,${btoa(svg)}"); }`;
+  };
+  applyThemeCss(css("#ff0000"));
+  applyThemeCss(css("#00ff00"));
+  await vi.waitFor(() => expect(icons).toHaveLength(1));
+  const image = new Image();
+  image.src = icons[0]!;
+  await image.decode();
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 1;
+  const context = canvas.getContext("2d")!;
+  context.drawImage(image, 0, 0, 1, 1);
+  expect(Array.from(context.getImageData(0, 0, 1, 1).data)).toEqual([0, 255, 0, 255]);
+
+  applyThemeCss(undefined);
+  await vi.waitFor(() =>
+    expect(icons).toEqual([expect.stringMatching(/^data:image\/png;base64,/), null]),
+  );
+});
+
+it("keeps theme clocks on local calendar time across midnight, suspension and theme changes", async () => {
+  using _timers = fakeTimers();
+  const visibility = vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+  using _visibility = { [Symbol.dispose]: () => visibility.mockRestore() };
+  const probe = document.createElement("div");
+  probe.dataset.themeClockProbe = "";
+  document.body.append(probe);
+  using _probe = { [Symbol.dispose]: () => probe.remove() };
+  using _css = { [Symbol.dispose]: () => applyThemeCss(undefined) };
+  const content = () => getComputedStyle(probe, "::before").content;
+
+  vi.setSystemTime(new Date(2026, 11, 31, 23, 59, 59));
+  applyThemeCss(
+    '[data-theme-clock-probe]::before { content: var(--t3-clock-time, "missing") " | " var(--t3-clock-day, "missing"); }',
+  );
+  expect(content()).toContain("23:59:59");
+  expect(content()).toContain("365");
+
+  await vi.advanceTimersByTimeAsync(1000);
+  expect(content()).toContain("00:00:00");
+  expect(content()).toContain("001");
+
+  visibility.mockReturnValue("hidden");
+  document.dispatchEvent(new Event("visibilitychange"));
+  vi.setSystemTime(new Date(2028, 2, 1, 8, 9, 8));
+  await vi.advanceTimersByTimeAsync(2000);
+  expect(content()).toContain("00:00:00");
+  expect(content()).toContain("001");
+  visibility.mockReturnValue("visible");
+  document.dispatchEvent(new Event("visibilitychange"));
+  expect(content()).toContain("08:09:10");
+  expect(content()).toContain("061");
+
+  applyThemeCss(undefined);
+  expect(document.documentElement.style.getPropertyValue("--t3-clock-time")).toBe("");
+  expect(document.documentElement.style.getPropertyValue("--t3-clock-day")).toBe("");
+});
 
 it("applies theme CSS and drops every rule that would load a remote file", () => {
   const probe = document.createElement("div");

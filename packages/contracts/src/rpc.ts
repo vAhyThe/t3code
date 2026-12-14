@@ -521,6 +521,17 @@ import {
 } from "./sourceControl.ts";
 import { VcsError } from "./vcs.ts";
 import { Project, ProjectMutation, ProjectMutationError } from "./project.ts";
+import {
+  PeonPingError,
+  PeonPingPacksResult,
+  PeonPingPreview,
+  PeonPingPreviewInput,
+  PeonPingProjectState,
+  PeonPingProjectStateInput,
+  PeonPingSetGlobalEnabledInput,
+  PeonPingSetProjectInput,
+  PeonPingStatus,
+} from "./peonPing.ts";
 
 export const WS_METHODS = {
   projectsListEntries: "projects.listEntries",
@@ -644,6 +655,12 @@ export const WS_METHODS = {
   serverGetStorageCleanupReport: "server.getStorageCleanupReport",
   serverGetDatabaseStorage: "server.getDatabaseStorage",
   serverReclaimDatabaseSpace: "server.reclaimDatabaseSpace",
+  peonPingStatus: "peonPing.status",
+  peonPingPacks: "peonPing.packs",
+  peonPingProjectState: "peonPing.projectState",
+  peonPingSetProject: "peonPing.setProject",
+  peonPingSetGlobal: "peonPing.setGlobalEnabled",
+  peonPingPreview: "peonPing.preview",
   peerLinksList: "peerLinks.list",
   peerLinksNames: "peerLinks.names",
   threadHandoffOptions: "threadHandoff.options",
@@ -2695,6 +2712,42 @@ const WsSubscribeResourceTelemetryRpc = Rpc.make(WS_METHODS.subscribeResourceTel
   stream: true,
 });
 
+const WsPeonPingStatusRpc = Rpc.make(WS_METHODS.peonPingStatus, {
+  payload: Schema.Struct({}),
+  success: PeonPingStatus,
+  error: EnvironmentAuthorizationError,
+});
+
+const WsPeonPingPacksRpc = Rpc.make(WS_METHODS.peonPingPacks, {
+  payload: Schema.Struct({}),
+  success: PeonPingPacksResult,
+  error: EnvironmentAuthorizationError,
+});
+
+const WsPeonPingProjectStateRpc = Rpc.make(WS_METHODS.peonPingProjectState, {
+  payload: PeonPingProjectStateInput,
+  success: PeonPingProjectState,
+  error: Schema.Union([PeonPingError, EnvironmentAuthorizationError]),
+});
+
+const WsPeonPingSetProjectRpc = Rpc.make(WS_METHODS.peonPingSetProject, {
+  payload: PeonPingSetProjectInput,
+  success: PeonPingProjectState,
+  error: Schema.Union([PeonPingError, EnvironmentAuthorizationError]),
+});
+
+const WsPeonPingSetGlobalRpc = Rpc.make(WS_METHODS.peonPingSetGlobal, {
+  payload: PeonPingSetGlobalEnabledInput,
+  success: PeonPingStatus,
+  error: Schema.Union([PeonPingError, EnvironmentAuthorizationError]),
+});
+
+const WsPeonPingPreviewRpc = Rpc.make(WS_METHODS.peonPingPreview, {
+  payload: PeonPingPreviewInput,
+  success: Schema.NullOr(PeonPingPreview),
+  error: Schema.Union([PeonPingError, EnvironmentAuthorizationError]),
+});
+
 export class RpcScopeAuthorization extends RpcMiddleware.Service<RpcScopeAuthorization>()(
   "t3/contracts/RpcScopeAuthorization",
   { error: EnvironmentAuthorizationError },
@@ -2976,4 +3029,10 @@ export const WsRpcGroup = RpcGroup.make(
   WsOrchestrationV2SubscribeThreadRpc,
   WsOrchestrationV2SubscribeCommandOutputRpc,
   WsOrchestrationV2SubscribePromptSuggestionRpc,
+  WsPeonPingStatusRpc,
+  WsPeonPingPacksRpc,
+  WsPeonPingProjectStateRpc,
+  WsPeonPingSetProjectRpc,
+  WsPeonPingSetGlobalRpc,
+  WsPeonPingPreviewRpc,
 ).middleware(RpcScopeAuthorization);

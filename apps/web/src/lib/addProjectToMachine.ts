@@ -57,6 +57,8 @@ export interface AddProjectToMachineInput {
   readonly remoteUrl: string;
   readonly destinationPath: string;
   readonly files: ReadonlyArray<string>;
+  /** Runs once the clone is done and its files are copied, e.g. to set the project's peon-ping. */
+  readonly afterClone?: (projectId: ProjectId) => Promise<void>;
 }
 
 function failureMessage(result: Parameters<typeof squashAtomCommandFailure>[0]): string {
@@ -68,7 +70,11 @@ function failureMessage(result: Parameters<typeof squashAtomCommandFailure>[0]):
  * Resolves when the clone finishes, or null once it is removed. A failed or
  * cancelled clone keeps waiting, since the composer offers a retry.
  */
-function waitForClone(environmentId: EnvironmentId, projectId: ProjectId, stopOnFailure: boolean) {
+export function waitForClone(
+  environmentId: EnvironmentId,
+  projectId: ProjectId,
+  stopOnFailure = false,
+) {
   return new Promise<ProjectCloneSnapshot | null>((resolve) => {
     const atom = environmentProjectClonesAtom(environmentId);
     let seen = false;
@@ -173,7 +179,7 @@ export async function addProjectToMachine(
     throw new Error(failureMessage(started));
   }
   // The server clones for the existing project when one already owns the empty destination.
-  const { projectId } = started.value;
+  const { projectId, cwd } = started.value;
   const targetRef = { environmentId: input.target.environmentId, projectId };
   const copyKey = scopedProjectKey(targetRef);
   if (projectId !== input.projectId) {
@@ -183,7 +189,7 @@ export async function addProjectToMachine(
     }
   }
   void suggestAppAccessForRemote(input.target.environmentId, input.remoteUrl);
-  if (reads.length === 0 && !options) return projectId;
+  if (reads.length === 0 && !options && !input.afterClone) return projectId;
 
   const finish = async () => {
     const clone = await waitForClone(input.target.environmentId, projectId, options !== undefined);
@@ -204,7 +210,7 @@ export async function addProjectToMachine(
         {
           environmentId: input.target.environmentId,
           input: {
-            cwd: started.value.cwd,
+            cwd,
             relativePath: input.subdirectory
               ? `${input.subdirectory}/${read.relativePath}`
               : read.relativePath,
@@ -233,6 +239,7 @@ export async function addProjectToMachine(
           },
     );
     if (options && failed.length > 0) throw new Error(failed.join("\n"));
+    await input.afterClone?.(projectId);
   };
   if (options) await finish();
   else void finish();

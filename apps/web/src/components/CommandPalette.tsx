@@ -303,10 +303,19 @@ import { readPullRequestListPreferences } from "~/components/pullRequest/pullReq
 import { readIssueListPreferences } from "~/components/issue/issueListPreferences";
 import { IssueGlyph } from "~/components/issue/issuePresentation";
 import { useThreadRouteTarget } from "../hooks/useThreadRouteTarget";
+import {
+  peonPingFolderKey,
+  useAddProjectPeonPing,
+  type AddProjectPeonPingTarget,
+} from "../hooks/useAddProjectPeonPing";
+import { waitForClone } from "../lib/addProjectToMachine";
+import { PeonPingProjectField } from "./PeonPingProjectField";
 import { threadRecentUse } from "@t3tools/shared/paletteSearch";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 
 const EMPTY_BROWSE_ENTRIES: FilesystemBrowseResult["entries"] = [];
+const PEON_PING_NEW_PROJECT_KEY = "new-project";
+const peonPingCloneKey = (remoteUrl: string) => `clone:${remoteUrl}`;
 const ADD_PROJECT_ENTRY_GROUP = "add-project";
 const NEW_THREAD_IN_GROUP = "projects";
 const latestProjectOpen = new Map<DraftId | null, symbol>();
@@ -945,6 +954,27 @@ function OpenCommandPaletteDialog(props: {
           caseSensitive: !isWindowsPlatform(browseEnvironmentPlatform),
         })
       : filterFilesystemBrowseEntries(browseEntries, browsePath.filterQuery);
+  // Each project-creating flow keeps its own peon-ping draft; only an existing folder prefills it.
+  const peonPingEnvironmentId =
+    newProjectFlow?.environmentId ?? addProjectCloneFlow?.environmentId ?? browseEnvironmentId;
+  const peonPingTarget: AddProjectPeonPingTarget | null =
+    newProjectFlow !== null
+      ? { key: PEON_PING_NEW_PROJECT_KEY, prefillRoot: null }
+      : addProjectCloneFlow?.step === "confirm"
+        ? { key: peonPingCloneKey(addProjectCloneFlow.remoteUrl), prefillRoot: null }
+        : isBrowsing && addProjectCloneFlow === null
+          ? {
+              key: peonPingFolderKey(
+                hasTrailingPathSeparator(query)
+                  ? (browseResult?.parentPath ?? query)
+                  : (exactBrowseEntry?.fullPath ?? query),
+              ),
+              prefillRoot: hasTrailingPathSeparator(query)
+                ? (browseResult?.parentPath ?? null)
+                : (exactBrowseEntry?.fullPath ?? null),
+            }
+          : null;
+  const peonPing = useAddProjectPeonPing(peonPingEnvironmentId, peonPingTarget);
 
   const prefetchBrowsePath = async (
     partialPath: string,
@@ -2297,6 +2327,10 @@ function OpenCommandPaletteDialog(props: {
     }
     using projectOpen = captureProjectOpen();
     onProjectOpen(projectOpen.claim);
+    const peonPingAfterCreate = peonPing.afterCreate(
+      input.environmentId,
+      peonPingFolderKey(rawCwd),
+    );
     const projectId = newProjectId();
     const createResult = await createProject({
       environmentId: input.environmentId,
@@ -2321,6 +2355,8 @@ function OpenCommandPaletteDialog(props: {
       }
       return;
     }
+    // A pack download can take a while; the new project opens meanwhile.
+    void peonPingAfterCreate?.(projectId);
 
     const navigationResult = await settlePromise(() =>
       openAddedProject(
@@ -2431,12 +2467,17 @@ function OpenCommandPaletteDialog(props: {
     using projectOpen = captureProjectOpen();
     newProjectSubmittingRef.current = true;
     setIsCreatingNewProject(true);
+    const peonPingAfterCreate = peonPing.afterCreate(
+      newProjectFlow.environmentId,
+      PEON_PING_NEW_PROJECT_KEY,
+    );
     const created = await settlePromise(() =>
       createNewProject(
         {
           environmentId: newProjectFlow.environmentId,
           name: newProjectName,
           publishTo: newProjectPublishes ? newProjectPublishTarget : null,
+          ...(peonPingAfterCreate ? { afterCreate: peonPingAfterCreate } : {}),
         },
         (projectRef, project) => openSyncedProject(projectRef, project, projectOpen),
       ),
@@ -2614,6 +2655,10 @@ function OpenCommandPaletteDialog(props: {
       return;
     }
 
+    const peonPingAfterCreate = peonPing.afterCreate(
+      addProjectCloneFlow.environmentId,
+      peonPingCloneKey(addProjectCloneFlow.remoteUrl),
+    );
     const paletteAtStart = useCommandPaletteStore.getState();
     const flowGeneration = cloneLookupGeneration.current;
     using projectOpen = captureProjectOpen();
@@ -2640,6 +2685,12 @@ function OpenCommandPaletteDialog(props: {
         );
       }
       return;
+    }
+    if (peonPingAfterCreate) {
+      const cloneEnvironmentId = addProjectCloneFlow.environmentId;
+      void waitForClone(cloneEnvironmentId, startResult.value.projectId).then((clone) =>
+        clone === null ? undefined : peonPingAfterCreate(startResult.value.projectId),
+      );
     }
     void suggestAppAccessForRemote(
       addProjectCloneFlow.environmentId,
@@ -3544,6 +3595,17 @@ function OpenCommandPaletteDialog(props: {
       ) : isBrowsePending && browseResult === null ? (
         <div role="status" className="px-4 py-3 text-sm text-muted-foreground">
           <T>Loading folders...</T>
+        </div>
+      ) : null}
+      {peonPingTarget !== null && peonPingEnvironmentId !== null ? (
+        <div className="shrink-0 border-b px-4 py-3 empty:hidden">
+          <PeonPingProjectField
+            environmentId={peonPingEnvironmentId}
+            value={peonPing.draft}
+            onChange={peonPing.setDraft}
+            {...(peonPing.folderState ? { state: peonPing.folderState } : {})}
+            busy={peonPing.loading || isCreatingNewProject || isBrowsePending}
+          />
         </div>
       ) : null}
       <CommandPaletteThreadQueryContext value={threadSearchQuery}>

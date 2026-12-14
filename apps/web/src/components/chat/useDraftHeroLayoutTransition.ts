@@ -1,5 +1,6 @@
 import { useStableCallback } from "../../hooks/useStableCallback";
 import { useLayoutEffect, useRef } from "react";
+import { revealThemeBackdrop, themeMotionEnabled } from "../../themeMotion";
 import {
   DRAFT_HERO_TRANSITION_ANIMATION_ID,
   DRAFT_HERO_TRANSITION_EASING,
@@ -9,12 +10,15 @@ export function useDraftHeroLayoutTransition(
   isDraftHeroState: boolean,
   animationsActive: boolean,
   animationDurationMs: number,
+  threadKey: string,
 ) {
   const transitionGroupRef = useRef<HTMLDivElement | null>(null);
   const composerAnchorRef = useRef<HTMLDivElement | null>(null);
   const previousStateRef = useRef(isDraftHeroState);
+  const previousThreadKeyRef = useRef(threadKey);
   const previousComposerRectRef = useRef<DOMRect | null>(null);
   const animationRef = useRef<Animation | null>(null);
+  const stopBackdropRef = useRef(() => {});
   const captureComposerRect = useStableCallback(() => {
     previousComposerRectRef.current = composerAnchorRef.current?.getBoundingClientRect() ?? null;
   });
@@ -23,17 +27,27 @@ export function useDraftHeroLayoutTransition(
   useLayoutEffect(() => {
     const transitionGroup = transitionGroupRef.current;
     const nextComposerRect = composerAnchorRef.current?.getBoundingClientRect() ?? null;
-    const stateChanged = previousStateRef.current !== isDraftHeroState;
+    const sameThread = previousThreadKeyRef.current === threadKey;
+    const stateChanged = sameThread && previousStateRef.current !== isDraftHeroState;
+    const themedDock = stateChanged && !isDraftHeroState && themeMotionEnabled(transitionGroup);
     const mobileComposerTransitionActive =
       typeof document !== "undefined" &&
       document.documentElement.dataset.mobileComposerRouteTransition === "true";
 
     animationRef.current?.cancel();
     animationRef.current = null;
+    stopBackdropRef.current();
+    if (themedDock) {
+      stopBackdropRef.current = revealThemeBackdrop(
+        transitionGroup
+          ?.closest("[data-chat-column]")
+          ?.querySelector('[data-workspace-area="conversation"]') ?? null,
+      );
+    }
     const previousComposerRect = previousComposerRectRef.current;
     if (
       stateChanged &&
-      animationsActive &&
+      (animationsActive || themedDock) &&
       !mobileComposerTransitionActive &&
       transitionGroup &&
       previousComposerRect &&
@@ -49,8 +63,9 @@ export function useDraftHeroLayoutTransition(
             { transform: "translate3d(0, 0, 0)" },
           ],
           {
-            duration: animationDurationMs,
+            duration: themedDock ? 820 : animationDurationMs,
             easing: DRAFT_HERO_TRANSITION_EASING,
+            ...(themedDock ? { delay: 110, fill: "backwards" as const } : {}),
           },
         );
         animation.id = DRAFT_HERO_TRANSITION_ANIMATION_ID;
@@ -63,8 +78,14 @@ export function useDraftHeroLayoutTransition(
       }
     }
     previousStateRef.current = isDraftHeroState;
+    previousThreadKeyRef.current = threadKey;
     previousComposerRectRef.current = nextComposerRect;
-  }, [animationDurationMs, animationsActive, isDraftHeroState]);
+    return () => {
+      animationRef.current?.cancel();
+      animationRef.current = null;
+      stopBackdropRef.current();
+    };
+  }, [animationDurationMs, animationsActive, isDraftHeroState, threadKey]);
 
   return { transitionGroupRef, composerAnchorRef, captureComposerRect } as const;
 }
