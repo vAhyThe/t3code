@@ -152,9 +152,9 @@ export function PeonPingPickerView({
         />
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className="text-sm font-medium">{gt`Enable peon-ping for this project`}</span>
-          <span className="text-xs text-muted-foreground">{gt`Plays only in this project (Claude Code).`}</span>
+          <span className="text-xs text-muted-foreground">{gt`T3 notifications use this pack for all providers.`}</span>
           <span className="text-xs text-muted-foreground/80">
-            {gt`Doesn't apply to Claude instances with their own config folder.`}
+            {gt`Claude Code hooks have their own pause setting.`}
           </span>
         </span>
       </label>

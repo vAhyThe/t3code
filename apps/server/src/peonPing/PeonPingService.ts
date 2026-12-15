@@ -7,6 +7,7 @@ import {
   type PeonPingProjectState,
   type PeonPingSetProjectInput,
   type PeonPingStatus,
+  type PeonPingSoundEvent,
   type ProjectId,
 } from "@t3tools/contracts";
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
@@ -135,6 +136,7 @@ export class PeonPingService extends Context.Service<
     /** A sound from an installed pack, for the client-side preview; null for anything else. */
     readonly previewFile: (
       pack: string,
+      event?: PeonPingSoundEvent,
     ) => Effect.Effect<{ readonly path: string; readonly contentType: string } | null>;
   }
 >()("t3/peonPing/PeonPingService") {}
@@ -564,29 +566,43 @@ export const makeWith = Effect.fn("PeonPingService.makeWith")(function* (options
     return yield* statusFor(install);
   });
 
-  const previewSound = (manifest: JsonRecord | null): string | null => {
+  const soundPositions = new Map<string, number>();
+  const previewSound = (
+    manifest: JsonRecord | null,
+    event?: PeonPingSoundEvent,
+    pack = "",
+  ): string | null => {
     if (manifest === null || !isRecord(manifest.categories)) return null;
     const categories = manifest.categories;
-    const ordered = [
-      categories["session.start"],
-      ...Object.entries(categories)
-        .filter(([key]) => key !== "session.start")
-        .map(([, value]) => value),
-    ];
+    const ordered =
+      event === undefined
+        ? [
+            categories["session.start"],
+            ...Object.entries(categories)
+              .filter(([key]) => key !== "session.start")
+              .map(([, value]) => value),
+          ]
+        : [categories[event]];
     for (const category of ordered) {
       if (!isRecord(category) || !Array.isArray(category.sounds)) continue;
-      for (const sound of category.sounds) {
-        if (isRecord(sound) && typeof sound.file === "string" && sound.file.length > 0) {
-          return sound.file.includes("/") ? sound.file : `sounds/${sound.file}`;
-        }
-      }
+      const files = category.sounds.flatMap((sound) =>
+        isRecord(sound) && typeof sound.file === "string" && sound.file.length > 0
+          ? [sound.file]
+          : [],
+      );
+      if (files.length === 0) continue;
+      const key = `${pack}:${event ?? "preview"}`;
+      const position = event === undefined ? 0 : (soundPositions.get(key) ?? 0) % files.length;
+      if (event !== undefined) soundPositions.set(key, (position + 1) % files.length);
+      const file = files[position]!;
+      return file.includes("/") ? file : `sounds/${file}`;
     }
     return null;
   };
 
   const previewFile: PeonPingService["Service"]["previewFile"] = Effect.fn(
     "PeonPingService.previewFile",
-  )(function* (pack) {
+  )(function* (pack, event) {
     if (!PACK_NAME.test(pack)) return null;
     const install = yield* detect;
     if (install === null || !(yield* isInstalled(install.peonDir, pack))) return null;
@@ -595,12 +611,14 @@ export const makeWith = Effect.fn("PeonPingService.makeWith")(function* (options
       .readFileString(path.join(dir, "openpeon.json"))
       .pipe(Effect.orElseSucceed(() => null));
     const relative =
-      previewSound(manifestRaw === null ? null : parseRecord(manifestRaw)) ??
-      (yield* fs.readDirectory(path.join(dir, "sounds")).pipe(
-        Effect.map((files) => files.toSorted().at(0)),
-        Effect.map((file) => (file === undefined ? null : `sounds/${file}`)),
-        Effect.orElseSucceed(() => null),
-      ));
+      previewSound(manifestRaw === null ? null : parseRecord(manifestRaw), event, pack) ??
+      (event !== undefined
+        ? null
+        : yield* fs.readDirectory(path.join(dir, "sounds")).pipe(
+            Effect.map((files) => files.toSorted().at(0)),
+            Effect.map((file) => (file === undefined ? null : `sounds/${file}`)),
+            Effect.orElseSucceed(() => null),
+          ));
     if (relative === null) return null;
     const file = path.resolve(dir, relative);
     if (!isWithin(file, dir)) return null;

@@ -1,3 +1,4 @@
+import { projectNotificationSound } from "../lib/projectNotificationSound";
 import { msg } from "gt-react";
 import { m } from "../i18n/messages";
 import {
@@ -183,8 +184,21 @@ export function startThreadNotifications(
                 ? m(msg("Guest request"))
                 : m(msg("Input needed"));
     if (hasNotificationSound(mode)) {
-      void playNotificationSound(kind, () =>
-        hasNotificationSound(getClientSettings().notificationMode),
+      void playNotificationSound(
+        kind,
+        () => hasNotificationSound(getClientSettings().notificationMode),
+        projectNotificationSound(registry, {
+          environmentId,
+          projectId: thread.projectId,
+          event:
+            kind === "completion"
+              ? "task.complete"
+              : status === "failed"
+                ? "task.error"
+                : status === "limited"
+                  ? "resource.limit"
+                  : "input.required",
+        }),
       );
     }
     if (

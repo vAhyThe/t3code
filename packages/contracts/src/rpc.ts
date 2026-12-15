@@ -526,6 +526,7 @@ import {
   PeonPingPacksResult,
   PeonPingPreview,
   PeonPingPreviewInput,
+  PeonPingNotificationSoundInput,
   PeonPingProjectState,
   PeonPingProjectStateInput,
   PeonPingSetGlobalEnabledInput,
@@ -661,6 +662,7 @@ export const WS_METHODS = {
   peonPingSetProject: "peonPing.setProject",
   peonPingSetGlobal: "peonPing.setGlobalEnabled",
   peonPingPreview: "peonPing.preview",
+  peonPingNotificationSound: "peonPing.notificationSound",
   peerLinksList: "peerLinks.list",
   peerLinksNames: "peerLinks.names",
   threadHandoffOptions: "threadHandoff.options",
@@ -2742,6 +2744,12 @@ const WsPeonPingSetGlobalRpc = Rpc.make(WS_METHODS.peonPingSetGlobal, {
   error: Schema.Union([PeonPingError, EnvironmentAuthorizationError]),
 });
 
+const WsPeonPingNotificationSoundRpc = Rpc.make(WS_METHODS.peonPingNotificationSound, {
+  payload: PeonPingNotificationSoundInput,
+  success: Schema.NullOr(PeonPingPreview),
+  error: Schema.Union([PeonPingError, EnvironmentAuthorizationError]),
+});
+
 const WsPeonPingPreviewRpc = Rpc.make(WS_METHODS.peonPingPreview, {
   payload: PeonPingPreviewInput,
   success: Schema.NullOr(PeonPingPreview),
@@ -3035,4 +3043,5 @@ export const WsRpcGroup = RpcGroup.make(
   WsPeonPingSetProjectRpc,
   WsPeonPingSetGlobalRpc,
   WsPeonPingPreviewRpc,
+  WsPeonPingNotificationSoundRpc,
 ).middleware(RpcScopeAuthorization);

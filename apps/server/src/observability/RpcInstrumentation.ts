@@ -111,6 +111,7 @@ const RPC_AGGREGATES = {
   [WS_METHODS.peonPingSetProject]: "server",
   [WS_METHODS.peonPingSetGlobal]: "server",
   [WS_METHODS.peonPingPreview]: "server",
+  [WS_METHODS.peonPingNotificationSound]: "server",
   [WS_METHODS.serverGetProcessDiagnostics]: "server",
   [WS_METHODS.serverGetHostResources]: "server",
   [WS_METHODS.serverGetProcessResourceHistory]: "server",

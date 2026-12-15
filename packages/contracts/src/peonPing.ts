@@ -87,3 +87,16 @@ export const PeonPingPreview = Schema.Struct({
   base64: Schema.String,
 });
 export type PeonPingPreview = typeof PeonPingPreview.Type;
+
+export const PeonPingSoundEvent = Schema.Literals([
+  "task.complete",
+  "input.required",
+  "task.error",
+  "resource.limit",
+]);
+export type PeonPingSoundEvent = typeof PeonPingSoundEvent.Type;
+export const PeonPingNotificationSoundInput = Schema.Struct({
+  projectId: ProjectId,
+  event: PeonPingSoundEvent,
+});
+export type PeonPingNotificationSoundInput = typeof PeonPingNotificationSoundInput.Type;

@@ -1,3 +1,4 @@
+import { ProjectId } from "@t3tools/contracts";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { describe, expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
@@ -6,16 +7,20 @@ import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
 
 import * as PeonPingService from "./PeonPingService.ts";
-import { PEON_PING_PREVIEW_MAX_BYTES, readPeonPingPreview } from "./peonPingPreview.ts";
+import {
+  PEON_PING_PREVIEW_MAX_BYTES,
+  readPeonPingPreview,
+  readPeonPingNotificationSound,
+} from "./peonPingPreview.ts";
 
 const SOUND_BYTES = new Uint8Array([0x49, 0x44, 0x33, 0x04, 0x00, 0xff]);
 
 /** Runs the reader against a mocked service that maps pack names to files in a temp dir. */
-const withPreviews = <A>(
+const withPreviews = <A, E>(
   files: Readonly<Record<string, Uint8Array>>,
   run: (
     requested: string[],
-  ) => Effect.Effect<A, never, PeonPingService.PeonPingService | FileSystem.FileSystem>,
+  ) => Effect.Effect<A, E, PeonPingService.PeonPingService | FileSystem.FileSystem>,
 ) =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
@@ -70,3 +75,51 @@ describe("readPeonPingPreview", () => {
     ),
   );
 });
+
+it.effect(
+  "notification sound uses the selected project pack and event instead of the global pack",
+  () =>
+    withPreviews({ peon: SOUND_BYTES }, () =>
+      Effect.gen(function* () {
+        const service = yield* PeonPingService.PeonPingService;
+        const requests: string[] = [];
+        const projectId = ProjectId.make("project-with-selected-pack");
+        const sound = yield* readPeonPingNotificationSound({
+          projectId,
+          event: "task.complete",
+        }).pipe(
+          Effect.provideService(PeonPingService.PeonPingService, {
+            ...service,
+            projectState: (input) => {
+              expect(input).toEqual({ projectId });
+              return Effect.succeed({ kind: "on" as const, managed: true, pack: "peon" });
+            },
+            previewFile: (pack, event) => {
+              requests.push(`${pack}:${event}`);
+              return service.previewFile(pack, event);
+            },
+          }),
+        );
+        expect(sound?.base64).toBe(Buffer.from(SOUND_BYTES).toString("base64"));
+        expect(requests).toEqual(["peon:task.complete"]);
+      }),
+    ),
+);
+it.effect("disabled project sound returns null without reading a sound", () =>
+  withPreviews({ peon: SOUND_BYTES }, (requests) =>
+    Effect.gen(function* () {
+      const service = yield* PeonPingService.PeonPingService;
+      const sound = yield* readPeonPingNotificationSound({
+        projectId: ProjectId.make("off"),
+        event: "input.required",
+      }).pipe(
+        Effect.provideService(PeonPingService.PeonPingService, {
+          ...service,
+          projectState: () => Effect.succeed({ kind: "off" as const }),
+        }),
+      );
+      expect(sound).toBeNull();
+      expect(requests).toEqual([]);
+    }),
+  ),
+);

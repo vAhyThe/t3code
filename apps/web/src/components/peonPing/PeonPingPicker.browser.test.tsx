@@ -110,7 +110,7 @@ describe("PeonPingPicker", () => {
     );
 
     await expect
-      .element(screen.getByText("Doesn't apply to Claude instances with their own config folder."))
+      .element(screen.getByText("Claude Code hooks have their own pause setting."))
       .toBeInTheDocument();
     await userEvent.click(screen.getByRole("switch"));
 

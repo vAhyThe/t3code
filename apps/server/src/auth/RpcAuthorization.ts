@@ -141,6 +141,7 @@ export const RPC_REQUIRED_SCOPES = {
   // Rewrites the host-wide peon-ping config, not one project's.
   [WS_METHODS.peonPingSetGlobal]: AuthSettingsWriteScope,
   [WS_METHODS.peonPingPreview]: AuthOrchestrationReadScope,
+  [WS_METHODS.peonPingNotificationSound]: AuthOrchestrationReadScope,
   [WS_METHODS.serverGetProcessDiagnostics]: AuthDiagnosticsReadScope,
   // Thread load balancing reads host load, so it needs thread scope rather than diagnostics scope.
   [WS_METHODS.serverGetHostResources]: AuthOrchestrationReadScope,

@@ -2137,6 +2137,10 @@ export function createServerEnvironmentAtoms<R, E>(
       tag: WS_METHODS.peonPingSetGlobal,
     }),
     // A command, not a query: audio stays out of the atom cache until someone presses play.
+    peonPingNotificationSound: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:peon-ping:notification-sound",
+      tag: WS_METHODS.peonPingNotificationSound,
+    }),
     peonPingPreview: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:peon-ping:preview",
       tag: WS_METHODS.peonPingPreview,

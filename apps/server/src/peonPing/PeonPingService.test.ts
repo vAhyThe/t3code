@@ -556,4 +556,35 @@ it.layer(NodeServices.layer)("PeonPingService", (it) => {
       }),
     ),
   );
+  it.effect(
+    "notification audio selects the event category, rotates clips and ignores the hook pause flag",
+    () =>
+      withPeon({}, ({ peonDir }) =>
+        Effect.gen(function* () {
+          const fs = yield* FileSystem.FileSystem;
+          const peon = yield* service;
+          const dir = `${peonDir}/packs/glados`;
+          yield* fs.writeFileString(`${peonDir}/.paused`, "");
+          yield* fs.writeFileString(`${dir}/sounds/b.mp3`, "mp3");
+          yield* fs.writeFileString(
+            `${dir}/openpeon.json`,
+            JSON.stringify({
+              categories: {
+                "session.start": { sounds: [{ file: "sounds/a.mp3" }] },
+                "task.complete": { sounds: [{ file: "sounds/b.mp3" }, { file: "sounds/a.mp3" }] },
+              },
+            }),
+          );
+          assert.strictEqual(
+            (yield* peon.previewFile("glados", "task.complete"))?.path,
+            `${dir}/sounds/b.mp3`,
+          );
+          assert.strictEqual(
+            (yield* peon.previewFile("glados", "task.complete"))?.path,
+            `${dir}/sounds/a.mp3`,
+          );
+          assert.isNull(yield* peon.previewFile("glados", "task.error"));
+        }),
+      ),
+  );
 });

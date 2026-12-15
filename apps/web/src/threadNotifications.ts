@@ -1,4 +1,4 @@
-import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId, PeonPingPreview } from "@t3tools/contracts";
 import type { ClientSettings } from "@t3tools/contracts/settings";
 import { msg, type Msg } from "gt-react";
 
@@ -116,20 +116,36 @@ export function unlockNotificationAudio() {
 export async function playNotificationSound(
   kind: "completion" | "input",
   shouldPlay: () => boolean,
+  customSound?: { readonly key: string; readonly load: () => Promise<PeonPingPreview | null> },
 ) {
-  if (!audioContext || audioContext.state !== "running") return;
+  if (!audioContext || audioContext.state !== "running" || !shouldPlay()) return;
   const context = audioContext;
   const url = kind === "completion" ? completionUrl : inputUrl;
   try {
-    const decoded = await loadNotificationBuffer(context, url);
+    let custom: AudioBuffer | null = null;
+    if (customSound) {
+      try {
+        const sound = await customSound.load();
+        if (sound !== null) {
+          const bytes = Uint8Array.from(atob(sound.base64), (character) => character.charCodeAt(0));
+          custom = await context.decodeAudioData(bytes.buffer);
+        }
+      } catch {
+        // A missing pack, disconnected host or unsupported codec keeps the standard alert.
+      }
+    }
+    const decoded = custom ?? (await loadNotificationBuffer(context, url));
+    const key = custom !== null ? customSound!.key : url;
     if (!shouldPlay() || context.state !== "running") return;
     // Coalesce same-sound bursts after decode to avoid clipping; input and completion alerts keep separate slots.
-    if (context.currentTime < (playingUntil.get(url) ?? 0)) return;
+    if (context.currentTime < (playingUntil.get(key) ?? 0)) return;
     const source = context.createBufferSource();
     source.buffer = decoded;
     source.connect(context.destination);
     source.start();
-    playingUntil.set(url, context.currentTime + decoded.duration);
+    for (const [slot, until] of playingUntil)
+      if (until <= context.currentTime) playingUntil.delete(slot);
+    playingUntil.set(key, context.currentTime + decoded.duration);
   } catch {
     // A failed load is retried on the next alert.
   }

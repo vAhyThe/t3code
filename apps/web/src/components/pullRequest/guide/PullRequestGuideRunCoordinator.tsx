@@ -1,3 +1,4 @@
+import { projectNotificationSound } from "~/lib/projectNotificationSound";
 import { msg } from "gt-react";
 import type { AnyRouter } from "@tanstack/react-router";
 import type { PullRequestReviewGuideResult } from "@t3tools/contracts";
@@ -112,8 +113,14 @@ function watchGuideRun(
     };
     const mode = getClientSettings().notificationMode;
     if (hasNotificationSound(mode)) {
-      void playNotificationSound(failure === null ? "completion" : "input", () =>
-        hasNotificationSound(getClientSettings().notificationMode),
+      void playNotificationSound(
+        failure === null ? "completion" : "input",
+        () => hasNotificationSound(getClientSettings().notificationMode),
+        projectNotificationSound(registry, {
+          environmentId: watch.environmentId,
+          projectId: watch.reference.projectId,
+          event: failure === null ? "task.complete" : "task.error",
+        }),
       );
     }
     if (looking) {
