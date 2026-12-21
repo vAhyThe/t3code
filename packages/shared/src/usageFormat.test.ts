@@ -1,5 +1,5 @@
 import { formatMoney, ALL_TIME_SINCE_DAY, formatDayShort } from "./usageFormat.ts";
-// @effect-diagnostics globalDate:off -- A fixed instant keeps calendar-window assertions deterministic.
+// oxlint-disable effecttsgo/global-date -- A fixed instant keeps calendar-window assertions deterministic.
 import { describe, expect, it, vi } from "vite-plus/test";
 import type { UsageSource } from "@t3tools/contracts";
 

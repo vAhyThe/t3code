@@ -7500,6 +7500,10 @@
   "c5b11890aa7f406f": "Sur quoi travaille-t-on ?",
   "01059eb93804de5a": "Ajouter un projet",
   "dd2ac2de2ccbf08b": "Démarrer sans projet",
+  "9a355d615b406437": "Peon-ping plays everywhere right now",
+  "3847fb12134d764e": "Turn it off outside chosen projects?",
+  "4d2b3446a211b85e": "Keep playing",
+  "ac6ad328858d0a70": "Yes, turn it off",
   "b811b5f23bd8c714": ["Les autorisations de ", ["label"], " ont changé"],
   "84e3d9146dd3e79f": "Cette connexion utilise encore les anciennes autorisations ; certaines actions peuvent donc ne plus être disponibles. Appairez-la à nouveau avec un nouveau lien qui a les autorisations nécessaires.",
   "0456cc6a5159b7f9": "Ouvrir Partage et accès",
@@ -8449,7 +8453,11 @@
           [
             "term",
             "select",
-            { "cr": "demande de modification", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "demande de modification",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -8458,7 +8466,11 @@
           [
             "term",
             "select",
-            { "cr": "demandes de modification", "mr": "merge requests", "other": "pull requests" }
+            {
+              "cr": "demandes de modification",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
           ]
         ]
       }
@@ -9143,6 +9155,7 @@
   "c60e1bdea6022614": "Ce commit n’est pas dans l’espace de travail du fil",
   "a480b18658a30b68": "Ouvrir le lien",
   "012159ac7b90ba7c": "Impossible d’ouvrir le lien de la pull request",
+  "49854d102de93a99": ["Couldn't set peon-ping: ", ["message"]],
   "de1be67854b45646": "Raccourci clavier non valide.",
   "d8c1d99f74954d77": "Aucun environnement n’est sélectionné.",
   "68a71b09cb86bb87": "Cette connexion ne peut pas redémarrer le moniteur de ressources.",
@@ -13476,6 +13489,18 @@
     "."
   ],
   "f5d986fad54b4670": "Ajouter au PATH",
+  "1ce8920140e3b70b": "Enable peon-ping for this project",
+  "5b8e3278d8dad78c": "Les notifications T3 utilisent ce pack pour tous les fournisseurs.",
+  "a22772041dc9d024": "Les hooks Claude Code ont leur propre réglage de pause.",
+  "1e75088b7fc9388d": "This project has its own peon-ping config.",
+  "d5e1c6c72495f2ed": "Overwrite",
+  "d5130d5b0ea38243": "Sound pack",
+  "189fc4f4ea217878": "Search packs…",
+  "46161e31c2dfc896": ["Installed (", ["count"], ")"],
+  "46694a7bc1cbc864": ["All (", ["count"], ")"],
+  "0be81321dc1074a5": "No packs match.",
+  "693ea2b78c273b2a": "Installed",
+  "7e86071aeab28daa": ["Download · ", ["size"]],
   "7f5a37821edc1814": "Autorisé",
   "86a2917f997a6e61": "Autoriser",
   "7293917d0331ceb3": "Impossible de vérifier les autorisations. Nous réessaierons automatiquement.",
@@ -13705,7 +13730,17 @@
   "ec4bf0bce12d6b9c": "Association...",
   "3e42814d5a07cf27": "Associer",
   "2fa87a620c5db1e0": "Associer une pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " veut fusionner dans ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " veut fusionner dans ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Impossible d’enregistrer l’accès des mainteneurs",
   "0132728080519974": [
     "Impossible de copier le lien de la ",
@@ -15364,7 +15399,14 @@
   "90084d8fffa782d8": "Associée par vous",
   "d7ed527e069220cf": "Créée depuis ce fil",
   "8f6d43742110dd63": "Associée par l’agent",
-  "a3d03da7c8b9912e": ["associée", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "associée",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Trouvée dans la pile",
   "edd5611a96a67013": "Écartée",
   "3d6039f3e56f6448": "En attente de l’état de l’hôte",
@@ -15397,10 +15439,24 @@
   "5f029a6440de2840": "Éléments associés indisponibles",
   "f4c3f09d10b451b3": "L’environnement du fil n’est pas disponible.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " associée"], "other": [["count"], " associées"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " associée"],
+        "other": [["count"], " associées"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " ouverte"], "other": [["count"], " ouvertes"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " ouverte"],
+        "other": [["count"], " ouvertes"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Surveillance : l’agent se réveille quand les checks se terminent, que quelqu’un commente ou que la branche entre en conflit",
   "15a560968264b0ed": "Ouvrir",
@@ -16096,7 +16152,16 @@
   "e05df18a60c4310e": "Politique partagée",
   "1a242d5421628927": "Détermine si le travail en arrière-plan peut s’exécuter après le déclenchement d’un intervalle abonné.",
   "77fdf9a4e5c0285d": "Actualiser l’état des branches distantes en arrière-plan.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "seconde", "other": "secondes" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "seconde",
+        "other": "secondes"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervalle de santé des fournisseurs",
   "bae66b38e31db722": "Actualise la disponibilité, les versions et l’état d’authentification des fournisseurs. Les mises à jour du catalogue de modèles suivent les vérifications de mise à jour des fournisseurs.",
   "4105164e21ea3baf": "Moniteur d’alimentation de l’hôte",
@@ -17590,6 +17655,7 @@
   "186789c94ac9930b": "Utilisation : période : 7 jours",
   "c84b603e23d52495": "Utilisation : période : 30 jours",
   "503511783615a85c": "Utilisation : période : 90 jours",
+  "16d641702b7cfe51": "Usage: Period: All time",
   "b9dfc7a0e0eda610": "Rouvrir l’onglet fermé",
   "e18fd44f484b3828": "Aperçu : focus sur l’URL",
   "12d674360d35e41c": "Aperçu : rechercher dans la page",
@@ -17962,6 +18028,8 @@
   "ef17f1556922239b": "Les notifications ne sont pas disponibles dans ce navigateur. Le son seul reste disponible.",
   "9ee6f063bf6f5ed6": "Autorisez les notifications dans les paramètres de votre navigateur ou de votre système, puis choisissez à nouveau cette option. Le son seul reste disponible.",
   "492e983fffbd2d95": "Notifications des fils",
+  "08dae62c81d64c9f": "Peon-ping outside chosen projects",
+  "4734142565c77c09": "When off, peon-ping plays only in projects where you turned it on.",
   "6fecb28c9edcca49": [
     "La requête du manifeste des licences a échoué avec le statut ",
     ["status"],
@@ -18090,6 +18158,7 @@
   "cd2acbace965052d": "Une ou deux lettres ou chiffres.",
   "fc10b8da35c8560e": "Ou collez n’importe quel emoji",
   "4051af9bdf152942": "Enregistrer l’icône",
+  "a54b4917e65d3cb5": "Peon-ping",
   "b752d257b98e76e8": "Dépôt Git",
   "bf3283f05a785a2d": "Dossier",
   "e9e59cea46148bff": "Introuvable",
@@ -18116,6 +18185,8 @@
   "0aed6e958d5fffcd": "Impossible d’enregistrer la règle de regroupement",
   "15acc9e2fc4d0919": ["Règle de regroupement de ", ["path"], " sur ", ["environment"]],
   "078a838cc1bfe7d2": ["Par défaut (", ["mode"], ")"],
+  "f80abd824b611527": "Project theme",
+  "ea9f99542e2cf512": "Use app theme",
   "c2f0a1ca6aa41d1e": "Ajoutez un projet depuis la barre latérale pour le configurer ici.",
   "fcb3e06b291f007b": "Le titre du projet ne peut pas être vide",
   "beb08f0a87c17a7a": "Échec du renommage du projet",
@@ -18160,6 +18231,7 @@
   "d179fae673996bf1": "Supprime l’entrée du projet et ses fils. Les fichiers sur le disque ne sont pas touchés.",
   "c10045b02d70533f": "Supprimer toutes les entrées",
   "49336f518559291d": "Utiliser la valeur globale par défaut",
+  "7d28cd66f69e526a": "Utiliser le thème de l’app",
   "fc1af5f5b59bca35": "Ce checkout n’est plus disponible dans le projet et l’environnement sélectionnés.",
   "d2ad2df4c015f417": "La règle de regroupement décide comment chaque checkout rejoint les groupes de projets de la barre latérale. La modifier peut déplacer un checkout vers un autre projet.",
   "0bdf6ae2117b6c23": "Vous ne trouvez pas un paramètre ? Gardez ce projet sélectionné ci-dessus et passez à n’importe quelle autre page de paramètres.",
@@ -19233,6 +19305,7 @@
   "8e331bd08e2e005e": "Change le canal de version de l’app hébergée.",
   "36c7621ada1896ee": "Éléments de navigation",
   "660d62a2c17be79f": "Thème",
+  "78f41ba5a912ceb4": "Shown while you work in this project's threads on this device. Elsewhere the app theme applies.",
   "0acdabe0cc54abe7": "Suivre le système",
   "a0e2f0f6d62630a3": "Mélange du thème",
   "7be755d463d8e89c": "Couleurs du diff",
@@ -21411,7 +21484,9 @@
   "f1c5283ef348ebb4": "fil délai activité barre latérale",
   "06fc34ffaa476b64": "notification son alerte fin saisie approbation bureau",
   "e53926e46882fb86": "notification toast popup fin saisie approbation échec",
+  "503631280017def2": "peon ping sound claude hook mute everywhere global",
   "5ac8ffe5a0115823": "langue traduction locale english anglais deutsch allemand español espagnol français french português portugais brasil brésilien chinois 中文 japonais 日本語 coréen 한국어 russe русский suédois swedish svenska sprache idioma langue 语言 言語 언어 язык",
+  "20b8b9e10a356594": "currency USD CZK Kč exchange rate cost usage",
   "c07429ef849c64c3": "horodatage horloge locale système navigateur os 12 heures 24 heures",
   "91e5a5c66217e7d0": "sortie jeton paragraphe mis en tampon attendre tour ancien",
   "70b8c36ffa9244b8": "diff ignorer espaces modifications par défaut",
@@ -22531,6 +22606,7 @@
   "31d67745f32ff01e": "7 jours",
   "034099202926ab1d": "30 jours",
   "c641e18bae73f231": "90 jours",
+  "3ab4f889a53e08cf": "All time",
   "ce090394867122c2": "Quitter sans enregistrer ? Vos modifications de ce fichier seront perdues.",
   "b2b0196ed100a298": "Modifications non enregistrées",
   "e2c568e32501dd8e": "Enregistré et en service",
@@ -23221,6 +23297,16 @@
   "a0264063c718257f": "Épingler",
   "3f48a92617b7e6ce": "Épinglés",
   "f505b62311ba6476": "Autres environnements",
+  "b29580807b296f0e": "Display currency only. Provider billing stays in USD.",
+  "e5754c886d63dd37": "The exchange rate is unavailable. Amounts remain in USD until it loads.",
+  "98eb8432ad8dda7c": [
+    "ČNB rate: 1 USD = ",
+    ["rate"],
+    " CZK (",
+    ["date"],
+    "). Provider billing stays in USD."
+  ],
+  "b85971d5c2859e94": "Display currency",
   "36fe056f9e13d36f": ["Désépingler ", ["label"]],
   "b71568956ab7ff02": ["Épingler ", ["label"]],
   "4b3c32488aeb6888": ["La session de cet appareil sur ", ["host"], " a expiré"],
@@ -23445,6 +23531,10 @@
   "327315889483ee44": "Lit un court extrait avec le fournisseur vocal sélectionné.",
   "184c28e16922152d": "Voici T3 Code. La réponse de votre agent est prête à être lue à voix haute.",
   "95be9183d2878d55": "Arrêter l’aperçu",
+  "2ab48b7412cbb893": ["Play preview of ", ["name"]],
+  "98d8d012cbc87b96": "Loading packs…",
+  "1ee8c7f50294d3f3": "Couldn't load the pack catalog. Installed packs are still available.",
+  "b5a227b39ed64d70": "Couldn't load the packs.",
   "92d17671e6a4dff8": "Lire l’aperçu",
   "3b7e02db063aee0c": [
     {
@@ -23835,8 +23925,21 @@
   "a0a40e4f3b7652dd": ["Entrées du ", ["label"]],
   "6bfbb7478e35f0f6": "dictionnaire",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" via ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " via ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Impossible d'insérer les instructions de la compétence. Choisissez un fichier de compétence local complet et lisible.",
   "c626556267b04869": "La dictée n’a pas été envoyée. Sécurisez ou retirez les clés du brouillon d’origine, puis renvoyez-le.",
@@ -23860,11 +23963,21 @@
     " dans les réglages de Gestion de versions."
   ],
   "a21254b9f28477f8": ["Compte ", ["label"], " pour ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Par défaut (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Par défaut (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Par défaut",
   "9074ac3bf0bf490a": [
     "Cet identifiant n’est plus connecté, ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " utilise donc le compte par défaut."
   ],
   "4e1b110c75783939": "Supprimer le remplacement",

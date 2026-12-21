@@ -2896,8 +2896,8 @@ function OpenCommandPaletteDialog(props: {
     }
     if (peonPingAfterCreate) {
       const cloneEnvironmentId = addProjectCloneFlow.environmentId;
-      void waitForClone(cloneEnvironmentId, startResult.value.projectId).then((clone) =>
-        clone === null ? undefined : peonPingAfterCreate(startResult.value.projectId),
+      void waitForClone(cloneEnvironmentId, startResult.value.projectId, false, undefined).then(
+        (clone) => (clone === null ? undefined : peonPingAfterCreate(startResult.value.projectId)),
       );
     }
     void suggestAppAccessForRemote(

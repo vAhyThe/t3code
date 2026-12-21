@@ -7392,6 +7392,10 @@
   "c5b11890aa7f406f": "Vad ska vi jobba med?",
   "01059eb93804de5a": "Lägg till projekt",
   "dd2ac2de2ccbf08b": "Starta utan projekt",
+  "9a355d615b406437": "Peon-ping plays everywhere right now",
+  "3847fb12134d764e": "Turn it off outside chosen projects?",
+  "4d2b3446a211b85e": "Keep playing",
+  "ac6ad328858d0a70": "Yes, turn it off",
   "b811b5f23bd8c714": ["Behörigheterna har ändrats för ", ["label"]],
   "84e3d9146dd3e79f": "Den här anslutningen använder fortfarande de gamla behörigheterna, så vissa åtgärder kanske inte längre är tillgängliga. Parkoppla igen med en ny länk med de behörigheter du behöver.",
   "0456cc6a5159b7f9": "Öppna Delning och åtkomst",
@@ -8340,7 +8344,11 @@
           [
             "term",
             "select",
-            { "cr": "ändringsbegäran", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "ändringsbegäran",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -8349,7 +8357,11 @@
           [
             "term",
             "select",
-            { "cr": "ändringsbegäranden", "mr": "merge requests", "other": "pull requests" }
+            {
+              "cr": "ändringsbegäranden",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
           ]
         ]
       }
@@ -9040,6 +9052,7 @@
   "c60e1bdea6022614": "Den här commiten finns inte i trådens arbetsyta",
   "a480b18658a30b68": "Öppna länk",
   "012159ac7b90ba7c": "Det gick inte att öppna länken till pull requesten",
+  "49854d102de93a99": ["Couldn't set peon-ping: ", ["message"]],
   "de1be67854b45646": "Ogiltigt kortkommando.",
   "d8c1d99f74954d77": "Ingen miljö är vald.",
   "68a71b09cb86bb87": "Den här anslutningen kan inte starta om resursövervakaren.",
@@ -13340,6 +13353,18 @@
     "."
   ],
   "f5d986fad54b4670": "Lägg till i PATH",
+  "1ce8920140e3b70b": "Enable peon-ping for this project",
+  "5b8e3278d8dad78c": "T3-aviseringar använder detta paket för alla leverantörer.",
+  "a22772041dc9d024": "Claude Code-hookar har en egen pausinställning.",
+  "1e75088b7fc9388d": "This project has its own peon-ping config.",
+  "d5e1c6c72495f2ed": "Overwrite",
+  "d5130d5b0ea38243": "Sound pack",
+  "189fc4f4ea217878": "Search packs…",
+  "46161e31c2dfc896": ["Installed (", ["count"], ")"],
+  "46694a7bc1cbc864": ["All (", ["count"], ")"],
+  "0be81321dc1074a5": "No packs match.",
+  "693ea2b78c273b2a": "Installed",
+  "7e86071aeab28daa": ["Download · ", ["size"]],
   "7f5a37821edc1814": "Tillåten",
   "86a2917f997a6e61": "Tillåt",
   "7293917d0331ceb3": "Kunde inte kontrollera behörigheter. Vi försöker igen automatiskt.",
@@ -13565,7 +13590,17 @@
   "ec4bf0bce12d6b9c": "Länkar...",
   "3e42814d5a07cf27": "Länka",
   "2fa87a620c5db1e0": "Länka pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " vill merga in i ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " vill merga in i ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Kunde inte spara underhållaråtkomst",
   "0132728080519974": [
     "Kunde inte kopiera länken till ",
@@ -15223,7 +15258,14 @@
   "90084d8fffa782d8": "Länkad av dig",
   "d7ed527e069220cf": "Skapad från den här tråden",
   "8f6d43742110dd63": "Länkad av agenten",
-  "a3d03da7c8b9912e": ["länkad", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "länkad",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Hittad i stacken",
   "edd5611a96a67013": "Avfärdad",
   "3d6039f3e56f6448": "Väntar på värdens status",
@@ -15255,10 +15297,24 @@
   "5f029a6440de2840": "Länkade objekt är inte tillgängliga",
   "f4c3f09d10b451b3": "Trådens miljö är inte tillgänglig.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " länkad"], "other": [["count"], " länkade"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " länkad"],
+        "other": [["count"], " länkade"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " öppen"], "other": [["count"], " öppna"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " öppen"],
+        "other": [["count"], " öppna"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Bevakar: agenten vaknar när kontrollerna är klara, någon kommenterar eller grenen får konflikter",
   "15a560968264b0ed": "Öppna",
@@ -15940,7 +15996,16 @@
   "e05df18a60c4310e": "Delad policy",
   "1a242d5421628927": "Styr om bakgrundsarbete får köras efter att ett prenumererat intervall har utlösts.",
   "77fdf9a4e5c0285d": "Uppdatera status för fjärrgrenar i bakgrunden.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "sekund", "other": "sekunder" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "sekund",
+        "other": "sekunder"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervall för leverantörshälsa",
   "bae66b38e31db722": "Uppdatera leverantörernas tillgänglighet, versioner och autentiseringsstatus. Uppdateringar av modellkatalogen följer leverantörens uppdateringskontroller.",
   "4105164e21ea3baf": "Strömövervakning av värd",
@@ -17409,6 +17474,7 @@
   "186789c94ac9930b": "Användning: period: 7 dagar",
   "c84b603e23d52495": "Användning: period: 30 dagar",
   "503511783615a85c": "Användning: period: 90 dagar",
+  "16d641702b7cfe51": "Usage: Period: All time",
   "b9dfc7a0e0eda610": "Öppna stängd flik igen",
   "e18fd44f484b3828": "Förhandsvisning: fokusera URL",
   "12d674360d35e41c": "Förhandsvisning: sök på sidan",
@@ -17771,6 +17837,8 @@
   "ef17f1556922239b": "Aviseringar är inte tillgängliga i den här webbläsaren. Endast ljud är fortfarande tillgängligt.",
   "9ee6f063bf6f5ed6": "Tillåt aviseringar i webbläsarens eller systemets inställningar och välj sedan det här alternativet igen. Endast ljud är fortfarande tillgängligt.",
   "492e983fffbd2d95": "Trådaviseringar",
+  "08dae62c81d64c9f": "Peon-ping outside chosen projects",
+  "4734142565c77c09": "When off, peon-ping plays only in projects where you turned it on.",
   "6fecb28c9edcca49": ["Begäran om licensmanifestet misslyckades med status ", ["status"], "."],
   "3da7bd7eaf07f4f9": "Licensmanifestet kunde inte läsas in.",
   "fde6363e9a175991": "Det tog för lång tid att läsa in licensmanifestet.",
@@ -17895,6 +17963,7 @@
   "cd2acbace965052d": "En eller två bokstäver eller siffror.",
   "fc10b8da35c8560e": "Eller klistra in valfri emoji",
   "4051af9bdf152942": "Spara ikon",
+  "a54b4917e65d3cb5": "Peon-ping",
   "b752d257b98e76e8": "Git-repo",
   "bf3283f05a785a2d": "Mapp",
   "e9e59cea46148bff": "Saknas",
@@ -17921,6 +17990,8 @@
   "0aed6e958d5fffcd": "Kunde inte spara grupperingsregeln",
   "15acc9e2fc4d0919": ["Grupperingsregel för ", ["path"], " på ", ["environment"]],
   "078a838cc1bfe7d2": ["Standard (", ["mode"], ")"],
+  "f80abd824b611527": "Project theme",
+  "ea9f99542e2cf512": "Use app theme",
   "c2f0a1ca6aa41d1e": "Lägg till ett projekt från sidofältet för att konfigurera det här.",
   "fcb3e06b291f007b": "Projekttiteln får inte vara tom",
   "beb08f0a87c17a7a": "Kunde inte byta namn på projektet",
@@ -17969,6 +18040,7 @@
   "d179fae673996bf1": "Tar bort projektposten och dess trådar. Filer på disken berörs inte.",
   "c10045b02d70533f": "Ta bort alla poster",
   "49336f518559291d": "Använd global standard",
+  "7d28cd66f69e526a": "Använd appens tema",
   "fc1af5f5b59bca35": "Utcheckningen är inte längre tillgänglig i det valda projektet och den valda miljön.",
   "d2ad2df4c015f417": "Grupperingsregeln avgör hur varje utcheckning ansluter till projektgrupper i sidofältet. Om du ändrar den kan en utcheckning flyttas till ett annat projekt.",
   "0bdf6ae2117b6c23": "Hittar du inte en inställning? Behåll projektet valt ovan och gå till valfri annan inställningssida.",
@@ -19023,6 +19095,7 @@
   "8e331bd08e2e005e": "Byter releasekanal för den webbaserade appen.",
   "36c7621ada1896ee": "Navigeringsposter",
   "660d62a2c17be79f": "Tema",
+  "78f41ba5a912ceb4": "Shown while you work in this project's threads on this device. Elsewhere the app theme applies.",
   "0acdabe0cc54abe7": "Följ systemet",
   "a0e2f0f6d62630a3": "Temablandning",
   "7be755d463d8e89c": "Diff-färger",
@@ -21181,7 +21254,9 @@
   "f1c5283ef348ebb4": "tråd tidsgräns aktivitet sidofält",
   "06fc34ffaa476b64": "avisering ljud varning slutförd indata godkännande skrivbord",
   "e53926e46882fb86": "avisering toast popup slutförd indata godkännande fel",
+  "503631280017def2": "peon ping sound claude hook mute everywhere global",
   "5ac8ffe5a0115823": "språk lokal översättning svenska swedish english engelska deutsch tyska español spanska français franska português portugisiska brasil brasiliansk kinesiska 中文 japanska 日本語 koreanska 한국어 ryska русский sprache idioma langue 语言 言語 언어 язык",
+  "20b8b9e10a356594": "currency USD CZK Kč exchange rate cost usage",
   "c07429ef849c64c3": "tidsstämpel klocka språk system webbläsare os 12 timmar 24 timmar",
   "91e5a5c66217e7d0": "utdata token stycke buffrad vänta omgång äldre",
   "70b8c36ffa9244b8": "diff ignorera blanksteg ändringar standard",
@@ -22267,6 +22342,7 @@
   "31d67745f32ff01e": "7 dagar",
   "034099202926ab1d": "30 dagar",
   "c641e18bae73f231": "90 dagar",
+  "3ab4f889a53e08cf": "All time",
   "ce090394867122c2": "Lämna utan att spara? Dina ändringar i filen går förlorade.",
   "b2b0196ed100a298": "Osparade ändringar",
   "e2c568e32501dd8e": "Sparad och körs",
@@ -22954,6 +23030,16 @@
   "a0264063c718257f": "Fäst",
   "3f48a92617b7e6ce": "Fästa",
   "f505b62311ba6476": "Andra miljöer",
+  "b29580807b296f0e": "Display currency only. Provider billing stays in USD.",
+  "e5754c886d63dd37": "The exchange rate is unavailable. Amounts remain in USD until it loads.",
+  "98eb8432ad8dda7c": [
+    "ČNB rate: 1 USD = ",
+    ["rate"],
+    " CZK (",
+    ["date"],
+    "). Provider billing stays in USD."
+  ],
+  "b85971d5c2859e94": "Display currency",
   "36fe056f9e13d36f": ["Lossa ", ["label"]],
   "b71568956ab7ff02": ["Fäst ", ["label"]],
   "4b3c32488aeb6888": ["Den här enhetens session på ", ["host"], " har gått ut"],
@@ -23174,6 +23260,10 @@
   "327315889483ee44": "Spelar upp ett kort exempel med den valda talleverantören.",
   "184c28e16922152d": "Det här är T3 Code. Agentens svar är redo att läsas upp.",
   "95be9183d2878d55": "Stoppa förhandsvisningen",
+  "2ab48b7412cbb893": ["Play preview of ", ["name"]],
+  "98d8d012cbc87b96": "Loading packs…",
+  "1ee8c7f50294d3f3": "Couldn't load the pack catalog. Installed packs are still available.",
+  "b5a227b39ed64d70": "Couldn't load the packs.",
   "92d17671e6a4dff8": "Spela upp förhandsvisning",
   "3b7e02db063aee0c": [
     {
@@ -23560,8 +23650,21 @@
   "a0a40e4f3b7652dd": ["Poster i ", ["label"]],
   "6bfbb7478e35f0f6": "ordlistan",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" via ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " via ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Det gick inte att infoga färdighetens instruktioner. Välj en fullständig, läsbar lokal färdighetsfil.",
   "c626556267b04869": "Dikteringen skickades inte. Spara nycklarna säkert eller ta bort dem från det ursprungliga utkastet och skicka igen.",
@@ -23585,11 +23688,21 @@
     " i inställningarna för versionshantering."
   ],
   "a21254b9f28477f8": [["label"], "-konto för ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Standard (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Standard (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Standard",
   "9074ac3bf0bf490a": [
     "Den här inloggningen är inte längre inloggad, så ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " använder standardkontot."
   ],
   "4e1b110c75783939": "Ta bort åsidosättning",

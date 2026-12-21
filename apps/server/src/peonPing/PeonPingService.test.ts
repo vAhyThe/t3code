@@ -1,3 +1,4 @@
+/* oxlint-disable t3code/no-mock-soup-in-tests -- Preserve the fork integration fixtures while upgrading to the new Story test infrastructure. */
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { ProjectId, type OrchestrationProjectShell } from "@t3tools/contracts";
 import { assert, describe, it } from "@effect/vitest";

@@ -66,6 +66,7 @@
   "a2b6a9bf7a33afb7": "Změnit složku projektu",
   "e7bd97e7e42f893c": "Vyberte složku pracovní plochy",
   "84b2622c626d0b01": "Práce na subagentech",
+  "8e13d7c081a05ceb": "Upravit skupinu",
   "b66171431b1948db": "Uspořádání vláken",
   "39727ba5f67a4a40": ["Vlákno na ", ["label"]],
   "92e0c20d16914811": "Štítky",
@@ -76,10 +77,12 @@
   "d203713c8ff65b1e": "Převody",
   "307416b42698c471": "Úkoly",
   "9549028c19657d3b": "Pracovní postup",
+  "875130258f1dc96e": ["Nelze nahrát '", ["name"], "'. Zkontrolujte připojení a zkuste to znovu."],
   "f080d6e3b4b5fd44": ["Odstraňte přílohy, dokud nebudou maximálně ", ["max"], "."],
   "35325225704f953e": "Znovu nebo odebrat neúspěšné připojení",
   "3b7e9f240a52a34f": "Tento server nepodporuje nahrávání obrázků.",
   "e2255e49d1938b75": "Tento server nepodporuje přílohy souborů.",
+  "f18e7c514079a1a3": "Klepnutím na fotku nebo podržením nahrajete video se zvukem",
   "a8f24103897e078c": ["Na jednu zprávu můžete připojit až ", ["max"], " příloh."],
   "646d46d0975c2a7b": "Nelze vložit obrázky",
   "988da29897defaed": "Zkuste to znovu.",
@@ -195,6 +198,10 @@
   "f5d52ecc6e4e824d": ["Přihlaste se na ", ["product"], " k agentům."],
   "48e19f09d546191b": ["Nemohl dosáhnout ", ["product"]],
   "46031a631d8ffd36": "Nakládací agenti...",
+  "5743338afcf5b9ca": "Požádejte agenta v T3 Code, aby vytvořil widget",
+  "16c8e9fab922a117": "Tento widget byl smazán",
+  "78ec8705c8d14b46": "Aktualizováno {time}",
+  "c2b9464a71145c2c": "Vyberte widget",
   "715f10c75e69c6df": "Účet",
   "018f9e5edf0f7b0a": ["Otevřít ", ["app"], " pro obnovení"],
   "b41df0905d0e909e": "Limit relace nebyl nahlášen",
@@ -479,6 +486,20 @@
   "3ca50086601d8df1": "Kopírovat cestu",
   "d3fb0919525e849b": "Tento soubor obsahuje binární data a nelze jej zobrazit jako text.",
   "aba618e6a2fb5f83": "Náhled omezen na první 1 MB zkráceného souboru.",
+  "2f88c222a37f8bb1": "Klepnutím na jiný řádek vyberte rozsah",
+  "96d0a9d0e6ec43e4": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " čára"],
+        "other": [["count"], " linky"]
+      }
+    ]
+  ],
+  "1d693f240f41851d": "Citovat",
+  "742ebcf8df19d4d8": "Komentář",
+  "33e4f8947262aec9": "Citováno v konceptu",
   "403fdca2e97382a8": "Soubory nejsou k dispozici",
   "647d0f1fcd176e83": "Načítají se soubory…",
   "51b91978b22fe2c8": "Prohledávám soubory...",
@@ -642,11 +663,14 @@
   "c153f5c952ec25fd": [["count"], " stroje potřebují pozornost"],
   "dbf65348c52b51c2": [["count"], " stroje jsou málo paměti"],
   "a7bebb258ce00a08": [["count"], " stroje jsou téměř mimo prostor disků"],
+  "5941295d99a5750d": [["count"], " stroje mají diskové I/O čekání"],
   "363c45212a7c270b": [["count"], " stroje jsou přetíženy"],
   "a5f1381358ff85c4": "Nízká paměť",
   "17cd422cc04c96ad": [["name"], " je málo paměti"],
   "73c1c19ec2b2398d": "Skoro mimo prostor disku.",
   "ac73cf5a2fe2e009": [["name"], " je téměř mimo prostor disku"],
+  "761dcc4ab9495a43": "Čekání na disk",
+  "7a223883fd320bba": ["Čekání na disk u ", ["name"]],
   "d931ea4a823c5243": "Stroj přetížen",
   "20de429f218cecde": [["name"], " je přetíženo"],
   "cc68f10e6c5a1150": "Agenti čekají, dokud systém neuvolní paměť, takže mohou přestat reagovat.",
@@ -655,8 +679,14 @@
     ["free"],
     " vlevo, kde T3 Code udržuje svá data a pracovní stromy. Agenti selžou, jakmile je plná. Odstranit pracovní stromy, které již nepotřebujete."
   ],
-  "79c1175191d93fb9": "Práce čeká na volné CPU většinu času, takže agenti a stavět běží pomalu.",
-  "a6932d527b6e3772": "Práce čeká na disku čte a píše většinu času, takže agenti běží pomalu.",
+  "a2ef71d438eccb33": "Některé úlohy čekají na volné CPU.",
+  "17fa2f20e4ca5c3f": "Některé úlohy čekají na čtení nebo zápis z disku.",
+  "127f416f5b8ac336": "macOS může zahrnovat místní agenty a jejich nástroje do celkové paměti T3 Code.",
+  "0720c6a62e83b5b4": [
+    "Místní agenti a jejich nástroje využívají přibližně ",
+    ["usage"],
+    ". macOS to může zahrnout do celkové paměti T3 Code."
+  ],
   "8331636ba4228be0": [["agent"], " (sdíleno)"],
   "c1063e828b48acfd": "Nelze zastavit agenta.",
   "64fc680292b5ee66": "Zastavit agenta?",
@@ -674,6 +704,7 @@
   "70989c70aca57392": "Neodeslané",
   "52bae2226f9ab016": "Smazat",
   "f2c2d92538d121a6": "Selhalo",
+  "0f5b427987aa98b9": "Návrh",
   "886e14ffa9ebceea": "Odesílá se po opětovném připojení",
   "a71dbfe78544267d": ["Smazat ", ["title"]],
   "f633934087f0e639": "Připnuté",
@@ -698,6 +729,8 @@
   ],
   "1f2a2df3d9d79339": [["section"], " (", ["count"], ")"],
   "d5b0e09ba936e07b": "Probíhá",
+  "016a8894ec3445da": "Oddělit vlákna",
+  "0d3c18666db35887": ["Skupinové akce pro ", ["name"]],
   "9d9449dceadb1b2c": [
     [
       "count",
@@ -716,6 +749,7 @@
   "7ca97056e5a14fad": "Offline",
   "eaea9892f463184a": "Schválení",
   "6e1d559a3856612e": "Vstup",
+  "3e1325a7c4923f84": "Vyžaduje vaši pozornost",
   "9c1bd163f5d267d7": "Požadavek",
   "a7c7e020c4e22e3b": "Nastavování",
   "a64bf8a49e0b84ca": "Probíhá",
@@ -751,7 +785,13 @@
   "675a7f43fe2f3eea": "Přejmenovat",
   "3c857a9759c68dc6": "Generuji název…",
   "a63790d180d14271": "Vygenerovat název znovu",
+  "e94e473de6830d10": "Skupina",
+  "f5abe37d221769d7": "Nová skupina…",
+  "78b96e6088c4cb45": "Odebrat ze skupiny",
+  "f5deed8066f7edd5": "Přesunout do skupiny",
+  "56b266bf0bdd0a1c": "Přidat do skupiny",
   "9d28d58651b90271": "Označit jako nepřečtené",
+  "21b356f469c39669": "Nepřečtený",
   "be9c6f9e4e9bd781": "Přepnout do projektu",
   "b4ed06cfd051c3f4": "Probudit vlákno",
   "3bcac46e6636e88c": [
@@ -768,6 +808,7 @@
     ],
     " "
   ],
+  "a65290b28738cfdc": "Skupinu se nepodařilo aktualizovat",
   "a2412ead2d9184c9": "Vlákno se nepodařilo archivovat",
   "aaf8d3347f250eb2": "Vlákno se nepodařilo smazat",
   "909243eceb30cb0f": "Vlákno se nepodařilo označit jako dokončené",
@@ -777,6 +818,16 @@
   "aee4f63ebd0a7bc5": "Vlákno se nepodařilo označit jako dokončené.",
   "57e709214d46e57b": "Vlákno nemohl být znehodnocen.",
   "e45dcf348dd8213e": "Toto připojení nemůže měnit vlákna.",
+  "fd27cb192580730f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " vlákno se nepodařilo aktualizovat"],
+        "other": [["count"], " vlákna nelze aktualizovat"]
+      }
+    ]
+  ],
   "00fd39155f15d018": "Server tohoto prostředí zatím nepodporuje vyřizování. Pro použití funkce Vyřídit aktualizujte server.",
   "1bc98082547bea7b": "Tohle vlákno funguje, nejdřív ho přeruš, pak to zkus znovu.",
   "62665fcc9d0035d5": "Nelze odčinit odpin",
@@ -834,6 +885,19 @@
   "a8fc51f0b2663813": "Odložené vlákno",
   "01d4c303ea0528cd": "Odepnuté vlákno",
   "c9d86f68f5e2e61f": "Zpět",
+  "d1ff4e050cceab22": "To trvalo příliš dlouho, takže T3 Code to neudělal. Zkuste to znovu.",
+  "25bccb6a4e3571f5": "To vlákno se nenačetlo. Zkontrolujte, zda je jeho prostředí připojeno.",
+  "159da61a487ae4d0": ["Odesláno do ", ["title"], "."],
+  "200b4b8a0e780bff": "Ten projekt se nenačetl. Zkontrolujte, zda je jeho prostředí připojeno.",
+  "62fbb03140bb2a52": "T3 Code nedokázal přečíst větve projektu. Zkuste to znovu.",
+  "bde35a67a94a3e42": [
+    "Chat byl uložen do ",
+    ["project"],
+    ". Začíná to, když se prostředí propojí."
+  ],
+  "6310de4b0aa9e385": ["Zahájil chat v ", ["project"], "."],
+  "af14d98ea14638ce": ["Zahájeno ", ["title"], "."],
+  "96443cf98fb8d972": "T3 Code to nedokázal.",
   "dd633616606eb095": "Hledat štítky",
   "fc859072a76ba3d6": "Hledat lidi",
   "07c70cd83e3aa30c": "Nemohl jsem nahrát štítky.",
@@ -923,6 +987,7 @@
   "5e187b57c02408b8": "Otázky, které jsou mi svěřeny",
   "4414a8cc89aee2a4": "Filtrovat podle stavu",
   "f2fd6e03515d9abc": "Filtrovat podle zapojení",
+  "675ace56292fd9f2": "Filtrovat podle projektu",
   "7a821793d52b4864": ["Etikety ", ["count"]],
   "4ca6604763ab9ec4": "Assignee",
   "259ecde6f0782070": "Třídit problémy",
@@ -935,10 +1000,13 @@
   "0e3278a840d97202": "Řádky závitů",
   "03bc8a7318d5c286": "Správa prostředí",
   "c1d65ff684515b18": "Naplánované úlohy",
+  "90edb9eecfedfd91": "Widgety domovské obrazovky",
   "6c6f3fe0e66aed59": "Využití",
   "3ef2f40a87c9dfca": "Archivovaná vlákna",
   "2ea232f9a98b7594": "Přepnout inspektora",
   "674a06a6b0479a5a": "Přepnout postranní lištu",
+  "36cb362e5532a52c": "Vypnout jednoduchý postranní panel",
+  "2538540e3b2f58ed": "Zapnout jednoduchý postranní panel",
   "9a9813c9ac981d18": "Traight an issue",
   "6c4164f24180e0ec": ["V prostředí ", ["environment"]],
   "c994fd04f92ed6ed": "Na tomto stroji",
@@ -1170,6 +1238,8 @@
   "f4cb675704a7484e": "Obnovit změny před přidáním komentáře řádek.",
   "f54278ce75bb9ab5": "Přeskočit do souboru",
   "0ad6e26fba455611": "Změněné soubory",
+  "21143872c444ccc5": "Artefakty se nepodařilo načíst",
+  "3a72b1fe5eb40903": "Pro tuto revizi nejsou žádné artefakty",
   "61ae015856b50086": "Nelze načíst změny",
   "7bd4bc60d5154717": "Načítání změn",
   "0a0fade1731c8f3d": "Žádné změny textu",
@@ -1328,6 +1398,7 @@
   "f1a92226021b1db2": "Soukromý",
   "635cf59a04929016": ["Aktualizováno ", ["time"], " před"],
   "d87f14c8d9a1e099": "Přehled",
+  "bbb056dfb2f5537f": "Artefakty",
   "1fbb9b3b758e0d32": "Průvodce",
   "abe99a26b344810d": "Schválit pracovní postupy",
   "b0476c8482e006fa": [
@@ -1401,6 +1472,23 @@
   "a47b852425d1385a": "Sloučené",
   "bcdbd67c1aa33eca": "Složeno",
   "5fff69737b24d87d": "Koncept",
+  "1957ad8996a70911": [
+    "Ve frontě (#",
+    ["position"],
+    ", ",
+    [
+      "state",
+      "select",
+      {
+        "locked": "uzamčeno",
+        "mergeable": "připraven ke sloučení",
+        "other": "čeká na kontroly",
+        "queued": "čekání",
+        "unmergeable": "nelze sloučit"
+      }
+    ],
+    ")"
+  ],
   "bcd1d2e96d012db8": "Řešení konfliktů ke sloučení",
   "3a7df0ca9bdb9d71": [
     "Automatické sloučení (",
@@ -1419,6 +1507,7 @@
   ],
   "4ab721c333742f36": "Automatické sloučení",
   "67fec35412208cff": "Kontroluju zásobník...",
+  "c868b348e6b2f4b0": "Odebrat z fronty",
   "1979bbf40d54e473": [
     "V ",
     [
@@ -1459,6 +1548,7 @@
     "?"
   ],
   "bea462493b01cdc4": "Povolit automatické sloučení?",
+  "a8edc9a3b31cf829": "Odebrat z fronty?",
   "9fa1f2b28f48c18f": "Zakázat autosloučení?",
   "1f0bc13704e0a537": [
     "Sloučení ",
@@ -1678,6 +1768,8 @@
   "cbe632ee7db74b5b": "Více aktivit je k dispozici na poskytovatele.",
   "9cafaac53d033b63": "Povolit úpravy od správců",
   "30eb15110eddb5cc": ["Otevřít na ", ["provider"]],
+  "8a1f9bbe21d7c3c8": "Předchozí",
+  "5eb8c8980296dbfb": "Další",
   "78b926809086135f": "Mazání…",
   "7d0b5223ec4c79e0": "Přepojuji na smazání této větve.",
   "6c9068d271f17f91": [
@@ -2296,20 +2388,22 @@
   "3ec5fb24a1d31358": "Vymazat",
   "2175b734b4bd7172": "Zpráva",
   "8250168b4848d840": "Potřebný přístup k kamerám",
+  "48a6fa34da982072": "Chcete-li nahrávat video se zvukem, povolte v Nastavení přístup k mikrofonu.",
   "9d66c6d090b00f0d": "Pro tuto aplikaci byl odepřen přístup k kameře. Otevřít nastavení, aby bylo možné.",
   "82d9625338708d43": "Otevřít nastavení",
   "01b45ad6a6f25940": "Neplatný QR kód",
   "67fd501fd7aa6a46": "Skenovaný QR kód nebyl rozpoznán.",
+  "f98291ef4a631feb": ["Na ploše otevřete Sdílení a přístup nebo spusťte ", ["command"], "."],
+  "51152091b17b1cf2": "Připojte se ke všem svým počítačům automaticky.",
   "43f4881f5172b3f8": "Klepněte na možnost skenovat",
-  "fe7ed9a799b19956": ["Proskenujte kód z ", ["command"], " nebo nastavení desktop Connections"],
-  "aa07e5e83f9b1045": "Nebo do něj zadejte",
+  "be83fe1c42b81898": "Nebo zadejte adresu a kód",
   "85a52700c61c0ced": "Adresa",
   "0c883e0c85fa0dc2": "Kód",
   "1beaf4a85c14844b": "Kód pro párování",
   "db241d2806290873": "Pro stroje na vaší lokální síti nebo tailnetu. Stroj si nechává vlastní pověření poskytovatele.",
   "28bf693bf7f84961": "Nebo použít řízené relé",
   "52e33943213027a8": ["Přihlásit se k ", ["product"]],
-  "215302adde97fdc9": "Dosáhnout stroje odkudkoliv, bez nastavení sítě.",
+  "7359ca37864018a9": "Místo toho se připojte místně",
   "80015361e96c9fa9": "Systémový",
   "16f6b88e3730bacf": "Světlý",
   "72fcf8a60ce58eb4": "Tmavý",
@@ -2344,6 +2438,8 @@
   "ba5546045af86fc2": "Velikost písma",
   "65ff4c2423e824b4": "Slovní zlom.",
   "47918b4364fd4f57": "Terminál",
+  "c3a48b9bbe9004ae": "Zobrazit spotřebu",
+  "9fb5b0ab2b41bf4d": "Zobrazovat ukazatele limitů od 0 % do 100 % vyčerpání namísto zbývající kvóty.",
   "7ce1b1a6af4ca98c": "Vlákno nemohl být nearchivován.",
   "042e6c3043feea7e": "Vlákno se nepodařilo obnovit z archivu",
   "10cef7320fb0d0e9": "Obnovit z archivu",
@@ -2424,6 +2520,8 @@
     ["name"],
     " a jeho cachované vlákna na tomto zařízení. Vypněte jej místo toho, aby byl uložen."
   ],
+  "0a0aefcbfebac904": [["hop"], " · Selhalo"],
+  "1200e62a6d540c14": [["hop"], " · Nekontrolováno"],
   "5cdc1ca17324be8e": [["mark"], " ", ["hop"], " · selhalo"],
   "d3e9f11d91301868": [["mark"], " ", ["hop"], " · Nekontrolováno"],
   "dfcdf2554f728dcb": "Co vyzkoušet",
@@ -2452,6 +2550,10 @@
   "f162c234def3ab67": "V tomto pořadí. Přidejte trasu párováním tohoto prostředí opět s linkem z jiné sítě.",
   "d6d44db75e57322b": "Používá se",
   "40f2237f3d34185f": "Sign- in odmítnuto",
+  "e0714695efb14842": "nalezen automaticky",
+  "7277ba8fdbec9bf4": "spárované přímo",
+  "ef47854ab3206640": "Párování…",
+  "38d7dab5d4d934bd": "Spárovat přímo",
   "56a8ce1ec65b9995": ["Aktualizováno na ", ["version"], "."],
   "33568e1ec527ca9b": "Obnovení a opětovné propojení...",
   "b87311431b699e09": "Instaluji aktualizaci...",
@@ -2484,17 +2586,34 @@
   "8a8ff278f0e01f14": "Obnovit prostředí mraků",
   "27c4ea0622dd8d08": "Zatím žádné prostředí není propojené.",
   "20fb17df3ae85930": "Klepněte na tlačítko + a přidejte jeden.",
+  "ae51556a21bc11d2": "Požádejte agenta o widget, například „widget s mými otevřenými PR“. Poté přidejte widget T3 Code na domovskou obrazovku a vyberte jej.",
+  "c543325e531ea56f": "Připojení se přerušilo před načtením widgetů.",
+  "4d7489f5c0d58939": "Server tohoto prostředí zatím nepodporuje widgety domovské obrazovky.",
+  "1a6d5148c6afc7b2": "Načítání widgetů…",
+  "ddec2a75ea2105f3": "Zatím žádné widgety.",
+  "872dfeaefa15511e": "Smazat widget?",
+  "d0851f9b44862d3e": "Widget se nepodařilo smazat",
   "30744965b7824336": "Vypnuto",
   "a0027242afc82925": "Agenti neposílají žádnou zpětnou vazbu týmu T3.",
   "67b629d0f2dcabdb": "When I ask",
   "0c642bfe7530bfda": "Když se zeptáte, uvidíte krátkou zprávu a pošlete ji, pokud to schválíte.",
   "7649181bd2173f19": "Automaticky",
   "1c3550ca6f3e631a": "Agenti také hlásí T3 Code problémy, které zasáhli sami.",
+  "dea49c81fa97b424": "Funkce Labs nejsou stabilní",
+  "73620f3c287e81a6": "Stále se staví",
+  "0c4be7438a3bdded": "Funkce se zde mohou změnit nebo zmizet v jakékoli aktualizaci.",
+  "7d2f836f6eff012a": "Věci se mohou rozbít",
+  "a5c40a364c408a84": "Některé působí na vaše vlákna a stroje, takže počítejte s drsnými hranami.",
+  "d0a912f64f4ba86f": "Zůstanete pod kontrolou",
+  "1e238b283c385d38": "Zapněte pouze to, co chcete vyzkoušet. Kteroukoli z nich zde můžete později vypnout.",
+  "2d4a87c5a5983b82": "Rozumím",
   "7f4410b72f4ab572": ["Beta: ", ["feature"]],
-  "1c1929d5704758d3": "Související prostředí",
-  "c7bf5f50c9f01bd4": "Nechte agenty na stroji pracovat na ostatních strojích, a jejich na nich. Zapněte ho pro každý stroj. Během vypnutí, nic nového začíná přes odkaz; běh úkoly dokončit.",
+  "2f50aa20dc2b1bf0": "Skupiny vláken",
+  "9f93cd2411723c4a": "Dlouze stiskněte nit. Vyberte Více → Přidat do skupiny nebo Více → Skupina, pokud je již seskupena. Rozvětvení a vlákna spouštěná agentem se připojují automaticky. Subagenti zůstávají odděleni.",
+  "3842b7c563d94e76": "Dlouze stiskněte nit. V části Více (poté Uspořádat, je-li zobrazeno), zvolte Přidat do skupiny nebo Přesunout do skupiny. Rozvětvení a vlákna spouštěná agentem se připojují automaticky. Subagenti zůstávají odděleni.",
   "eaa192350a5a77de": "Rychlý checkout worktree",
   "852caba091be79ab": "Na Macu klonuje nová worktree z checkoutu uloženého v cache v domovské složce T3 místo zapisování každého souboru. Když to nejde, použije běžný checkout Gitu. Vypnutím se cache smaže.",
+  "bfe8496c33b2169d": "Komprimace kontextu na pozadí",
   "6bcab932555ed08c": "Zprávy jdou do týmu T3. Zpráva, o kterou žádáte, je vám ukázána jako první v kartě, s náčrtem posledních otáček. Zapnout Zapnout tam konverzace pro přidání zpráv z otáček zpráva je asi.",
   "e16a9dad2a2b646f": "Připojte prostředí, abyste vyzkoušeli jeho betas.",
   "115808deb6cce3ae": "Beta: Zpětná vazba agenta",
@@ -2528,6 +2647,12 @@
   ],
   "af303641e397a79c": "Zakázat oznámení",
   "e51066bbde412e6d": ["Otevřít nastavení systému pro vyřazení oznámení pro ", ["product"], "."],
+  "733b1f24386eec96": "Oznámení se nepodařilo aktualizovat",
+  "4c4d9a8e710982ea": [
+    "Vaše volba je uložena, ale toto zařízení nebylo dostupné ",
+    ["product"],
+    ". Použije se při příštím otevření aplikace."
+  ],
   "c37bed0bc91263e4": "Probíhající činnost není k dispozici",
   "6262bd719c6b7cbc": "Nelze povolit oznámení agenta.",
   "454f7656edd90f01": "Požadované oznámení",
@@ -2560,6 +2685,8 @@
   "1d8d992f311ad550": "Aktivita agenta",
   "4bc673fc6e560b1e": "Oznámení o zařízení",
   "cf478ef4da4e52df": "Schvalování, dotazy a dokončená práce, z každého prostředí na váš účet",
+  "652e3e4292197762": "Pouze když vás vlákno potřebuje",
+  "c484a6192b725afd": "Schválení, otázky a selhání. Dokončené zatáčky zůstávají tiché.",
   "e23d70029f516309": "Vypnout přednost živé činnosti",
   "3282ec1a1be28f04": "Live Update Settings",
   "e9d767f444ae7a87": "Nelze otevřít Nastavení",
@@ -2601,6 +2728,9 @@
   "4f45df35356752d3": "Vaše zpráva se dostane k agentovi a změní to, na čem pracuje.",
   "c6b68b5251170cac": "Zatímco agent běží",
   "d0d51de28c6c1199": "Long- press on send, který používá druhou možnost jednou, není ještě k dispozici.",
+  "3b2d9ef9d4799c03": "Otevírání vláken",
+  "025dcc42eb22e58a": "Otevřete vlákna u vaší poslední zprávy",
+  "a4b4399b75cd2179": "Ukažte svou poslední zprávu nahoře s odpovědí pod ní, místo abyste skákali na konec.",
   "b752d257b98e76e8": "Repozitář Git",
   "bf3283f05a785a2d": "Složka",
   "e9e59cea46148bff": "Chybějící",
@@ -2703,6 +2833,7 @@
   "fd18f42dccbb6610": "Smazat úkol?",
   "323911d52a848a99": "Nový plánovaný úkol",
   "151c342d587d346a": "Tento úkol už neexistuje.",
+  "bbf04c5214fca9bb": "Doručení",
   "acd51e3666266cfb": "Vybrat model",
   "a24d19fb446705f6": "Nejsou k dispozici žádné modely",
   "cc10e21581cfcf1b": "Neplatný limit stáří",
@@ -2767,6 +2898,8 @@
   "098016eeb5240d42": "Šablona klíčů Coalesce",
   "5984e018661f9cab": "Coalesce okno (sekundy, 10-3600)",
   "b98c377bedb0388e": "Coalescing běží nejnovější užitečné zatížení, když okno z první dodávky zavře. Prázdné klávesy běží normálně.",
+  "c582e63ceef6b938": "Skript brány (volitelné)",
+  "88ce790ab2ad728f": "Spouští se před každým plánovaným spuštěním. Agent se spustí pouze při návratovém kódu 0.",
   "c1f15438a2629bc7": "Zapnuto",
   "732147fca729ea83": "Vytvořit úlohu",
   "bfea440b9c1f4c9d": "Uložit změny",
@@ -2893,6 +3026,8 @@
   "330452831840724c": "Přes prostředí",
   "3a974b8cdd5bd597": "Automatické zúčtování selhání se liší",
   "5c596848e31e0797": "Aplikovat selhání automatického vypořádání",
+  "c3634a39f8c033a6": "Zrušit",
+  "fffe0c4762768026": "Resetovat vše",
   "e2c145d54ad3df58": "Odebrat kredit agenta při sloučení",
   "a3fb8ed4e97fd182": "Odstranit uznané agent kredity ze sloučení a squash zprávy na hostitele, které podporují to, udržet lidské co- autory. Zahrnuje auto- sloučení. Vyloučí sloučení fronty, stack sloučení, a stávající revize.",
   "35aeafc51ae40ad1": "Výchozí větev",
@@ -2943,6 +3078,7 @@
   "fd51645cde0e6cce": "sekce Pracuje se",
   "92d59673ade785d3": "použít poslední projekt",
   "f5de81fe9637381f": "nové vlákna",
+  "1eeeba74738311e6": "zobrazit spotřebu",
   "188778c40233720d": "téma",
   "43d902dbe42420e5": "tmavý režim",
   "5f26aef235acd5f7": "světelný režim",
@@ -2954,6 +3090,8 @@
   "11cb5459b77fda28": "velikost kódu",
   "561e086ad1cd4960": "Slovní zlom",
   "77072a4b6cb262b4": "velikost terminálu",
+  "d3ce7a072d357cf3": "Akce přejetí prstem",
+  "a6a0b3a2fd82fcfe": "Úplné přejetí",
   "66e03177c1329f70": "Seznam závitů",
   "3e329da54aafd2e2": "přizpůsobit",
   "0e1cd5ee92d5ed0c": "rozložení",
@@ -2985,12 +3123,20 @@
   "b20b211e83d282ce": "fronta",
   "70e10e8240b25752": "řízení",
   "29af836a9813fd87": "Zatímco agent běží",
+  "4daec1de835dc173": "přílohy",
+  "5af6e43fb2e80520": "změnit velikost obrazových příloh",
+  "5875fe560386f2e8": "změna velikosti obrázku",
+  "dc0b6c3b3e9d9c2c": "downscale",
+  "b871ee0fa3883270": "2000 pixelů",
+  "ff76abc4460e9be7": "plné rozlišení",
+  "d54b1c23533a3a4c": "původní velikost",
   "fabf341453338782": "Klávesnice",
   "962bf4b27886035b": "vrácený klíč",
   "2820e65c890f459c": "odeslat zprávu",
   "2006e6c5be04829c": "nový řádek",
   "9058ed450ed87a7a": "hardwarová klávesnice",
   "c9fdb65e43b1029c": "Hlas",
+  "50b334d6f70f8d11": "Původní zvuk",
   "66141d575a18fae5": "mikrofon",
   "eae93c2aa83c3bd6": "diktace",
   "ef18889a17246e0b": "transkripce",
@@ -3007,6 +3153,7 @@
   "d1b6ae22b856c2b1": "harmonogram",
   "2a2660f4ff5ab85f": "opakující se",
   "ce60d0ef054940d7": "webhook",
+  "e4d992a3791defa9": "widget",
   "6eefc4a4a2fea182": "Kód",
   "ecba5df38e97ffdd": "Projekty",
   "820956969bef9b61": "projekt",
@@ -3032,6 +3179,7 @@
   "6200e29a6517a89e": "beta",
   "90e1ef609e516583": "propojená prostředí",
   "ff10e831e3611536": "rychlá kontrola pracovního stromu",
+  "356b52cd742988fa": "zhutnění pozadí",
   "fcac476519a8afec": "zpětná vazba agenta",
   "b9048fe222bb7936": "O aplikaci",
   "45f8a509e1694a73": "verze",
@@ -3051,7 +3199,10 @@
   "851798a4c85015c2": "Kontrola",
   "776b57ff6b80a04d": "Hledat v nastavení",
   "a2e7c3bdcb180f43": ["Žádné nastavení neodpovídá \"", ["query"], "\"."],
+  "caba0d2991f8a230": "Moderní",
   "92d06a062c5b5236": "Přidat prostředí",
+  "c7cdc09400dfe9c4": ["Vítejte na ", ["product"]],
+  "c6dc5a0c83a29571": "Chcete-li se připojit ke všem svým počítačům, přihlaste se jednou.",
   "fe315230bfb476ef": "Modely přepisu",
   "5dcbe777fa8e5518": "Poskytovatelé cloudu",
   "0fbd3d602ac34d33": "Poskytovatel",
@@ -3165,7 +3316,10 @@
   "68a4c492229c25be": "Zabalte do dvou řad",
   "410063bc7b926619": "Ikona a jméno",
   "195f45e34fcbb18e": "Pouze pro ikony",
+  "53e02d9eaab60f5a": "Druhé tlačítko",
   "b647f53a6b1b9128": "Ikona",
+  "99787fcc8906b220": "Emoji",
+  "9f218771174cc38d": "Monogram",
   "75ade74292559f5e": "Nahoře",
   "0406a08168fb1f93": "Střední",
   "a115c2a37255cde3": "Dole",
@@ -3190,6 +3344,8 @@
   "51b6768e2444e508": "Zašijte každé vlákno",
   "52d8225fa570dd7e": "Stejná výška",
   "1ae0f59f32d82ff4": "Obnovit výchozí",
+  "86542df2932ed704": "Úplným přejetím spustíte první tlačítko. Odložit otevře výběr času.",
+  "a244ed9424fae977": "Resetovat akce přejetí",
   "808b3a9d2407bcf3": "Kabely",
   "d9c969ed5c516772": "Ostatní dráty",
   "dd198a3086d4d527": "Headsety a USB mikrofony zde neuvedené",
@@ -3227,9 +3383,9 @@
   "a30f97d7f85ecb99": "Vybráno",
   "de8c535b20542f32": "Zapomeň.",
   "c067130b3f0daf9d": ["Zapomenout ", ["title"]],
-  "4c038f36c3acf7ca": ["Metoda v prostředí ", ["environment"]],
   "7fd64dbb5d3ef423": "Poskytovatel cloudu",
   "bd9f90b23eb90dc2": "Použijte svůj vlastní klíč API",
+  "3d73d849ff490318": "Povolit diktování",
   "f524249a7d244eac": "Přepis na",
   "d794ec1b0592d85a": "Toto zařízení",
   "b9ae8ebd3b9b0fa2": "Audio zůstává na tomto zařízení a je zde přepsáno.",
@@ -3237,6 +3393,9 @@
   "cf7b299d62d7e728": "Už není spárovaný.",
   "98bc1a76b6820fb6": "Na tomto zařízení není k dispozici transkripce zařízení On- device. Vyberte si prostředí spojené s přepisem s lokálním serverem nebo poskytovatelem cloudu.",
   "c02995cbae1365a0": "Diktace na tomto zařízení potřebuje iOS 26 nebo novější, podporované zařízení a podporovaný jazyk. Vyberte si připojené prostředí výše přepsat na serveru nebo cloud poskytovatele.",
+  "bc80ec6e30170e5f": "Přepis na zařízení",
+  "5d91deb6e6c5cb88": "Připraveno",
+  "b4239818d2052662": "Není k dispozici na tomto zařízení",
   "52b49895273b823e": "Přístup k mikrofonu",
   "73e8f5b4ef64f915": "Umožněte mikrofon přístup k záznamu a vidět své mikrofony.",
   "1af77ca9175754fc": [
@@ -3245,7 +3404,10 @@
     " v Nastavení pro použití hlasového vstupu."
   ],
   "71ed2e273170fb9a": "Povolit přístup k mikrofonu",
-  "8826d571202a4a94": "Preferovaný příkaz",
+  "e5b62c3f63ffccc9": "Pokud model podporuje zvuk, místo přepisu připojte nahrávku.",
+  "e88db7d860006478": "Modely, poskytovatelé cloudu a mikrofony",
+  "514df1d43762b1f4": "Vyberte prostředí v části Přepis, abyste mohli spravovat své modely a poskytovatele cloudu.",
+  "5e35e364facce359": "Mikrofony",
   "62f9788402a6a6eb": "Hlasové vstupy používají první připojený mikrofon v tomto seznamu. Klepněte na řádek, abyste jej znovu objednali. Při zjištění nebo použití se přidá název kabelového nebo Bluetooth mikrofonu; na jmenovaný mikrofon přejeďte doleva a zapomenete na něj.",
   "4e85a11ace639888": "Detekovat připojené mikrofony",
   "9eb02ae37e08e478": [
@@ -3276,6 +3438,7 @@
   "70db8b135e278033": "Nelze načíst klávesy · Retry",
   "6c91097864a2f81e": "Kontrola API klíčů...",
   "f48e45a740513248": ["Audio je odesíláno přes ", ["environment"], " pomocí svého klíče API."],
+  "245c4473a9c5c88f": "Modelky",
   "e4b437458f47d6e7": "Aktualizovat prostředí pro použití tohoto poskytovatele",
   "48f6766374016e4a": [["model"], " · Klepněte na možnost změnit model nebo klíč"],
   "1923e86125bf5ba8": [["model"], " · Klepněte na možnost změnit model"],
@@ -3317,6 +3480,25 @@
   "caf735e5a127b2cf": "Odstranit klíč z prostředí",
   "aff155d2426f4a2d": ["Odstranit klíč ", ["provider"], " z ", ["environment"], "?"],
   "b68080a68e1a8229": "Zpět k poskytovatelům",
+  "bb69bfede12c1c8b": "Vymazat",
+  "52326d7a70b668ee": ["Vymazat ", ["model"], "?"],
+  "601c3677eaed3bf5": [
+    "Tím se model odstraní z ",
+    ["environment"],
+    ". Pokud je propojen, původní soubor zůstane na disku."
+  ],
+  "2d3af88fb4399ee0": [
+    ["environment"],
+    " přestane používat ",
+    ["path"],
+    ". Soubor zůstane na disku."
+  ],
+  "17fa7b92208c0ff6": [
+    ["environment"],
+    " osvobodí ",
+    ["size"],
+    " a musíte si jej znovu stáhnout, abyste jej mohli používat."
+  ],
   "7a9cc9da672fd662": "Toto prostředí není propojené, nebo toto spojení nemůže používat své hlasové modely.",
   "b6aae8d6ff8b786e": "Toto spojení nemůže změnit nastavení prostředí.",
   "5ec2998fb2e355f4": "Nahrávání modelů...",
@@ -3340,7 +3522,10 @@
   "fe5ad1d5661bd858": "Stáhnout",
   "fafccd7fbcb05edd": ["Stáhnout ", ["size"], " a použít pro přepis?"],
   "44efb3045fac788d": "Zrušit stahování",
+  "9915f362476c5c3d": ["Připraveno ", ["environment"]],
+  "44393bcb4395f090": ["Doporučeno pro ", ["language"], " · ", ["size"]],
   "ebaeeffa8f5c215f": "Použijte tento model",
+  "3a77f85dc1edd82f": ["Vymazat ", ["model"]],
   "1fb72ef67210fc7b": "Zadejte jméno tohoto účtu.",
   "a51bc05af73b61af": [
     "Zadejte konfigurační složku ",
@@ -3487,6 +3672,11 @@
   "423bf0fb5c489b8d": "Potvrdit",
   "52b7ac343f4aa5c7": "Nedokázal zavřít terminál.",
   "69b4919df47f81df": "Zkontrolujte spojení a zkuste to znovu.",
+  "c2cb29128044e0d2": "Nová skupina",
+  "1055bdbfa8f7525f": "Vlákna ve skupinovém seznamu společně, také napříč projekty a stroji.",
+  "2cec26b48868bb17": "Vytvořit",
+  "24f4b84c739c460f": ["Zrušit seskupení ", ["name"], "?"],
+  "3399ff8d8652ca56": "Vlákna zůstávají ve svých aktuálních seznamech.",
   "97196ff1a8153a06": "Připojit viditelný výstup",
   "133051b985374ef8": ["A - ", ["size"], " bodů"],
   "b0eddf61344bdb0f": ["A + ", ["size"], " bodů"],
@@ -3551,8 +3741,13 @@
   "9291d0f6e8eeb956": "Fotoknihovna",
   "bff221736dc3a885": "Vybrat soubory",
   "cfa7bb72203c70a8": "Přidat přílohu",
+  "d6515e16e908a762": "Pořídit fotografii nebo video",
   "a1aa5adb2216d8b8": ["Schválení od ", ["title"]],
   "fe3bfcfb45f5b2b3": "Vyberte, jak poslat tuto zprávu",
+  "1d39176684bf17b3": "Nepodařilo se vložit pokyny pro dovednosti. Vyberte úplný, čitelný soubor místních dovedností.",
+  "184a922d82984a2b": "Díky těmto dovednostním pokynům by byla zpráva příliš dlouhá na odeslání. Zkraťte draft nebo zvolte kratší dovednost.",
+  "a412efdadf33bfca": "Tento model přijímá zvuk. Nezpracovaný zvuk můžete zapnout v nastavení hlasu.",
+  "86e2b95d33827ca8": "Nastavení hlasu",
   "58340a699c9ec941": "Vedlejší chat",
   "84f4cf2931251360": "Odesláním zpětné vazby tento požadavek zamítnete",
   "071b8c1c6ac06f60": "Odesláním zprávy požadavek zamítnete a upřesníte agentovi další postup",
@@ -3561,7 +3756,7 @@
   "63fb55da2b0d1aa9": "Upravování queued zprávy",
   "13f7bdd4cffdd47c": "Model není k dispozici. Otevřeno nastavení modelu.",
   "d718fdf33b5ef28a": "Vaše další zpráva začíná novou relaci. Agent neuvidí starší zprávy v tomto vlákně.",
-  "4fd2650e76e97386": "Přepis",
+  "771962ef67527f6f": "Prostor k použití",
   "59d08d0655f9c685": "Toto spojení nemůže tento úkol ovládat. Stále můžete upravit svůj návrh.",
   "0fd616f271df36e3": "otevřené",
   "d373676784a91203": "zavřená",
@@ -3569,6 +3764,7 @@
   "4dd0ee6dfdf759be": "Spínací model",
   "7622fc5f36567f48": "Položit vedlejší otázku v novém bočním chatu",
   "fc03ea4f0b8998b7": "Stejné jako / strana",
+  "18617c48ad63b6fb": "Vytvořit větev od poslední odpovědi",
   "1569c234ac53787a": "Zahájit novou relaci",
   "a1959ad320a84f28": "Příkazy",
   "3625049ca3119da9": "Dovednosti",
@@ -3581,6 +3777,7 @@
   "6cd96f5df77bdddd": "v tempu",
   "0d005f86cce397b6": "Tento poskytovatel v současné době nehlásí omezení.",
   "809a44f7d19a7a67": "Spravovat využití",
+  "0f31682a17c49180": [["used"], "% využito"],
   "6742616f8bdf1698": [["title"], " (fork)"],
   "df92dd799e6892c1": "Nelze potvrdit vidličku",
   "56ecc44609d48e5f": "Znovu se projděte a zkontrolujte seznam vláken, než to zkusíte znovu.",
@@ -3612,6 +3809,10 @@
   "ecda9fcf706022e0": "Přidat projekt a přesunout",
   "d9923c1b9b9b32f5": "Pohyb.",
   "5876a5055aedbd50": "Odkaz a pohyb",
+  "f4b11cba3f95acdb": "Widget domovské obrazovky",
+  "4db0f99622091c2c": "Tento widget se nepodařilo načíst. Zkontrolujte, zda je jeho prostředí připojeno.",
+  "3de27c47288a73e8": "Načítání widgetu…",
+  "79660b93d914e497": "Tento widget byl smazán.",
   "2fe2e8bfed08e676": "Stránka není dostupná",
   "cbb0ab0547a749c5": "Pouze čtení",
   "9240bd2df689ab30": "Čtení projektů a vláken. Nelze spouštět, psát zprávy ani cokoli měnit.",
@@ -3638,6 +3839,7 @@
     ["targetName"],
     ". Agent může použít tento odkaz tak, jak je; změnit svůj přístup v Nastavení → Prostředí."
   ],
+  "ed38905fcb789a13": ["Vaše relace na ", ["targetName"], " nemůže vytvářet párovací kódy."],
   "d2a1bf41151c3ed6": "Vložit kód",
   "3fe4e2693d596ef8": "Vytvořit odkaz na stroji: Nastavení → Sdílení & přístup → Autorizovaní klienti → Vytvořit odkaz, pak vložte jeho kód zde.",
   "5ae70b7170d030dc": [
@@ -3685,6 +3887,8 @@
   "46537f0d9f731ba8": "Nelze otevřít stránku s nápisem.",
   "26b95e1b582381ed": "Povolit přístup ve vašem prohlížeči. Pak otevře stránku, která nemusí načíst: zkopírovat adresu stránky a vložit ji zde.",
   "08ace06c89b1257e": "Dokončit sign- in",
+  "688280f8a1e75025": "Vypnout",
+  "702686f194689cec": "Příště se neptat",
   "9fe86c1eda93d28b": ["Obrázek není k dispozici. ", ["detail"]],
   "b0869ddd3f0cf8c2": "Toto spojení nemůže číst soubory hostitelů. Opět párování s novým odkazem pro jeho zobrazení.",
   "bd07c6957afd1119": "Nelze načíst subagentu práce.",
@@ -3694,7 +3898,7 @@
   "c2c58c0234355f79": "Dílčí agent",
   "19706e06b349f9c3": "Předchozí kroky nejsou zobrazeny.",
   "31534e5a9b2104e4": "Zatím žádný přepis.",
-  "13ab80ef96f9c2ad": [["statusLabel"], " · Běží sám"],
+  "80495e728ff94d05": [["statusLabel"], ". Běží sám a nemůže přijímat zprávy."],
   "5de8bd442d1af980": "Práce",
   "43d4ed1d0f0b2b36": "Otevřít nadřazený",
   "79439ef13d052933": "Přerušená fronta",
@@ -3702,6 +3906,8 @@
   "5ac735f4140f3a07": ["Nelze odeslat frontu. ", ["reason"]],
   "6d49600afc9dede2": "Žádné zprávy v této frontě.",
   "509a461bc24d0107": "Přílohy",
+  "291741e84bb0c0fd": "Změňte velikost obrazových příloh",
+  "602d54948e55dfc7": "Změňte měřítko připojených obrázků na maximálně 2000 pixelů na nejdelší straně. Vypněte, chcete-li zachovat původní rozměry až 10 MB; někteří poskytovatelé odmítají příliš velké obrázky v dlouhých vláknech.",
   "7ac271fd763812bc": "Zpráva ve frontě",
   "202218c66cf95127": "Odesláno aplikací T3 Code",
   "79dc8f0e03d92a29": "Editace",
@@ -3741,7 +3947,6 @@
     " Text končí:"
   ],
   "1da0581ed9634ac7": "Toto spojení nemůže reagovat na schválení.",
-  "c7fbdfe4a3bb4ac9": "Potřebný vstup uživatele",
   "a42873ec14e92426": [
     " ",
     [
@@ -3756,7 +3961,6 @@
     ],
     " "
   ],
-  "dbee4a379a014b98": "Vyplňte nevyřízené odpovědi",
   "ae12c2b2be63ee1b": "Nebo zadejte vlastní odpověď",
   "3e6dabf84db3ba18": "Odeslat odpovědi",
   "fab1b6c87b210073": "Odchod bez odpovědi",
@@ -3768,11 +3972,9 @@
   "dbdf2bf688ab29ef": "Zastavit",
   "82da957e7e4f0b27": "Workflow se nepodařilo zastavit",
   "00dc6c25d399e444": "Nelze zastavit agenta",
-  "db457aeeb32629cc": "V tomto kole nejsou žádní agenti.",
   "c0ba1ec68e4e3faf": "Příkaz",
-  "56a4f42d7088ad75": "Monitor",
-  "51501c6c2d5a471e": "Úkol v pozadí",
   "d5fc26bc0e251a53": "Nic, co by běželo v pozadí.",
+  "9a471246c0b75e69": "Podřízení agenti",
   "52dc93a40982a2a0": "Vlákno se nepodařilo aktualizovat",
   "2ac326714c36ea39": "Zastavit",
   "c5385a5c132bc69a": "Přestat se dělit?",
@@ -3987,9 +4189,11 @@
   "c2998382ff71411f": "Konverzace zůstane s vláknem. Soubory zůstávají ve své aktuální složce.",
   "e9500a8df9584e76": "Současná složka",
   "6984eaf8ef935d1e": "Posuvné vlákno",
+  "32f0cde520fa2f89": "Otevřená automatizace",
   "db44555e00604086": ["Práce pro ", ["duration"]],
   "946012c2d263ccd3": "Přemýšlení",
   "98766e54ad2d4470": "Žádný výstup.",
+  "5caab9cd43475707": ["Čeká na vás · ", ["kind"]],
   "e49f3905197ce71b": "Nemohl jsem načíst výstup.",
   "cebc83d08a9ca1ac": "Výstup už není k dispozici.",
   "2a114c4f5385d50d": "Načítání výstupu…",
@@ -4037,6 +4241,7 @@
   "a6fa2e924e9b2ab2": "Pokračovat po obnovení",
   "f10b3c4292c41962": "Probudit",
   "ed41217140d59b44": "Odložit do obnovení",
+  "d168aa43f84324d6": "Zkontrolujte projekt a základní větev",
   "246f4ced8ab2303e": "Stáhnout základní větev",
   "3086508951da85a5": "Rozbalit soubory",
   "fcf990eb937638a9": "Inicializovat submoduly",
@@ -4109,6 +4314,7 @@
   "b7a969be583e9bde": "Toto připojení nemůže spravovat účty poskytovatelů.",
   "f4371ee0a9c00c07": "Tento účet již nehlásí limity ve vybraných prostředích.",
   "48ccf4190b671dc7": ["Obnoví se ", ["time"]],
+  "c7f781342da64658": ["Rovnoměrné tempo: ", ["elapsed"], "% dosud využito"],
   "5b31351313f09d8a": ["Dokonce i tempo: ", ["evenPace"], "% už zbývá."],
   "2de85d59e0eebe92": ["Obnova ", ["percent"], "% bazénu"],
   "fb2fe827fc0ce688": "Přihlášen",
@@ -4139,26 +4345,19 @@
   "85cec19205032d9a": "Využití",
   "2a9c310dfe03acff": "Sdílené využití ChatGPT",
   "3ef8f53ea80006dd": [["accounts"], ". Open ChatGPT s účtem, který jste připojili."],
-  "7b93ae1a94cbf801": "Syrové tokové náklady",
-  "1970dd579f8318a4": "Zpracované tokeny",
-  "5adf08393a398d50": "* pokud účtuje v plné výši API sazba",
-  "f76787a89714a83e": [
-    " ",
+  "fb8d1b27c581abb5": [
     [
       "count",
       "plural",
       {
-        "one": ["Přes ", ["sessions"], " zasedání"],
-        "other": ["Přes ", ["sessions"], " zasedání"],
-        "few": ["Přes ", ["sessions"], " zasedání"],
-        "many": ["Přes ", ["sessions"], " zasedání"]
+        "one": [["formatted"], " zasedání"],
+        "other": [["formatted"], " sezení"]
       }
-    ],
-    " "
+    ]
   ],
+  "d818fe0e2e529c56": "Odhad API",
+  "1970dd579f8318a4": "Zpracované tokeny",
   "4564e9e5b4079c9a": "V tomto období není žádná aktivita.",
-  "fc558c93bfb05661": [["share"], " nákladů · ", ["tokens"], " žetonů"],
-  "537e46319d96bb6d": [["share"], " žetonů · ", ["cost"]],
   "09babaefe414c995": [["tokens"], " za aktivní hodinu"],
   "e21525aaf4d46f6c": [["tokens"], " za aktivní den"],
   "3871b65032981a52": "Úspora z cache",
@@ -4178,6 +4377,7 @@
   "5012753505e77a68": "Vstup",
   "28b61d66af6934a2": "Čtení z cache",
   "8a51da6d48b38844": "Zápis do cache",
+  "df402692553d8fd4": "Jiný výstup",
   "06a7fffc198abffc": "Ostatní",
   "3c3cbf29e6cffcaa": "Rychlost",
   "482bf515e244b65c": ["Prémie ", ["cost"]],
@@ -4185,19 +4385,32 @@
   "ad023fae4ab1cca4": "Rychlý",
   "7bb15878b4ca3ccb": "Ultrarychlý",
   "6c9aa89730dc32f3": "Podle modelu",
-  "fa9f7f538b97854d": [["share"], " žetonů · žádné známé sazby"],
-  "c6cd87704b0dea55": ["žádné známé sazby · ", ["tokens"], " žetony"],
   "2f3938b87c64406c": "Bez ceny",
+  "b8edb943bfbbf168": [["share"], " nákladů"],
+  "c7450e8d6a3fcc4a": [["share"], " tokenů"],
+  "caba8b8c1ca63a47": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["tokens"], " žeton"],
+        "other": [["tokens"], " žetony"]
+      }
+    ]
+  ],
   "960c41b8acd78b7a": "Resetuje se",
   "f7824e97228dad3e": "Recepty na okamžik",
   "cae675e4fe1f0bae": ["resety v ", ["duration"]],
+  "35191466396e93e0": ["+", ["percent"], "% nyní"],
+  "eb1790e015a8b351": ["+", ["percent"], "% Okamžitě se resetuje"],
+  "8e371011c030c973": ["+", ["percent"], "% in ", ["duration"]],
   "7fc8f79fcdf6155a": ["+ ", ["percent"], "% nyní"],
   "1072a927e7f1d2be": ["Resety na okamžik + ", ["percent"], "%"],
   "1375fbce39327151": ["+ ", ["percent"], "% v ", ["duration"]],
   "acceb71163899fef": "Koncept",
   "3c3a60f7ed588826": "Tuhle nahrávku nelze přečíst, zkuste to znovu.",
   "392ddd7038b5cc2b": "Příprava",
-  "357e12a1c75e47a0": ["Záznam ", ["time"]],
+  "b40f317a248dc666": "Záznam",
   "ab3942bf93ba68fc": "Přepis",
   "14818869352bed1b": "Hlasový přepis nemohl připravit tento jazyk.",
   "cc49f30722bb861a": "Přepis hlasu nepodporuje žádný z vašich jazyků.",
@@ -4610,6 +4823,13 @@
     " neumožňuje otevření lokálních serverů tohoto stroje na jiných zařízeních."
   ],
   "dd51c3de69b95eeb": ["Politika ", ["organization"], " neumožňuje příkazy k uspořádání projektu."],
+  "b13dfb8a465528df": [
+    "Připravovat kontext na pozadí během práce agenta u ",
+    ["providers"],
+    ". U ",
+    ["openCode"],
+    " se změna použije při příštím spuštění serveru T3 Code. V testech Codex klesly prodlevy ze 7–8 sekund přibližně na 20 ms. Codex vyžaduje vzdálenou komprimaci v2 a změnu použije v dalším kole."
+  ],
   "5d32a2f2dc3fa825": "Použít výchozí",
   "9166fb07e13f1ba7": "Po návratu",
   "6df173423afc9e8e": "Před vypršením mezipaměti (beta)",
@@ -4819,6 +5039,14 @@
   "8e4409d2062d8f3d": "Nelze tam získat párovací kód.",
   "123b603bb41f3798": "Nelze připojit",
   "778771cda9fabf61": "zařízení",
+  "0f383e3376d7de0b": ["Kontrola přístupu k ", ["target"], "…"],
+  "375a5129f8602c27": [["target"], " je v této aplikaci vypnuto."],
+  "99cddd640ca89e9f": "Chcete-li se připojit bez párovacího kódu, zapněte jej.",
+  "36f90da0385c22bf": ["Připojování k ", ["target"], "…"],
+  "a225a064cdcfc41a": [["target"], " zatím toto zařízení neschválila."],
+  "9a0dec0467a9d35e": ["Nelze se připojit k ", ["target"], "."],
+  "308d0f4d21435be5": [["target"], " není online v T3 Code."],
+  "8b02d3cdb4d6ac64": "Spusťte tam T3 Code a poté se znovu připojte k propojení bez párovacího kódu.",
   "3286abe604774ebb": "Čekání na odpověď v původním vlákně",
   "c2214771bde36125": "Spojení stroje",
   "2cf067643b7be5e5": ["Propojeno ", ["target"]],
@@ -5005,6 +5233,10 @@
   "ea21c65daf87e2cb": "Zadejte název tohoto zobrazení.",
   "e904762129dd1de6": ["Použijte ", ["max"], " znaků nebo méně."],
   "171d2bd28d10fcc1": "Pohled s tímto názvem již existuje.",
+  "cb6e80b32c4159b4": "Fronta",
+  "a49146194dd37d55": "Počká na dokončení aktuálního kola a poté zahájí nové.",
+  "db00c929f2ff47c0": "Usměrnit nebo spustit",
+  "8f978068b714399f": "Předá další pokyny do aktuálního kola, pokud je může přijmout. Jinak zprávu zařadí do fronty a spustí nové kolo po dokončení práce ve vlákně.",
   "e72bf3694ce42fdd": "rovná se",
   "128f0ff976464016": "se nerovná",
   "5b87f053a6eade85": "je jeden z",
@@ -5026,10 +5258,13 @@
     ["number"],
     " potřebuje cestu pod tělem, hlavičkami nebo dotazem a hodnotu."
   ],
+  "ae5217891f33d8de": "Přístup agenta po dobu 24 hodin",
+  "e2e8254c030c566c": "Skryto před agentem",
   "56bee13ecd65205d": "Uloženo bezpečně, agentovi se nikdy nezobrazí",
   "8e204ff0a93b163a": "Nemluvil jsem o tom, v soukromém souboru, které tenhle agent může číst 24 hodin.",
   "a378af4be3c2c500": "Nemluvil jsem, v soukromých souborech si příkazy tohoto agenta mohou přečíst 24 hodin.",
   "a5d0450a81e31cfa": "Vložit tajemství",
+  "280f5129804c69ed": [["label"], " (volitelný)"],
   "5b9acf8a434c232e": "Bezpečně zachráněn a udržován v soukromí",
   "383ec0d25615ca90": ["Použijte 1Heslo reference jako ", ["example"], "."],
   "6e0ac92f285866e9": ["Na tomto serveru není k dispozici: ", ["hint"]],
@@ -6079,6 +6314,50 @@
       }
     ]
   ],
+  "d181b3bad4079daa": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Odesláno ", ["count"], " hlášení se zpětnou vazbou T3"],
+        "few": ["Odeslána ", ["count"], " hlášení se zpětnou vazbou T3"],
+        "other": ["Odesláno ", ["count"], " hlášení se zpětnou vazbou T3"]
+      }
+    ]
+  ],
+  "e7c9da1231bedb7a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Pokus o odeslání ", ["count"], " hlášení se zpětnou vazbou T3"],
+        "few": ["Pokus o odeslání ", ["count"], " hlášení se zpětnou vazbou T3"],
+        "other": ["Pokus o odeslání ", ["count"], " hlášení se zpětnou vazbou T3"]
+      }
+    ]
+  ],
+  "7691b8f075264bbf": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Prohledány nástroje T3 ", ["count"], "krát"],
+        "few": ["Prohledány nástroje T3 ", ["count"], "krát"],
+        "other": ["Prohledány nástroje T3 ", ["count"], "krát"]
+      }
+    ]
+  ],
+  "8da6d26f2524bdc3": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Pokus o vyhledání nástrojů T3 ", ["count"], "krát"],
+        "few": ["Pokus o vyhledání nástrojů T3 ", ["count"], "krát"],
+        "other": ["Pokus o vyhledání nástrojů T3 ", ["count"], "krát"]
+      }
+    ]
+  ],
   "8c1d2bab52241228": [
     [
       "count",
@@ -6488,6 +6767,72 @@
         "other": ["Snažil jsem se zkontrolovat témata ", ["count"], " krát"],
         "few": ["Snažil jsem se zkontrolovat témata ", ["count"], " krát"],
         "many": ["Snažil jsem se zkontrolovat témata ", ["count"], " krát"]
+      }
+    ]
+  ],
+  "b4ed5e8267765416": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Nastaven widget domovské obrazovky ", ["count"], "krát"],
+        "few": ["Nastaven widget domovské obrazovky ", ["count"], "krát"],
+        "other": ["Nastaven widget domovské obrazovky ", ["count"], "krát"]
+      }
+    ]
+  ],
+  "47aa325158f38dbc": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Pokus o nastavení widgetu domovské obrazovky ", ["count"], "krát"],
+        "few": ["Pokus o nastavení widgetu domovské obrazovky ", ["count"], "krát"],
+        "other": ["Pokus o nastavení widgetu domovské obrazovky ", ["count"], "krát"]
+      }
+    ]
+  ],
+  "b987a78de71290c0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Vypsány widgety domovské obrazovky ", ["count"], "krát"],
+        "few": ["Vypsány widgety domovské obrazovky ", ["count"], "krát"],
+        "other": ["Vypsány widgety domovské obrazovky ", ["count"], "krát"]
+      }
+    ]
+  ],
+  "a08fea400d088350": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Pokus o vypsání widgetů domovské obrazovky ", ["count"], "krát"],
+        "few": ["Pokus o vypsání widgetů domovské obrazovky ", ["count"], "krát"],
+        "other": ["Pokus o vypsání widgetů domovské obrazovky ", ["count"], "krát"]
+      }
+    ]
+  ],
+  "08021c171417a26b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Smazán widget domovské obrazovky ", ["count"], "krát"],
+        "few": ["Smazán widget domovské obrazovky ", ["count"], "krát"],
+        "other": ["Smazán widget domovské obrazovky ", ["count"], "krát"]
+      }
+    ]
+  ],
+  "e80093ecda79faa5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Pokus o smazání widgetu domovské obrazovky ", ["count"], "krát"],
+        "few": ["Pokus o smazání widgetu domovské obrazovky ", ["count"], "krát"],
+        "other": ["Pokus o smazání widgetu domovské obrazovky ", ["count"], "krát"]
       }
     ]
   ],
@@ -7825,6 +8170,24 @@
       }
     ]
   ],
+  "e6923dd37872e51a": "Šedá",
+  "f49d6ba6c406a5f7": "Červený",
+  "0785d19a6f4077ec": "Pomerančový",
+  "a00d971844a867cc": "Jantar",
+  "8c80d344438840fa": "Žluť",
+  "8eb77e1d870796b9": "Vápno",
+  "dc615616e350315f": "Zelený",
+  "07002b88ac8fb6b8": "Smaragd",
+  "262b629fedc268a3": "Teal",
+  "40a5dc7485c8277f": "azurová",
+  "57e9fd618c72e663": "Nebe",
+  "6e7978865df6e703": "Modrý",
+  "7994d267536a0f7b": "Indigo",
+  "f673f3346658d88e": "Fialový",
+  "36e77667a9ed5c1a": "Fialová",
+  "9bd3a944bac22f40": "Fuchsie",
+  "4650289399883fd1": "Růžový",
+  "24ad1d8afab5ea75": "Růže",
   "5887433c45d03e78": "Vlákno zkopírováno",
   "f8dd92a3549f906f": "Nepodařilo se kopírovat vlákno",
   "86dc00963b0c0848": "Odkaz na PR zkopírován",
@@ -7874,7 +8237,17 @@
   "fa8574804caba656": ["Spánek na ", ["step"]],
   "2f83677044ff3a39": ["Kvóta pro ", ["pool"]],
   "9857884318f5d36c": ["Běhy ", ["run"]],
-  "b587ba15d20394a8": [["count"], " běží"],
+  "9be4e622660e62f6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " probíhající úloha"],
+        "few": [["count"], " probíhající úlohy"],
+        "other": [["count"], " probíhajících úloh"]
+      }
+    ]
+  ],
   "6826ad7049c1da32": "Čeká",
   "3f4c4394275ba960": ["Čekání na ", ["step"]],
   "96e261ec462ae465": "Hotovo",
@@ -7908,6 +8281,11 @@
   "bc1e9f13486ec3a5": [["host"], " čeká na někoho, kdo to zařízení schválí."],
   "48914c27b7c236c1": [["host"], " běží starší T3 Code"],
   "1264a8595d7f54c0": "Hodiny tohoto zařízení jsou vypnuté.",
+  "4b3c32488aeb6888": ["Relace tohoto zařízení na ", ["host"], " vypršela"],
+  "4f999b756625e3c9": ["Přístup tohoto zařízení k ", ["host"], " byl odvolán"],
+  "2c0262f6931c8c4d": ["T3 Code na ", ["host"], " neobdržel přihlašovací údaje tohoto zařízení"],
+  "96b19540d3b0d48b": "T3 Connect odmítla důkaz o přihlášení tohoto zařízení",
+  "133b5b6c6db541b9": ["T3 Code na ", ["host"], " odmítl ověření přihlášení tohoto zařízení"],
   "7f1fbbeca06af652": [["host"], " není spojen s T3 Connect účtem"],
   "a74cb03733de05dd": "T3 Connect vrátil chybu",
   "9cb566bb725d2984": ["Tunel ", ["host"], " je stále v provozu."],
@@ -7924,6 +8302,7 @@
   "c987a6d0235cc6c4": "Toto zařízení nemůže dosáhnout T3 Connect",
   "8f820ec6dbabefd2": ["Toto zařízení nedosáhne ", ["host"], " tunelu"],
   "5ec39810fe974f5c": ["T3 Connect nemohl dosáhnout ", ["host"], " tunelu"],
+  "99764ff16fb386f2": ["Toto zařízení nemá oprávnění k přístupu ", ["host"]],
   "51ae508ed80acee6": ["T3 Code na ", ["host"], " toto zařízení nepřijal"],
   "0bdc021cb93821d7": ["T3 Code na ", ["host"], " neodpověděl"],
   "bb54c41bcdcd711b": [
@@ -7959,6 +8338,45 @@
     ["host"],
     ", pak znovu."
   ],
+  "f121312ffb55e385": [
+    "Relace tohoto zařízení na ",
+    ["host"],
+    " platnost vypršela. Zkuste to znovu nebo se odhlaste z T3 Connect a znovu se přihlaste."
+  ],
+  "296de0abdaad2844": [
+    "Relace tohoto zařízení na ",
+    ["host"],
+    " platnost vypršela. Spárujte jej znovu s novým odkazem pro párování od ",
+    ["host"],
+    "."
+  ],
+  "055014fc8f5555d6": [
+    "Přístup tohoto zařízení k ",
+    ["host"],
+    " byl odvolán. Zkuste to znovu nebo toto zařízení znovu schválte na ",
+    ["host"],
+    "."
+  ],
+  "f74bda2f439dc17e": [
+    "Přístup tohoto zařízení k ",
+    ["host"],
+    " byl odvolán. Spárujte jej znovu s novým odkazem pro párování od ",
+    ["host"],
+    "."
+  ],
+  "2e7dc4607c528a79": "Zkuste to znovu. Pokud stále selhává, odhlaste se z T3 Connect a znovu se přihlaste.",
+  "16c7db717f07a9cc": [
+    "Zkontrolujte, zda reverzní proxy před ",
+    ["host"],
+    " odstraňuje autorizační hlavičku nebo toto zařízení znovu spáruje pomocí nového párovacího odkazu z ",
+    ["host"],
+    "."
+  ],
+  "f6b8265f592c9ff9": [
+    "Zkuste to znovu. Pokud stále selhává, zkontrolujte jakýkoli proxy mezi tímto zařízením a ",
+    ["host"],
+    "nebo toto zařízení znovu spárujte."
+  ],
   "959db46811a67482": "Zkontrolujte, zda je toto zařízení přihlášeno na stejný účet T3 Connect jako hostitel.",
   "08623649139481e8": [
     "Na ",
@@ -7987,6 +8405,23 @@
   "886730f4461ac81a": "VPN, firewall, nebo reklamní blokátor na tomto zařízení může blokovat T3 Connect.",
   "78e71c35396e1200": "VPN, firewall nebo DNS filtr na tomto zařízení může blokovat tunel.",
   "1a91e028fcc66d25": "Zkuste jinou síť, nebo přidejte přímou trasu, jako je adresa Tailscale.",
+  "cfce15ec99663778": [
+    "Přihlášení tohoto zařízení k ",
+    ["host"],
+    " neposkytuje potřebná oprávnění. Zkuste to znovu nebo se odhlaste z T3 Connect a znovu se přihlaste."
+  ],
+  "be9c037310085460": [
+    "Přihlášení tohoto zařízení k ",
+    ["host"],
+    " neposkytuje potřebná oprávnění. Spárujte zařízení znovu pomocí odkazu z ",
+    ["host"],
+    ", který uděluje požadovaná oprávnění."
+  ],
+  "a424fe10a4cfed9d": [
+    "T3 Code na ",
+    ["host"],
+    " nepřijal přihlášení tohoto zařízení. Zkuste to znovu nebo se odhlaste z T3 Connect a znovu se přihlaste."
+  ],
   "a13e24621d73dee1": [
     "Sign- in na ",
     ["host"],
@@ -8018,6 +8453,9 @@
     ["expected"],
     "). Odstranit toto spojení a přidat jej znovu."
   ],
+  "57b997ea239b01eb": "Prostředí neobdrželo přihlašovací údaje pro tento požadavek.",
+  "4e35f20768655e8d": "Relace prostředí vypršela.",
+  "3db2fe8775c0c11c": "Relace prostředí byla odvolána.",
   "6a7eefcdebd51956": "Přihlašovací údaj prostředí není platný.",
   "0a923bdf389555ac": "V případě, že je to nezbytné, musí být informace o životním prostředí k dispozici pouze v případě, že jsou k dispozici.",
   "b554ce38015db36b": "Prostředí zamítlo žádost o ověření.",
@@ -8048,6 +8486,14 @@
     ["host"],
     ", jiný stroj. Přidat ji jako své vlastní prostředí místo."
   ],
+  "a00650204a67f954": "Pouze nalezená adresa T3 Connect může být spárována přímo.",
+  "3706b4712aa54731": "Před přímým spárováním se připojte k tomuto prostředí.",
+  "4d46008614db6682": "Před přímým spárováním se k tomuto prostředí připojte pomocí T3 Connect.",
+  "19ec7f443ee94399": "Aktualizujte T3 Code v tomto prostředí, aby se spárovalo přímo.",
+  "2f27f3ecb9bf8c15": ["Prostředí nemohlo vydat párovací kód: ", ["cause"]],
+  "fdf05ae83a79abfe": "Toto prostředí již není uloženo.",
+  "515cd49a93147b17": "Toto zařízení nemohlo podepsat požadavek na spárování.",
+  "392aee0f679754d8": "Během párování jste se odhlásili z T3 Connect.",
   "9e0bfb0117e752dd": "Adresa prostředí není platná.",
   "78b74c9039fcde9a": "Lze editovat pouze chráněná prostředí pro nositele.",
   "3aebd53b885b54da": "Pokladna je nedostupná.",
@@ -8070,6 +8516,7 @@
     ["host"],
     ", který je již uložen. Přidejte ji jako cestu z tohoto prostředí nastavení."
   ],
+  "cf60d69dc03bf548": "Tato trasa se během párování změnila nebo byla odstraněna.",
   "dbd54874f8c4c135": "Řád trasy musí uvádět každou uloženou trasu jednou.",
   "35ae3cbd471897be": ["Profil připojení ", ["connectionId"], " není připojení na doručitele."],
   "da5aa1c1c5cb3638": ["Profil připojení ", ["connectionId"], " není připojením SSH."],
@@ -8087,6 +8534,7 @@
   "52b4d993806cfd39": ["Tento prohlížeč nemůže dekódovat ", ["codec"], "."],
   "76db937530aeb1a3": ["Video dekodér: ", ["message"]],
   "9689a1f05388dacc": "Tento prohlížeč nemůže přehrávat proud WebRTC tohoto zařízení.",
+  "fb333d76045b519b": "Toto zařízení již není dostupné. Chcete-li pokračovat, znovu jej otevřete.",
   "a39d28427152ff07": "Tato jednotka neposkytuje pevné Duo displej kanály.",
   "f87190afbed03e8a": "Přestala přijímat video.",
   "734a300760368b8c": ["Tento prohlížeč nemůže dekódovat tok ", ["codec"], " tohoto zařízení."],
@@ -8288,6 +8736,7 @@
     ]
   ],
   "5906e2d9c2a37c35": ["'", ["name"], "' překračuje limit připojení ", ["size"], "."],
+  "b4761d662bed1fc9": "Z poslední odpovědi nelze větvit.",
   "7a852a806bf97a90": "Nelze dosáhnout tohoto prostředí přes T3 Connect s tímto účtem.",
   "2cab5cc58b8bf952": "Verze nástrojů zařízení nebyly zkontrolovány.",
   "faf9a54c3da0cfa0": "Centrum zařízení",
@@ -8589,6 +9038,8 @@
   "bebcd316dae945d9": "Tím se odeberou jen položky projektu, ne soubory na disku.",
   "35dbd4fa0d95b57e": "Ostatní položky tohoto seskupeného projektu zůstanou beze změny.",
   "0e54bead1984a4c7": "Tuto akci nelze vrátit zpět.",
+  "dfed99393c514126": "Platnost této relace prostředí vypršela. Obnovte stránku nebo toto zařízení znovu spárujte.",
+  "e86e515f1ecc08b7": "Tato relace prostředí byla odvolána. Pro obnovení přístupu toto zařízení znovu spárujte.",
   "fc2ffe5f298d89fa": "Tato relace prostředí již neplatí (neplatné _ creditial). Obnovte stránku nebo skončete a znovu otevřete T3 Code.",
   "f35ed412353e4761": "Prostředí nereagovalo na žádost PR.",
   "fbd8f6c6e68baa18": "Prostředí bylo odebráno.",
@@ -8651,6 +9102,8 @@
     "."
   ],
   "bea831d808c58a30": "Aktualizace serveru selhala:",
+  "806f44c2bf6a1aa6": "Nástroje T3 Code",
+  "4794fd5ae2302a97": [["count"], " vždy povoleno"],
   "7d58eea9b7b3617b": "Nelze synchronizovat data prostředí.",
   "1f18ce565b54190e": [
     [
@@ -8683,6 +9136,17 @@
   "b0ae5317e8dcfc58": [["count"], " volnoběžné"],
   "c9e7bc311a041f09": "Projekt",
   "d842d00ea0b81447": "Větev",
+  "7a101aceb8045610": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " běh"],
+        "other": [["count"], " běh"]
+      }
+    ]
+  ],
+  "20102b1884591f73": "Zatím žádní agenti",
   "b92ed6e2a1ff7185": "Worktree",
   "4e224d52b9ff3685": "Pracovní prostor",
   "63288c286cbe98fd": [
@@ -8697,6 +9161,7 @@
       }
     ]
   ],
+  "cb0cedce492117a7": "Uloženo do mezipaměti",
   "37c2334897cd002b": ["Fáze ", ["number"]],
   "8d8b53f61fcb4f53": [
     [
@@ -8776,6 +9241,7 @@
   "d6e16bc660376879": ["Běh · ", ["label"]],
   "82aeb2358dc16045": ["Čeká na ", ["groups"]],
   "1bd9dfcadea4c554": ["Běh ", ["groups"]],
+  "94d9357656f20c22": ["Čeká na vás · ", ["tasks"]],
   "d0a56145cb89b208": "Čekání na podagenta",
   "b20c254fc4f4c948": "Provozování podagenta",
   "70e182db5b885c48": "Čekání na příkaz",
@@ -8812,8 +9278,9 @@
   "b194c0c461e28712": ["Zpětná vazba zaslána OpenAI. ID vlákna: `", ["feedbackId"], "`"],
   "a1dbcb6bfbe48af8": ["Nelze odeslat zpětnou vazbu na OpenAI. ", ["errorMessage"]],
   "7c3356f5c9b20257": "<1 min",
+  "41c31c6ea26aba37": "Uspořádat",
+  "cdba86ce40c29852": "Předat",
   "99176868269d7231": "Více",
-  "d45dc451f6f567a2": "Uspořádat",
   "9d8419ae066f8832": "Přeřídit",
   "912fa18b4e5bb780": "Nespokojenost",
   "1fd83569bffef27c": "Unsnooze",
@@ -8835,6 +9302,7 @@
     " "
   ],
   "a413c99814db28ad": "Schvalování háčků",
+  "c28f422543af48ca": "Vždy povolit v tomto projektu",
   "a27e1df3756e7612": "Projet tenhle repozitář háky?",
   "cd0fd292769f4198": "Soubor s hákem",
   "86fd5e56fce46f08": "Konfigurovaný hák",
@@ -9076,6 +9544,7 @@
   "66b784f787acf8c1": "Další hlasová nahrávka je už aktivní.",
   "8863b8ff85b21afd": "Přepis hlasu není k dispozici.",
   "2f7255bb3a8f19cc": "Pro vstup do hlasové schránky je nutný přístup k mikrofonu.",
+  "a5f87c8cf33a6fcb": "Nebyl nalezen žádný mikrofon.",
   "9f7fb2408b2b8d4c": "Nelze spustit hlasovou nahrávku.",
   "1772cf06f647b1bf": "Hlasová nahrávka byla přerušena.",
   "5b8c82da953a2290": "Hlasový vstup se zastavil, když se aplikace přesunula na pozadí.",
@@ -9089,18 +9558,28 @@
   "8596c2ed86e11334": "Neplatná odezva hlasitosti.",
   "f821e2d5a7b9f13b": "Hlasové spojení se uzavřelo, prosím, nahrávejte znovu.",
   "08a665e9d68c0120": "Nelze připojit k živému přepisu.",
-  "83d4b58f3b272668": "Hlasové nahrávky jsou omezeny na pět minut.",
   "e5dd1bc7e06d05c5": "Nelze odeslat mikrofon audio.",
   "2aa7bc5b038bc9b2": "Nelze dokončit živý přepis.",
   "35bce3e0c031e2f9": "Zhuštění kontextu selhalo",
   "e6f8df86f9a695b1": "Zhuštění kontextu zastaveno",
   "652d49a870f94e28": ["Kontextové kompaktní ", ["before"], " → ", ["after"], " žetony"],
   "16c02d4e869171fd": "Kontext zhuštěn",
+  "5ef0f0c490befdec": ["Odmítnuto · ", ["label"]],
+  "dd7a0e610bf902ea": ["Zastaveno · ", ["label"]],
+  "9853fc48123a72bc": ["Selhalo · ", ["label"]],
   "72161971be7a78f6": "Spustit příkaz",
   "0ab0a23e9ef2d537": "Neúspěšný příkaz",
   "f1a5c9265c6696b0": "Zrušený příkaz @ action: button",
   "0e2fac3a29f00795": "Přerušený příkaz",
   "88a050751d858e0e": "Příkaz spuštěn",
+  "07376fb60aafbb40": ["Odmítnuto · ", ["path"]],
+  "fab434b13ad60559": ["Zastaveno · ", ["path"]],
+  "ab679a5ba95bf9b2": ["Nepodařilo se vytvořit ", ["label"]],
+  "ff98175d9ea0ed3b": ["Nepodařilo se upravit ", ["label"]],
+  "2c35be7a859941f0": ["Vytváření ", ["label"]],
+  "be81ceabbb653b72": ["Editace ", ["label"]],
+  "0f8f5455c3cd666f": ["Vytvořeno ", ["label"]],
+  "e33b2780c2056117": ["Upraveno ", ["label"]],
   "c86bded629290a45": [
     [
       "count",
@@ -9199,7 +9678,6 @@
     ]
   ],
   "55be5bf2ac6ed38e": [["first"], " a ", ["second"]],
-  "b3b574a4fc90cc14": [["items"], ", a ", ["last"]],
   "645318050ff9cf71": "Myšlenka",
   "fa44b4c161a9e427": ["Myšlenky (× ", ["count"], ")"],
   "db156f54150910d9": [
@@ -11035,6 +11513,34 @@
     ],
     " "
   ],
+  "99d5c1ebf7b55fa5": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Napsal T3 zpětnou vazbu",
+        "declined": "Odmítl napsat T3 zpětnou vazbu",
+        "failed": "Zpětnou vazbu T3 se nepodařilo napsat",
+        "inProgress": "Psaní zpětné vazby T3",
+        "other": "Psaní zpětné vazby T3",
+        "stopped": "Přestal jsem psát zpětnou vazbu T3"
+      }
+    ]
+  ],
+  "0bbbf11cb77ddc50": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Hledané nástroje T3",
+        "declined": "Odmítl jsem hledat nástroje T3",
+        "failed": "Hledání nástrojů T3 se nezdařilo",
+        "inProgress": "Vyhledávání nástrojů T3",
+        "other": "Vyhledávání nástrojů T3",
+        "stopped": "Zastaveno vyhledávání nástrojů T3"
+      }
+    ]
+  ],
   "e9425ec49c42b470": "Myšlenka",
   "547f96861c267f10": "Přečíst soubor",
   "7e2c9d593ebbeb07": [["path"], " + ", ["count"], " více"],
@@ -11074,6 +11580,7 @@
   "fa8fc2599c4baea4": ["Deklarováno ", ["program"]],
   "9381c8db61c7b0d4": ["Zastaveno ", ["program"]],
   "2916e741be39d31d": ["Ran ", ["program"]],
+  "eaf3beb8101eccd9": "Nebyl vybrán žádný",
   "49b406b255637447": "Náhled omezen na soubory pod 50 MB.",
   "ad271893f311ae30": "Tento archiv obsahuje více než 2 048 záznamů.",
   "81cddad25a0e45f4": "Cesta k archivu je příliš dlouhá na náhled.",
@@ -11131,11 +11638,54 @@
   "099eef32a2cf82a1": "Šablona obrázku",
   "26916b8f5cd2d44b": "E-mailová šablona",
   "06b52c7c27f85367": "Šablona pro losování",
+  "1fa5fc7da32a345d": "Open VSX vrátil chybně naformátované detaily motivu.",
+  "c2e3c3c3b63ea680": "Odezva Open VSX trvala příliš dlouho.",
+  "027f403ccd41459f": "Otevřené vyhledávání VSX je momentálně nedostupné.",
+  "4d61476f04edf4a9": "Open VSX vrátil nečekaně velkou odezvu.",
+  "2e694fc04d46f45a": "Open VSX vrátil nečitelnou odpověď.",
+  "84f1da06fe6a969e": "Open VSX vrátil nečitelnou vyhledávací odpověď.",
+  "ec69f8d97868d1c4": "Podrobnosti otevřeného motivu VSX nejsou k dispozici.",
+  "6319cbefc79efd83": "Open VSX vrátil nečekaně velkou podrobnou odpověď.",
+  "ebae9b409a1fa046": "Open VSX vrátil neočekávaně velký manifest.",
+  "2d4b659296aa63ad": "Manifest rozšíření",
+  "f6984f01415c7949": "Open VSX vrátil nečitelné podrobnosti motivu.",
+  "97bc0c1adce990b6": "Podrobnosti otevřeného motivu VSX jsou momentálně nedostupné.",
+  "b1af34ecfb358375": [["description"], " není platný JSON."],
+  "d7c1bbca6cd628f4": "Cesta k tématu není bezpečná relativní cesta k balíčku.",
+  "ce1beeedeb1b46a6": "Cesta motivu opustí balíček rozšíření.",
+  "9c16b6c4dda2ddbd": "Tento balíček rozšíření nemá žádný adresář ZIP.",
+  "8960d0b3fbb841c4": "Tento balíček rozšíření má neplatný adresář ZIP.",
+  "037fb626ffb2a749": "Tento balíček rozšíření má příliš mnoho souborů.",
+  "71a445a24349db4f": "Tento balíček rozšíření obsahuje nepodporovaná metadata ZIP64.",
+  "470973131e369710": "Tento balíček rozšíření přesahuje limit bezpečného importu.",
+  "d433b9cbdfdd059a": "Tento balíček rozšíření má nebezpečný kompresní poměr.",
+  "1c56b4b9364b22d4": [["description"], " v balíčku rozšíření chybí."],
+  "95745db4630ee73f": [["description"], " má nečitelná metadata velikosti."],
+  "9d8ceefbe758be27": [["description"], " je příliš velký."],
+  "331d927b0401fd43": "Zahrnutí motivu jsou vnořena příliš hluboko.",
+  "a9fea5530c531a91": "Téma obsahuje obsahovat cyklus.",
+  "fecee82bdd64ccc9": "Toto rozšíření odkazuje na příliš mnoho souborů motivů.",
+  "91c6c1ad2a9d6a9c": "Toto téma Open VSX nelze stáhnout.",
+  "4af9ddcb8e34d86e": "Toto rozšíření motivu je příliš velké na bezpečný import.",
+  "a70a730797ff0829": "Toto rozšíření Open VSX nemá žádný čitelný manifest.",
+  "1c63acc81dd47294": "Tento manifest rozšíření Open VSX je příliš velký.",
+  "7f5db54c4b687546": "Toto rozšíření neobsahuje barevná témata.",
+  "89d828d37f0323e9": "Toto rozšíření obsahuje příliš mnoho barevných motivů na bezpečný import.",
+  "75c450c2fa57ab13": "Toto téma Open VSX nemá žádný čitelný kontrolní součet.",
+  "0e3160abf579fbe3": "Tato odpověď kontrolního součtu Open VSX je neplatná.",
+  "d714ff16813afa89": "Tento motiv Open VSX má neplatný kontrolní součet.",
+  "5567f39cde88160b": "Tento motiv Open VSX neprošel kontrolou integrity.",
+  "4d514e1225a5edba": "Tento balíček rozšíření Open VSX nelze otevřít.",
+  "fa5e7cd6b78fa81f": "Tento balíček rozšíření neodpovídá vybranému motivu Open VSX.",
+  "db8f903a7fe7f4bc": "Tento balíček rozšíření neodpovídá jeho inzerované licenci.",
+  "1e04834c2ea257b5": "Jeden nebo více barevných motivů v tomto rozšíření nebylo možné bezpečně importovat.",
+  "c6b2ce032370ce8d": "Toto rozšíření nemá žádné kompatibilní barevné motivy.",
   "a9fc75232c0c5868": [["ms"], "ms"],
   "e52d745db2bfc09c": [["minutes"], "m ", ["seconds"], "s"],
   "69643c4709fff61e": [["hours"], "h ", ["minutes"], "m ", ["seconds"], "s"],
   "49be54dbb30869ff": [["hours"], "h ", ["seconds"], "s"],
   "a0617ef433010e57": "PR",
+  "c58b93a7d1fc5b54": "Problém",
   "bbb46141e6b2842e": "ID nebo odkaz",
   "b6696b946a92478c": [["name"], " (nastavení, vyrovnání)"],
   "28876a1af0f91aaf": [["name"], " (nastavení)"],
@@ -11280,6 +11830,31 @@
   "adc1435d48c7bf60": "Pronájem HTML strana",
   "badd5d18a9ce67c5": "Pošlete zprávu.",
   "0a88f7770070aeed": ["Terminál ", ["number"]],
+  "ad2f325760285323": [
+    "Barva pro \"",
+    ["role"],
+    "\" musí být doslovná barva CSS, například oklch(0,62 0,2 ​​280)."
+  ],
+  "d5dfb268e502f3b3": "Barvy motivu musí být objekty.",
+  "dd60a46ac888eaea": ["\"", ["role"], "“ není podporovaná barevná role motivu."],
+  "8a864eb35972718e": "Přidejte do souboru motivu alespoň jednu barevnou roli.",
+  "e2d0451ba6d5d4b9": ["Téma je\"", ["name"], "\" musí být doslovná barva CSS."],
+  "3dd8c94d9649c4fd": "Soubory motivů musí obsahovat objekt JSON.",
+  "707881616f159f66": [
+    "Tento soubor motivu používá nepodporovanou verzi. Očekávaný ",
+    ["version"],
+    "."
+  ],
+  "5b6419104919e4c6": "Soubory motivů potřebují název (48 znaků nebo méně).",
+  "fca3d4d32e9d71cf": "Soubory motivů potřebují vzhled „světlý“ nebo „tmavý“.",
+  "5333882d6c788a59": "Soubory motivů potřebují objekt barev.",
+  "0e8dde6012141c76": "ID motivů mohou obsahovat pouze malá písmena, čísla a pomlčky.",
+  "3d51a008799623ef": ["ID tématu \"", ["id"], "“ je rezervováno."],
+  "1b5616c4e07395de": "Kolekce motivů potřebují platné ID a štítek.",
+  "ba7d611583efec3f": ["CSS motivu musí být text ", ["max"], " znaků nebo méně."],
+  "2824b01c94cdc642": "Varianty motivu musí být objekt.",
+  "cae547f9f04e2b93": "Varianty motivu mohou být pojmenovány pouze „světlé“ nebo „tmavé“.",
+  "52655ea85f8fb5ab": ["Varianty motivu nesmí opakovat základní vzhled \"", ["appearance"], "\"."],
   "c6fd2848c9e031cd": ["Licence entry ", ["number"], " není objekt."],
   "2b05c9878fcc5d2a": ["Licenční zápis ", ["number"], " má neplatný tvar."],
   "16cb762620e33d30": "Licenční manifest s otevřeným zdrojovým zdrojem má nepodporovaný formát.",
@@ -11398,6 +11973,9 @@
   "83f1507db48c66df": "Resetuje se",
   "39adbae8d6cc5a6e": ["za ", ["duration"]],
   "ef8e07afd76da1f0": ["CLANEK ", ["duration"]],
+  "5a9071da109c45cb": "Tento soubor motivu není platný JSON.",
+  "891e0ec4c7b45484": "Téma VS Code",
+  "a7bcc4ed3e4e3383": "Toto téma VS Code nemá barvu „editor.background“, takže není z čeho sestavovat paletu.",
   "816a5b426cba009e": "Archivovat",
   "16da8b4d8924a6a2": "Chat",
   "e16a5f04ad34bea6": "Upravit plánovaný úkol",
@@ -11592,6 +12170,7 @@
   "1650e6f8bef29cb7": ["Kopírovat ", ["count"], " Image URL"],
   "0ace4a65809cf492": "Odkaz na kopírovací model",
   "9b718218125680d9": "Referenční číslo modelu akcií",
+  "9fe5d463353fda2c": "Kopírovat myšlenku",
   "a4551afb9f8ca5db": "Citovat",
   "121f65863c7ba81c": "Kopírovat",
   "7e1af7e45a4afe12": "Kopírovat kód",
@@ -12399,7 +12978,6 @@
     ", v jeho Nastavení → Sdílení & přístup nebo s `t3 auth pairing create`, a zadejte jej zde."
   ],
   "7faad0b047fe4aa9": "Kód QR skenování",
-  "b39cfcc77695cca9": "Nebo do něj zadejte",
   "5aecefdf7630f733": "Klepněte na možnost skenovat",
   "230a7de3117292db": "Nebo použít řízené relé",
   "5883004554464d02": "Blízká prostředí",
@@ -12486,6 +13064,7 @@
   "db1e3734340dd332": "Oprávnění pro směrování pull requestů se nepodařilo uložit",
   "f7b7925a1f069786": "Zkuste to znovu, než opustíte obrazovku.",
   "126e9cbfa92cec84": "Vyberte prostředí, kterým důvěřujete, abyste mohli sdílet PR data a používat navzájem zdrojový přístup. Povolte obě prostředí. To platí pouze pro tohoto klienta.",
+  "099277a4acd415fa": "Spárujte s QR kódem nebo adresou",
   "98ea6718b81be04d": ["Oprávnění pro ", ["environment"], " se změnila"],
   "84e3d9146dd3e79f": "Toto připojení stále používá stará oprávnění, takže některé akce už nemusí být dostupné. Znovu se spárujte novým odkazem s potřebnými oprávněními.",
   "c3aeaa45820bf6e8": "Mám to.",
@@ -12544,6 +13123,8 @@
   "b8006d44bea13e81": "Více výsledků vyhledávání k dispozici. Upravte své vyhledávání vidět.",
   "d7cc941298fa5884": "Soubory nejsou k dispozici",
   "4d8592f80d61f581": "Žádné soubory nenalezeny",
+  "a8241e5e113bd569": "Vyberte řádek",
+  "3febc68d653d9a80": "Vyberte rozsah čar",
   "bbb646ab4aec078f": "Vybrat text",
   "0894d32c42fe7e31": "Obyčejný text",
   "f6709876b351298a": "Zavřít vyhledávání souborů",
@@ -12615,13 +13196,12 @@
       ]
     }
   ],
+  "b7a6a8d6c37949f6": ["Pohyb ", ["name"], " na jiný stroj"],
   "da26d922c7e1895b": ["Přerušení síly ", ["name"]],
   "c4664e872a13bbbb": "Filtrovat vlákna podle prostředí",
   "52df2c66071357de": "Filtrovat vlákna podle projektu",
   "e0b74d6b4e32d3af": "Obnovit filtry vláken",
   "f046283284b14165": "Otevře nastavení prostředí",
-  "c690eb4cecfe1ee0": "Zobrazovat vlákno z každého prostředí",
-  "95777969dc4e701b": "Zobrazovat vlákna z každého projektu",
   "c9490daa2b447b64": "Odložení?",
   "002002033d8524aa": ["\"", ["title"], "\" bude odstraněno."],
   "1abf6226cbbaa6cb": "Zahodit",
@@ -12688,6 +13268,7 @@
   "276b8f37e4b18bd0": "Opravit inspektora",
   "94aec532dda0da44": "Inspektor nemohl být zobrazen.",
   "37f93cf8a394f529": "Hledat",
+  "aa0df4eab06f5182": "Dopisy",
   "c2d5baa7f1db1236": "Maximalizovat obsah",
   "01b207e2441ffb52": "Zobrazit sidebar",
   "12019a2608ba018f": "Změnit plochu detailu",
@@ -13157,6 +13738,8 @@
   "f6c74e8a09b35ab9": "Změny",
   "ebb18a7a7d62c401": "Schváleno",
   "1fa0046331b64509": "Review",
+  "a97a2bca7216d622": "Otevřené schválení",
+  "820ab9da43259b4a": "Otevřená otázka",
   "e21086c6eecee99f": [
     " ",
     [
@@ -13213,6 +13796,9 @@
   "7a5d1c9379d91c1d": "Poslední kolo",
   "7e1351b99dc87a64": "Kolo",
   "5278f972c1aa05e9": "Repozitář",
+  "fc09b2c29743bc12": "Jasný výběr řádku",
+  "dcb66ca96253d444": "Citovat výběr v rozepsané zprávě",
+  "d1e9fedec3944e77": "Komentář k výběru",
   "2d6b4e67d9dec4b0": "Žádné revizní difs",
   "7d35634b7d263808": "Toto vlákno nemá žádné difuzy a diff je prázdný.",
   "3431477a42a1792e": "Tenhle rozdíl je prázdný.",
@@ -13229,6 +13815,8 @@
   ],
   "f9e124abc0696b12": "Původní pohled na rozdíl není k dispozici. Zobrazení syrové náplasti.",
   "872ff6a35b52bd14": [["start"], " až ", ["end"]],
+  "d5fee41d56b41893": "Výňatek ze souboru",
+  "ceaff808ba0d18b9": ["PR #", ["number"], " recenze"],
   "b0de4bd3441de464": "Review",
   "1dfec1c0298657df": "řádek",
   "c48d0a86cc82958b": "Náhled souborů překračuje limit velikosti. Počítá se se všemi změnami.",
@@ -13244,6 +13832,7 @@
   "b42f1e77c4462130": "Každý, kdo to použije na diktát, ztratí přístup.",
   "ecfde332cd778baf": "Odebrat klíč",
   "a2f4d7c36423bbe5": "Žádný přepisovací model neodpovídá.",
+  "d26940b4c84bc412": "Nelze přímo spárovat",
   "13ae98076a9970ef": ["Odebrat ", ["route"], "?"],
   "78901263cee625c0": "Vaše oprávnění",
   "d1df54e97a50d299": [["scope"], ": Povoleno"],
@@ -13252,8 +13841,11 @@
   "9baafd679777cbfd": "Hostitel odmítl toto zařízení sign- in. Nalaďte tuto adresu znovu s Add route.",
   "7b7075fbefa09a51": ["Odebrat trasu ", ["route"]],
   "8b2c656056276495": "Nalezeno automaticky",
+  "e5b172ccc7d67441": "Spárováno přímo",
+  "58e50732a57c3e94": "Odebráno, když se odhlásíte z T3 Connect nebo přepnete účty.",
   "3d4be11b053efa4a": ["Trasa ", ["position"], " z ", ["count"]],
   "ebecc712208e02ad": [["address"], " · nalezeno automaticky"],
+  "5a6ecd53c23f1ef1": [["address"], " · spárované přímo"],
   "369d06ab8037283f": "Platí pro trasu označenou V použití. Jiné trasy mohou mít různá oprávnění a nebyly zkontrolovány.",
   "27466aeeff56956a": ["Aktualizovat prostředí ", ["environment"], "?"],
   "c3e3275eb18a9258": [
@@ -13348,6 +13940,7 @@
   "2e6a07a7d9171845": ["Oznámení vyžadují ", ["product"], " v této aplikaci stavět."],
   "ef321515d35aa916": "Nainstalovat novější konfiguraci aplikace, která umožní oznámení",
   "a4003c18149ab034": "Oznámení o agentech nejsou na této platformě k dispozici.",
+  "d54834c9ff78cc32": "Aktualizace aktivity agenta se nepodařilo vypnout.",
   "5446e5374cd0f737": "Hledat v open source licencích",
   "4a80e125de9c47ab": "Vymazat vyhledávání balíčků",
   "3b9f6d1b64931317": "Otevře webovou stránku projektu",
@@ -13453,6 +14046,7 @@
   "a5bbe09b0c89d86c": "Coalescing běží nejnovější užitečné zatížení, když okno z první dodávky zavře. Prázdné klávesy běží normálně.",
   "0e2233fb297f7c07": "Intervalů musí být nejméně 1 minuta. Aktualizujte tento interval před uložením.",
   "5910fee0e62286fd": "Tento úkol předtím běžel více než jednou za minutu. Uložení vyžaduje interval nejméně 1 minutu.",
+  "b751a2090c6d9411": "Spouští se před každým plánovaným spuštěním. Agent se spustí pouze při návratovém kódu 0.",
   "831c6136a8c83755": "Čas využívá časové pásmo prostředí, které se může lišit od vašeho telefonu.",
   "377aa4ea24aa0c3b": "Uložit úkol, aby se jeho webhook URL.",
   "b10990191d5d5b76": "Kontrola podpisu nakonfigurována na desktop / web.",
@@ -13466,6 +14060,7 @@
   ],
   "9a37cdfacc43fef7": [["subtitle"], " ", ["reason"]],
   "3df28e6504fad0c4": "Filtr výše se použije pro volbu připojeného prostředí.",
+  "87fb3f6be3f8e816": ["Zrušit schválení pro ", ["tool"]],
   "5debd2174f396089": "Vybrané projektové kontroly používají různé hodnoty",
   "2e07ac73a545eb58": "Vybrané prostředí používá různé hodnoty",
   "3c65f5fcf5915911": "Smíšené",
@@ -13490,6 +14085,8 @@
   "8fad9df87dfc16db": "Vyhledávací modely nebo jazyky",
   "840f960ceb691cbb": "Uzavřít přepisovací modely",
   "0a70d902051d79b2": "Vymazat vyhledávání modelu",
+  "45ec8af7ad5160ba": "Modely přepisu se nepodařilo načíst",
+  "7ee572efc5170f66": [["environment"], " nevrátil svůj seznam modelů."],
   "e72fc91d7b66d8a9": "Žádné modely se neshodují.",
   "855412abbed9880e": "Žádné přepisovací modely",
   "bdd86981622f76e5": "Zkus jiné jméno nebo jazyk.",
@@ -13504,6 +14101,7 @@
   ],
   "8555dc2bbbcff497": "Diktace na tomto zařízení potřebuje Android 12 nebo novější a Google služby řeči, které podporují váš jazyk. Vaše klávesnice je hlasová psaní je oddělena.",
   "f643b88554b29310": "Diktace na tomto zařízení potřebuje iOS 26 nebo novější, podporované zařízení, a podporovaný jazyk. Vaše klávesnice je diktace oddělena.",
+  "19263db00cd9f2e1": "Modely, poskytovatelé cloudu, mikrofony a čtení nahlas",
   "e24e7413a7f190ff": "Hlasové vstupy používají první připojený mikrofon v tomto seznamu. Naváděný nebo Bluetooth mikrofon je přidána podle názvu při prvním diktátu s ním připojený; do té doby to spadá pod Jiné. Přejít vlevo na pojmenovaný mikrofon zapomenout. Android může stále používat jiný mikrofon, pokud preferovaný nelze směrovat.",
   "a8d3f1c412a28aa6": "Hlasové vstupy používají první připojený mikrofon v tomto seznamu. Drátěný nebo Bluetooth mikrofon se přidává jménem při prvním diktování s ním připojený; do té doby to spadá pod Jiné. Přejeďte vlevo na pojmenovaný mikrofon zapomenout.",
   "149b7764c5cbf7b3": [["title"], ", ", ["kind"], ", ", ["position"], " z ", ["count"]],
@@ -13531,6 +14129,7 @@
   "43585b71a2f6edd2": "Ověřování stažení…",
   "97e8846a95676d83": [["percent"], "% staženo · Klepněte na možnost zrušit"],
   "ad4b2266be8e33a7": ["Průběh stahování modelu ", ["model"]],
+  "488fc9e2bd5323f0": ["Stáhnout ", ["model"]],
   "9a31254219130c6a": [
     {
       "i": 1,
@@ -13575,6 +14174,9 @@
   "5e1c8b8b6c8dc95c": "preferovaný mikrofon",
   "344f18b7e0c9de55": "pořadí mikrofonu",
   "854d61dc6458ad00": "bluetooth",
+  "4caa6ffee1092bb4": "číst nahlas",
+  "546215171deda60b": "textu na řeč",
+  "2146c98fa97a90de": "poskytovatel řeči",
   "dc845cca193227bc": "opracované projekty",
   "4152826c1131416d": "překlad",
   "ecda66e1e997fa4d": "angličtina",
@@ -13584,6 +14186,12 @@
   "04999b7c7a17727c": "usadit",
   "fdd539ba2fe4dd04": "Snooze",
   "c574c9ec59fa6145": "omezení používání",
+  "772245fdd12318ab": "pruhy použití",
+  "71c594e13438765f": "směr tyče",
+  "24c14f913d529100": "využito",
+  "5850f79d2878dffd": "zbývající",
+  "60c30249e2f08911": "kvóta",
+  "d3763974939986f2": "procent",
   "0fd8b9a4441ca901": "Auto- resume",
   "4fa5f8de74277060": "chování vlákna",
   "71f9ecae9e2b676f": "spoluautoři",
@@ -13836,6 +14444,7 @@
     " aplikace"
   ],
   "22061afc7cad5f74": "Adresa stránky, kterou Váš prohlížeč otevřel",
+  "6a8ce5846e51d3bd": ["Vypnout ", ["server"], " pro agenty v T3 Code"],
   "8aecbd38f1facf71": "Povolit přístup ve vašem prohlížeči. Pak otevře stránku, která nemusí načíst: zkopírovat adresu stránky a vložit ji zde.",
   "4740c38b2edd194d": "Tito podagenti nemohou přijímat zprávy.",
   "5a0125dd9241cdec": "Načítání…",
@@ -13929,6 +14538,7 @@
   "a5060e6a344b5097": "Proces poskytovatele pro tento požadavek již není k dispozici. Přerušte nebo restartujte běh pokračovat.",
   "72eea7fa7943b0d7": "Toto spojení nemůže reagovat na schválení.",
   "87b0fa38f9b4a6f9": "Zastavit",
+  "d6b5637818cf8693": "Vyberte všechny platné možnosti",
   "6f4adb92c63e4dd7": [
     [
       "count",
@@ -13941,36 +14551,8 @@
       }
     ]
   ],
+  "65ad422d24f5314e": "Vyberte všechny platné možnosti",
   "14e81fc5c0d311d9": "Spadnout uživatelský vstup",
-  "4a498d0b15b91d52": "Potřebný vstup uživatele",
-  "c13b0dcd28ab3056": {
-    "t": "Plural",
-    "i": 1,
-    "d": {
-      "b": {
-        "one": {
-          "t": "C2",
-          "i": 2,
-          "c": [
-            {
-              "i": 3,
-              "v": "v"
-            },
-            " otázka"
-          ]
-        },
-        "other": [
-          {
-            "i": 2,
-            "v": "v"
-          },
-          " otázky"
-        ]
-      },
-      "t": "p"
-    }
-  },
-  "a5ab121035166e53": "Vyplňte nevyřízené odpovědi",
   "545e67cafc32dc6b": "Toto spojení nemůže předložit odpovědi.",
   "24072b0c95f5549b": [
     "Klonování ",
@@ -13987,13 +14569,6 @@
     ["statusLabel"],
     ". To běží na vlastní pěst a nemůže přijímat zprávy."
   ],
-  "438a7cae358e3219": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " · Běží sám"
-  ],
   "3c7d6219554ab7dc": "Příliš mnoho závazků.",
   "7a107d22578ec4fd": [["label"], " odkaz na ", ["source"]],
   "6de8e51516a62beb": ["Zastavení pracovního toku ", ["label"]],
@@ -14003,15 +14578,20 @@
   "721cb639ea5ceb9c": "Provider-řízený agent. Jeho práce se objeví v přepisu.",
   "80c7d5ba3fa1bc47": "Otevře vlákno tohoto agenta.",
   "1d6d80b2f96bbc4e": ["Otevírá pouze pohled na vlákno tohoto agenta na ", ["label"]],
-  "4c0433f2ec281a32": "V tomto kole nejsou žádní agenti.",
   "9f8dd2a1ed8088ef": ["Obnovit ", ["title"]],
   "dc00611d101531f3": "Přesuňte se nahoru a posuňte dolů v rámci této sekce. Ostatní akce se pohybují mezi sekcemi.",
   "667bf02685203ecc": "Zavřít uspořádací vlákna",
   "7f26d39b2e4645a9": "Načítání",
   "b655b62eded46c1a": "Starší vlákna se nepodařilo načíst. Zkusit znovu",
   "aa485acaeb072b16": "Přetáhněte přeobjednat, pin, nebo usadit. Změny uložit při poklesu.",
-  "f23bdd9e60895d3b": ["Otevřít subagenta ", ["label"]],
   "c3ae82e703d6e80b": "Nic, co by běželo v pozadí.",
+  "ece450a743ee54dc": [
+    "Čeká na vás · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "67fcf7c0cfe9aba4": "Mezní hodnoty použití nejsou k dispozici",
   "a4e5eb542d6e1711": "Připevnění lakovaného textu",
   "84f52e0e6608a31c": ["Další odeslání uchovává všechny ", ["tokens"], " žetony historie"],
@@ -14101,6 +14681,8 @@
   "0eacc25529bfcee6": "Nahrávání přeskočené aktivity...",
   "b305d7ec9afe74c5": "Aktivita přeskočení zátěže",
   "ded43a280aed9f20": "Otevřít vlákno",
+  "c9dfe145a351c5d0": "Widget domovské obrazovky",
+  "2c8c9a369371dbc7": "Widgety domovské obrazovky nejsou v této aplikaci podporovány.",
   "5097fdc4275cdf52": "Automatizace",
   "7635dd64bbbe10ec": "Otevřít automatizaci",
   "36e611becc48c0fc": "Žádné skripty projektu",
@@ -14144,6 +14726,7 @@
   "25d88defe97b83fd": "Zapni to a otevři tu nit.",
   "c7e754bdace59255": ["Může být odstraněna nebo neuvedena v položce ", ["environment"], "."],
   "3736b4f57bef5d72": "Zapnout",
+  "1ea17acfdb86b419": "Místo toho použijte párovací kód",
   "867fcf71df86d4e0": ["Připojení k ", ["environment"]],
   "004a7c346792b455": ["Nelze dosáhnout ", ["environment"]],
   "b0ef7fe4b1bf4c1d": "Nit se otevře, jakmile se spojí.",
@@ -14154,8 +14737,6 @@
   "d775066d1e25943a": "Nelze obnovit návrh",
   "d034ec1ac1e1d7ae": "Skryté",
   "d4c37d2d4ca7393d": "Nedostupné",
-  "ec8d146a2c411dc1": ["Výstavní model: ", ["provider"], ", ", ["model"]],
-  "b574088365d63a31": ["Skrytý model: ", ["provider"], ", ", ["model"]],
   "228a4d50a9bcd113": ["Odstranit z oblíbených: ", ["provider"], ", ", ["model"]],
   "aa1e4aeb8bc13a5c": ["Přidat k oblíbeným: ", ["provider"], ", ", ["model"]],
   "fefa1d0b02f85541": [
@@ -14174,21 +14755,10 @@
   ],
   "de533f3b7a625f7b": "Vzor nedostupný",
   "a7a253c5faa4cd0d": "Nastavte tohoto poskytovatele na webu nebo na ploše, nebo vyberte jiný model.",
-  "eb063890f20c2cbb": "Katalog",
-  "a146ee1d9ef69ff7": "Správa skrytých modelů",
   "645c4ef157beeaf7": "Nelze obnovit modely",
   "8f650c2c0ab967fd": "Odůvodnění kontrolované okamžikem",
   "0492d000917ad57f": "Váš prompt obsahuje v textu „ultrathink“. Chcete-li tuto možnost změnit, odstraňte ho.",
   "cd31d4062208981f": "Všichni poskytovatelé",
-  "fd0e3dabf28f6c06": "Nastavení vlákna",
-  "92482884b20a2264": "Zrušit nastavení vlákna",
-  "686ff5c5493e3e5b": "Modelové filtry",
-  "056a7d2d40da10d3": "Pouze oblíbené",
-  "c1899370994a56c8": "Poskytovatel",
-  "3810eda57e4cf9bb": "Zobrazit modely odkazu",
-  "6981a79a41fb2188": "Uložit",
-  "58ca2fa0558f5710": "Hotovo",
-  "44e006e05711cd76": "Možnost",
   "7e1628e78b2e4870": "Možnosti",
   "33b3a991b631fde5": ["Otevřený boční chat ", ["title"]],
   "fb66d39aaa1fec32": ["Otevřený boční chat ", ["title"], ", vyžaduje schválení"],
@@ -14305,6 +14875,7 @@
   "432b9348e3be0d06": "Server nemohl připravit třídění.",
   "d709f5b9ca38b7d9": "Posílám...",
   "55122b5dbc32e6d1": "Objev poskytovatele selhal.",
+  "9aea90dd2673afd1": "Změnit velikost výstupu příkazu",
   "346e42415ac6d374": "Dřívější výstup není zobrazen",
   "fcbb0fb807f28ffe": "Zobrazit účet poskytovatele",
   "ee1504893044fff8": "Maximalizovat vlákno",
@@ -14381,10 +14952,10 @@
   "612d4933262f05d8": "Otevře nit, přejeďte doleva a usaďte se.",
   "b24786c2d168ef2b": "Otevře nit. Přejeďte doleva pro vyrovnání a snaoze akce.",
   "898d04352debc06e": "Otevře nit",
+  "2e7e31ce49484ffa": ["Otevře vlákno. Přejeďte prstem doleva pro ", ["actions"], "."],
   "a94f4f487f873c7c": "Koncept",
   "79e1c2414afe8ab5": "Odesílá se po opětovném připojení",
   "b0ee53f27b5d15c8": ["Nové vlákno na ", ["branch"]],
-  "e42976095384db57": [["label"], ", ", ["summary"]],
   "ae34c537dfc5679e": "Provider-management agent",
   "dcdf040dcbb09692": "Přezkoušet přípravu pracovního prostoru",
   "63023e9894d35df8": [["summary"], ": ", ["message"]],
@@ -14392,6 +14963,7 @@
   "8657b4fbc05cc08e": "Ověřit Google účet",
   "5bc8a1e94c73fec7": [["preview"], ", volání nástroje selhalo"],
   "8c619cae0c6c6a08": [["preview"], ", přihlášeno"],
+  "a10f79215faceff5": [["preview"], ", vypnuto"],
   "366f45c9a43941f7": "Otevře vlákno tohoto agenta. Dlouhý tisk k kopírování.",
   "ab6c733017464571": "Otevře signál. Dlouhé stisknutí kopírovat.",
   "27846e85774afe71": "Dvojitý klepnutí pro skrytí úplných detailů. Dlouhý tisk pro kopírování.",
@@ -14422,6 +14994,7 @@
   ],
   "e7588632064e0364": "Zkopírováno",
   "83be7aade7ff6360": "Přihlášen",
+  "2f534072153fe558": "Vypnuto",
   "ec21b232e0eacd4a": "Přihlásit se",
   "fb0dd04bced1d557": "Zobrazit méně",
   "44ac2acedecb3119": "Zobrazit celý skript",
@@ -14518,6 +15091,7 @@
   "20b2af0ee024aed5": [["environment"], " · ", ["detail"]],
   "a4620bf76d66be52": "Povolit",
   "25c7d7571a5d3ccf": "Nedovolte to.",
+  "95937b8d260b6a03": [["timeLeft"], "% zbývajícího okna"],
   "ab1e5c251a7e98be": ["Segment ", ["index"], ", ", ["account"], ", ", ["remaining"], "% vlevo"],
   "10dd7f02db88e9bd": [
     "Segment ",
@@ -14530,7 +15104,65 @@
     ["timeLeft"],
     "% vlevo"
   ],
+  "9bf9b364249a5911": [
+    "Segment ",
+    ["index"],
+    ", ",
+    ["account"],
+    ", ",
+    ["used"],
+    "% využito, ",
+    ["resetsIn"],
+    ", ",
+    [
+      "credits",
+      "plural",
+      {
+        "one": [["credits"], " resetovat kreditní banku"],
+        "other": [["credits"], " obnovit načtené kredity"]
+      }
+    ]
+  ],
+  "de9f2cc636afcbcc": [
+    "Segment ",
+    ["index"],
+    ", ",
+    ["account"],
+    ", ",
+    ["used"],
+    "% využito, ",
+    ["resetsIn"]
+  ],
+  "e5335fa1b7001d1d": [
+    "Segment ",
+    ["index"],
+    ", ",
+    ["account"],
+    ", ",
+    ["used"],
+    "% využito, ",
+    [
+      "credits",
+      "plural",
+      {
+        "one": [["credits"], " resetovat kreditní banku"],
+        "other": [["credits"], " obnovit načtené kredity"]
+      }
+    ]
+  ],
   "94cdb67e3a37baf6": "Zobrazit podrobnosti účtu",
+  "38d68ba0b865e92e": ["Segment ", ["index"], ", ", ["account"], ", ", ["used"], "% využito"],
+  "97ae0f5d60afd341": [
+    "Segment ",
+    ["index"],
+    ", ",
+    ["account"],
+    ", ",
+    ["used"],
+    "% využito, ",
+    ["timeLeft"],
+    "% zbývajícího okna"
+  ],
   "4dc2eff55b627972": [
     "Segment ",
     ["index"],
@@ -14585,21 +15217,6 @@
   ],
   "d0fa717d49d42313": "Skrýt e-mail účtu",
   "9028c87074e02483": "Zobrazit e-mail účtu",
-  "15e5138588b1ae1d": [
-    {
-      "t": "Text",
-      "i": 1,
-      "c": [
-        {
-          "i": 2,
-          "v": "v"
-        },
-        "%"
-      ]
-    },
-    " ",
-    "zbývá"
-  ],
   "ef6f24ec951d5f6b": [
     {
       "i": 1,
@@ -14608,6 +15225,13 @@
     " Nelze obnovit limity. Zobrazení posledních známých hodnot."
   ],
   "726ece0c7139ce8a": "Tento účet již nehlásí limity ve vybraných prostředích.",
+  "e888395725d21116": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "% využito"
+  ],
   "3ef5c308620f2dd2": [
     {
       "i": 1,
@@ -14622,6 +15246,14 @@
       "i": 1,
       "v": "v"
     }
+  ],
+  "e38451cf750023a4": [
+    "Rovnoměrné tempo: ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "% dosud využito"
   ],
   "d0c561575b60fb4c": [
     "Even temp: ",
@@ -14658,23 +15290,6 @@
   "68fe54fc4a6d82fb": "Zpracované tokeny po hodinách",
   "49d64133cd934a93": "Náklady po dnech",
   "0c581a229e4b9f18": "Zpracované tokeny po dnech",
-  "a9f93d88f46da966": [
-    ["share"],
-    " nákladů · ",
-    ["tokens"],
-    " ",
-    [
-      "n",
-      "plural",
-      {
-        "one": "token",
-        "other": "tokenů",
-        "few": "tokenů",
-        "many": "tokenů"
-      }
-    ],
-    " "
-  ],
   "0bc681fd24f62161": [
     " ",
     [
@@ -14685,22 +15300,6 @@
         "other": [["tokens"], " žetony napsané do cache"],
         "few": [["tokens"], " žetony napsané do cache"],
         "many": [["tokens"], " žetony napsané do cache"]
-      }
-    ],
-    " "
-  ],
-  "cf2ff8847f78cd79": [
-    "žádné známé ceny · ",
-    ["tokens"],
-    " ",
-    [
-      "n",
-      "plural",
-      {
-        "one": "token",
-        "other": "tokenů",
-        "few": "tokenů",
-        "many": "tokenů"
       }
     ],
     " "
@@ -14717,13 +15316,10 @@
   "49c4cd88ca4d260a": "V tomto období není žádná aktivita.",
   "a3edb5a4f8bb2dce": "Zavřít chybu hlasového vstupu",
   "e530f384a0d19632": "Zrušit diktaci",
-  "f03e8cc5b9869a42": "Dokončit diktát",
   "27462e1470f4846e": "Připravuje se hlasový vstup",
+  "af3f008d527296eb": "Zastavit hlasový vstup",
   "90a904efa41ed1d8": "Otevřít nastavení mikrofonu",
   "7b24d6356be51736": "Začněte diktovat.",
-  "28e0e9951a3121ab": [["status"], ", diktující do ", ["destination"]],
-  "26fd3bee79115f93": "Ukazuje kontroly diktací",
-  "c43ff42b3f7fabea": "Kontroly diktace v kruzích",
   "6cd19936ba9f9f89": "Přerušit diktaci",
   "136e886dfbe5951a": "Hlasová nahrávka není připravená.",
   "8aa3e3ac3bbc5255": "Aktualizace T3 Code na přepis na prostředí.",
@@ -15026,6 +15622,7 @@
   "ed5a32eddd489a9d": "Čekání na připojení stroje",
   "60886391b6fa0380": "Klíč tohoto požadavku neodpovídá. Zamítněte jej.",
   "305873990baf4738": "Skupina sidebar vlákna do projektových složek. Pinzed vlákna zůstat na vrcholu, a Snoozed a Settled zůstat pod složkami.",
+  "76d55f86413808ad": "Barva pozadí skupiny",
   "ccc1e5c173b087a2": "Nudný postranní čára (skupina podle projektu)",
   "d8869422c5aa73ba": "nudná postranní čára",
   "389e6062b31e2e28": "skupina podle projektu",
@@ -15034,6 +15631,19 @@
   "0b27c2ea7684e0ce": [["project"], ", selhalo"],
   "14f5d6a341385b4b": [["project"], ", hotovo."],
   "330909a8f9f827e3": [["project"], ", pracovní"],
+  "47cd1f3aafc890ef": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["shown"], " vlákno"],
+        "other": [["shown"], " vlákna"]
+      }
+    ]
+  ],
+  "5ca008b1629ffacb": ["Pull requesty: ", ["count"]],
+  "3e9a8eef15d24479": "Zobrazuje vlákna skupiny.",
+  "5de57696f3ecc2e5": "Skryje vlákna skupiny.",
   "ef49c6f22f633457": "Připnuté",
   "aeb972e11dbabcdc": "Ostatní prostředí",
   "58781dc210c29b9b": "Připnout",
@@ -15073,6 +15683,7 @@
   "afbadb4e8f9cf280": "Dokonči přihlášku na OpenRouter a pak se vrať sem.",
   "394673f8222519ae": "nebo vložit klíč API",
   "e26f668651d90a25": "Nelze načíst modely řeči. Zkontrolujte prostředí připojení a nastavení hlasového serveru.",
+  "929573e3cfc82ae9": "Najednou lze stáhnout nebo změnit pouze jeden model. Počkejte na dokončení aktuálního a zkuste to znovu.",
   "d36051f565e7adbe": "Model nelze stáhnout. Zkontrolujte připojení prostředí a prostor na disku.",
   "0a75e07822f0a9dc": "Nelze změnit model. Zkuste to znovu.",
   "60558c23fb38674e": [
@@ -15164,6 +15775,8 @@
   "eef86042b35e9374": "Vybrat závity",
   "e881e0167d419c25": [["title"], " (zvoleno)"],
   "d94129ffe0e9924e": [["title"], " (nevybráno)"],
+  "1d712cbfb1c36bc6": "Název skupiny",
+  "908656813038aaad": "Odebrat ikonu",
   "4155b76a259950e4": ["Vyřídit (", ["count"], ")"],
   "6b3182e820b112bf": ["Un- settlement (", ["count"], ")"],
   "9880288bddc83b5a": ["Archivovat (", ["count"], ")"],
@@ -15417,7 +16030,21 @@
   "aee6ee218f9a6d73": "Zbavuje se tohoto vlákna.",
   "7e2ae05570ad9a39": "Vybere si tuto nit.",
   "56ef974c72b05473": "Vyfoť to.",
+  "140118abcfb24271": "Nahrávání videa",
+  "551ac50634a4b00e": "Nahrajte video",
+  "3191668c53a48a74": "Zastavit nahrávání videa",
   "b3e9819921187846": "Nemohl jsem otevřít kameru.",
+  "6759f4c70136add9": "Přidat na domovskou obrazovku",
+  "443675ffe9650859": [
+    "Dotkněte se a podržte prázdné místo na domovské obrazovce, klepněte na Widgety a přidejte vlastní widget z T3 Code. Poté zvolte „",
+    ["title"],
+    "”."
+  ],
+  "24efeff49e81ac53": [
+    "Dotkněte se a podržte prázdné místo na domovské obrazovce, klepněte na Upravit a poté na Přidat widget. Vyhledejte T3 Code a přidejte vlastní widget. Poté se jej dotkněte a podržte, klepněte na Upravit widget a vyberte „",
+    ["title"],
+    "”."
+  ],
   "ee904ce2d9eb12e8": "Tento obrázek se nepodařilo načíst.",
   "3b4425712658dc07": "Povolit T3 Code přidat fotografie v Nastavení.",
   "9cbfb8fc9be6b579": ["Sledování tahů ", ["references"]],

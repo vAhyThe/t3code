@@ -165,6 +165,7 @@ const APP_THEME_VALUE = "__app";
 
 // Theme overrides are client-local like the app theme, so they need no project write access.
 function ProjectThemeSelect({ members }: { members: ReadonlyArray<SidebarProjectGroupMember> }) {
+  const m = useMessages();
   const gt = useGT();
   const keys = members.map((member) => projectThemeKey(member.environmentId, member.id));
   const override = useProjectThemeOverride(keys[0]!);
@@ -176,7 +177,7 @@ function ProjectThemeSelect({ members }: { members: ReadonlyArray<SidebarProject
       onValueChange={(value) => {
         if (typeof value !== "string") return;
         const saved = setProjectThemeOverride(keys, value === APP_THEME_VALUE ? null : value);
-        if (!saved) notifyThemeSaveFailure();
+        if (!saved) notifyThemeSaveFailure(m);
       }}
     >
       <SelectTrigger size="sm" aria-label={gt`Project theme`}>

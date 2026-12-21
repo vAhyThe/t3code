@@ -8,7 +8,6 @@ import {
 } from "../projectTheme.logic";
 import type { DesktopBridge, ScopedProjectRef } from "@t3tools/contracts";
 import { pipe } from "effect/Function";
-import type { DesktopBridge } from "@t3tools/contracts";
 import { safeErrorLogAttributes } from "@t3tools/client-runtime/errors";
 import * as Schema from "effect/Schema";
 import { useEffect, useSyncExternalStore } from "react";
@@ -19,6 +18,7 @@ import {
   canonicalThemePreference,
   isKnownThemePreference,
   getThemePreferenceMode,
+  getThemeDefinition,
   getThemePreviewAppearance,
   parseThemeHalves,
   resolveDesktopTheme,
@@ -352,7 +352,16 @@ function applyTheme(
   const { theme, resolvedTheme, themeHalves } = snapshot;
   const renderedTheme = snapshot.projectThemeOverride ?? theme;
   const renderedHalves = snapshot.projectThemeOverride === null ? themeHalves : null;
-  const renderedAppearance = snapshot.projectThemeOverride === null ? resolvedTheme : resolveThemeAppearance(renderedTheme, snapshot.systemDark, false, getThemePreferenceMode(renderedTheme) ?? "dark", null);
+  const renderedAppearance =
+    snapshot.projectThemeOverride === null
+      ? resolvedTheme
+      : resolveThemeAppearance(
+          renderedTheme,
+          snapshot.systemDark,
+          false,
+          getThemePreferenceMode(renderedTheme) ?? "dark",
+          null,
+        );
   if (lastAppliedTheme === snapshot) {
     syncDesktopTheme(snapshot);
     return;
@@ -361,7 +370,10 @@ function applyTheme(
   if (suppressTransitions) {
     document.documentElement.classList.add("no-transitions");
   }
-  applyThemePalette(resolveThemeHalf(renderedTheme, renderedHalves, renderedAppearance), renderedAppearance);
+  applyThemePalette(
+    resolveThemeHalf(renderedTheme, renderedHalves, renderedAppearance),
+    renderedAppearance,
+  );
   document.documentElement.classList.toggle("dark", renderedAppearance === "dark");
   lastAppliedTheme = snapshot;
   syncBrowserChromeTheme();
@@ -394,29 +406,46 @@ function syncDesktopTheme({
   followSystem,
   appearanceMode,
   themeHalves: halves,
+  projectThemeOverride,
 }: ThemeSnapshot) {
   if (typeof window === "undefined") return;
   const bridge = window.desktopBridge;
-  const desktopTheme = resolveDesktopTheme(theme, followSystem, appearanceMode, halves);
+  const effectiveTheme = projectThemeOverride ?? theme;
+  const effectiveFollowSystem = projectThemeOverride === null ? followSystem : false;
+  const effectiveAppearance =
+    projectThemeOverride === null
+      ? appearanceMode
+      : (getThemePreferenceMode(effectiveTheme) ?? "dark");
+  const effectiveHalves = projectThemeOverride === null ? halves : null;
+  const desktopTheme = resolveDesktopTheme(
+    effectiveTheme,
+    effectiveFollowSystem,
+    effectiveAppearance,
+    effectiveHalves,
+  );
   if (!bridge || typeof bridge.setTheme !== "function" || lastDesktopTheme === desktopTheme) {
     return;
   }
 
   lastDesktopTheme = desktopTheme;
-  void syncDesktopThemePreference(bridge, theme, followSystem, appearanceMode, halves).catch(
-    (cause: unknown) => {
-      const error = isDesktopThemeSyncError(cause)
-        ? cause
-        : new DesktopThemeSyncError({ theme, cause });
-      console.error(error.message, {
-        theme: error.theme,
-        ...safeErrorLogAttributes(error),
-      });
-      if (lastDesktopTheme === desktopTheme) {
-        lastDesktopTheme = null;
-      }
-    },
-  );
+  void syncDesktopThemePreference(
+    bridge,
+    effectiveTheme,
+    effectiveFollowSystem,
+    effectiveAppearance,
+    effectiveHalves,
+  ).catch((cause: unknown) => {
+    const error = isDesktopThemeSyncError(cause)
+      ? cause
+      : new DesktopThemeSyncError({ theme, cause });
+    console.error(error.message, {
+      theme: error.theme,
+      ...safeErrorLogAttributes(error),
+    });
+    if (lastDesktopTheme === desktopTheme) {
+      lastDesktopTheme = null;
+    }
+  });
 }
 
 if (typeof document !== "undefined" && typeof window !== "undefined") {
@@ -475,7 +504,15 @@ function readSnapshot({
     return lastSnapshot;
   }
 
-  lastSnapshot = { theme, resolvedTheme, systemDark, followSystem, appearanceMode, themeHalves, projectThemeOverride };
+  lastSnapshot = {
+    theme,
+    resolvedTheme,
+    systemDark,
+    followSystem,
+    appearanceMode,
+    themeHalves,
+    projectThemeOverride,
+  };
   return lastSnapshot;
 }
 

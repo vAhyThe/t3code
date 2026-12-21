@@ -3409,8 +3409,8 @@ const layerWsRpc = (
                 Effect.orElseSucceed(() => null),
               );
         const usage = yield* UsageService.UsageService;
-      const usdCzkRate = yield* UsdCzkRate.UsdCzkRate;
-      const peonPing = yield* PeonPing.PeonPingService;
+        const usdCzkRate = yield* UsdCzkRate.UsdCzkRate;
+        const peonPing = yield* PeonPing.PeonPingService;
         const worktreeSetupTracker = yield* WorktreeSetupTracker.WorktreeSetupTracker;
         const projectCloneTracker = yield* ProjectCloneTracker.ProjectCloneTracker;
         const repositoryIdentityResolver =
@@ -4361,19 +4361,19 @@ const layerWsRpc = (
             ),
           [WS_METHODS.serverDiscoverSourceControl]: (_input) => sourceControlDiscovery.discover,
           [WS_METHODS.peonPingStatus]: (_input) => peonPing.status,
-        [WS_METHODS.peonPingPacks]: (_input) => peonPing.packs,
-        [WS_METHODS.peonPingProjectState]: (input) => peonPing.projectState(input),
-        [WS_METHODS.peonPingSetProject]: (input) => peonPing.setProject(input),
-        [WS_METHODS.peonPingSetGlobal]: (input) => peonPing.setGlobalEnabled(input.enabled),
-        [WS_METHODS.peonPingNotificationSound]: (input) =>
-          readPeonPingNotificationSound(input).pipe(
-            Effect.provideService(PeonPing.PeonPingService, peonPing),
-          ),
-        [WS_METHODS.peonPingPreview]: (input) =>
-          readPeonPingPreview(input.pack).pipe(
-            Effect.provideService(PeonPing.PeonPingService, peonPing),
-          ),
-        [WS_METHODS.serverCheckSecretSource]: (input) => secretCheck.check(input.source),
+          [WS_METHODS.peonPingPacks]: (_input) => peonPing.packs,
+          [WS_METHODS.peonPingProjectState]: (input) => peonPing.projectState(input),
+          [WS_METHODS.peonPingSetProject]: (input) => peonPing.setProject(input),
+          [WS_METHODS.peonPingSetGlobal]: (input) => peonPing.setGlobalEnabled(input.enabled),
+          [WS_METHODS.peonPingNotificationSound]: (input) =>
+            readPeonPingNotificationSound(input).pipe(
+              Effect.provideService(PeonPing.PeonPingService, peonPing),
+            ),
+          [WS_METHODS.peonPingPreview]: (input) =>
+            readPeonPingPreview(input.pack).pipe(
+              Effect.provideService(PeonPing.PeonPingService, peonPing),
+            ),
+          [WS_METHODS.serverCheckSecretSource]: (input) => secretCheck.check(input.source),
           [WS_METHODS.serverGetTraceDiagnostics]: (_input) =>
             TraceDiagnostics.readTraceDiagnostics({
               traceFilePath: config.serverTracePath,
@@ -4385,7 +4385,7 @@ const layerWsRpc = (
             processResourceMonitor.readHistory(input),
           [WS_METHODS.serverGetUsageSummary]: (input) => usage.readSummary(input),
           [WS_METHODS.serverGetUsdCzkRate]: (_input) => usdCzkRate.read,
-        [WS_METHODS.serverRefreshUsageRates]: (_input) => usage.refreshRates,
+          [WS_METHODS.serverRefreshUsageRates]: (_input) => usage.refreshRates,
           [WS_METHODS.serverCheckOtlpEndpoint]: (input) => otlpEndpointCheck.check(input),
           [WS_METHODS.serverListTextGeneratorModels]: (input) => textGenerators.listModels(input),
           [WS_METHODS.serverPrepareTriage]: (input) => triage.prepare(input),

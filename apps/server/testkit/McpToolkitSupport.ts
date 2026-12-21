@@ -21,6 +21,7 @@ import * as Queue from "effect/Queue";
 import * as Stream from "effect/Stream";
 
 import * as PendingUploadOwners from "../src/assets/PendingUploadOwners.ts";
+import * as PeonPing from "../src/peonPing/PeonPingService.ts";
 import * as ServerSecretStore from "../src/auth/ServerSecretStore.ts";
 import * as CheckpointStore from "../src/checkpointing/CheckpointStore.ts";
 import * as ServerConfig from "../src/config.ts";
@@ -142,6 +143,7 @@ const layerProjectAndGit = Layer.mergeAll(
 ).pipe(Layer.provideMerge(layerVcsDerived));
 
 const layerWorkspaceServices = Layer.mergeAll(
+  PeonPing.layer,
   ProjectService.layer,
   SourceControlRepositoryService.layer,
   TextGeneration.layer,

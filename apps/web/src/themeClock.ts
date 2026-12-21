@@ -1,5 +1,3 @@
-// @effect-diagnostics globalDate:off -- Theme clocks read the client's local time outside an Effect runtime.
-
 import { secondTick } from "@t3tools/client-runtime/clock";
 
 const CLOCK_PROPERTIES = ["--t3-clock-time", "--t3-clock-day"] as const;

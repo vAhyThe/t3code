@@ -29,6 +29,7 @@ vi.mock("../backend/DesktopBackendRecoveryProcess.ts", () => ({
 vi.mock("./DesktopStartupRecovery.ts", () => ({ listen: Effect.void }));
 
 import * as DesktopApp from "./DesktopApp.ts";
+import * as DesktopAssets from "./DesktopAssets.ts";
 import * as DesktopAppActivation from "./DesktopAppActivation.ts";
 import * as DesktopAppIdentity from "./DesktopAppIdentity.ts";
 import * as DesktopClerk from "./DesktopClerk.ts";
@@ -209,6 +210,14 @@ const runStubbedDesktop = (stub: StubbedDesktop) =>
     return yield* runApp.pipe(
       Effect.provide(
         Layer.mergeAll(
+          Layer.succeed(DesktopAssets.DesktopAssets, {
+            iconPaths: Effect.succeed({
+              ico: Option.none<string>(),
+              icns: Option.none<string>(),
+              png: Option.none<string>(),
+            }),
+            resolveResourcePath: () => Effect.succeed(Option.none<string>()),
+          }),
           Layer.mock(DesktopCustomFrontend.DesktopCustomFrontend, {
             current: () => undefined,
             start: Effect.void,

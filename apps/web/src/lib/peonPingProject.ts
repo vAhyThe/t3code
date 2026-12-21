@@ -1,5 +1,4 @@
-import { msg } from "gt-react";
-import { m } from "~/i18n/messages";
+import { getMessages, msg } from "gt-react";
 import {
   runAtomCommand,
   squashAtomCommandFailure,
@@ -47,13 +46,15 @@ export function peonPingSetProjectInput(
 export function reportPeonPingFailure(result: AtomCommandResult<unknown, unknown>): boolean {
   if (result._tag === "Success") return false;
   const error = squashAtomCommandFailure(result);
-  toastManager.add(
-    stackedThreadToast({
-      type: "error",
-      title: m(
-        msg`Couldn't set peon-ping: ${{ message: error instanceof Error && error.message.length > 0 ? error.message : m(msg("An error occurred.")) }}`,
-      ),
-    }),
+  void getMessages().then((m) =>
+    toastManager.add(
+      stackedThreadToast({
+        type: "error",
+        title: m(
+          msg`Couldn't set peon-ping: ${{ message: error instanceof Error && error.message.length > 0 ? error.message : m(msg("An error occurred.")) }}`,
+        ),
+      }),
+    ),
   );
   return true;
 }
