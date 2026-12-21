@@ -58,6 +58,7 @@ const probeWith = Effect.fn("probeWith")(function* (input: {
   readonly script: string;
   readonly version?: string | null;
   readonly signedIn?: boolean;
+  readonly unified?: boolean;
 }) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -70,13 +71,18 @@ const probeWith = Effect.fn("probeWith")(function* (input: {
       "instance-token",
     );
   }
+  if (input.unified) {
+    const acp = path.join(profileDirectory, "antigravity-acp");
+    yield* fs.writeFileString(path.join(acp, "antigravity-oauth-token-unified"), "unified-token");
+    yield* fs.writeFileString(path.join(acp, "antigravity-oauth-token-unified-session"), "");
+  }
   const executablePath = path.join(root, "agy");
   yield* fs.writeFileString(executablePath, `#!/bin/sh\n${input.script}\n`);
   yield* fs.chmod(executablePath, 0o755);
   const usage = yield* makeAntigravityUsageProbe({
     profileDirectory,
     authMethod: "oauth-personal",
-    environment: { PATH: "/usr/bin:/bin" },
+    environment: { PATH: "/usr/bin:/bin", SSH_CONNECTION: "10.0.0.1 1 10.0.0.2 22" },
     executable: Effect.succeed({
       executablePath,
       version: input.version === undefined ? "1.5.22" : input.version,
@@ -88,12 +94,29 @@ const probeWith = Effect.fn("probeWith")(function* (input: {
 // The fake agy is a POSIX shell script.
 describe("Antigravity usage limits", () => {
   it.layer(NodeServices.layer)((it) => {
+    it.effect("reads limits from the unified sign-in when its session marker exists", () =>
+      Effect.gen(function* () {
+        if (yield* HostProcess.isWindows) return;
+        const limits = yield* probeWith({
+          unified: true,
+          script: [
+            `cd "$HOME/.gemini/antigravity-cli" || exit 9`,
+            `[ -f antigravity-oauth-token-unified-session ] && [ ! -e antigravity-oauth-token ] || exit 8`,
+            `[ "$(cat antigravity-oauth-token-unified)" = unified-token ] || exit 7`,
+            `printf '%s' ${shellQuote(JSON.stringify(USAGE_OUTPUT))}`,
+          ].join("\n"),
+        });
+        expect(limits.unavailable).toBeUndefined();
+      }).pipe(Effect.scoped),
+    );
+
     it.effect("reads `agy usage --json` with the instance's sign-in", () =>
       Effect.gen(function* () {
         if (yield* HostProcess.isWindows) return;
         const limits = yield* probeWith({
           script: [
             `[ "$1 $2" = "usage --json" ] || exit 9`,
+            `[ "$AGY_CLI_FORCE_FILE_TOKEN_STORAGE" = 1 ] && [ -z "$SSH_CONNECTION" ] || exit 7`,
             `[ "$(cat "$HOME/.gemini/antigravity-cli/antigravity-oauth-token")" = instance-token ] || exit 8`,
             `printf '%s' ${shellQuote(JSON.stringify(USAGE_OUTPUT))}`,
           ].join("\n"),

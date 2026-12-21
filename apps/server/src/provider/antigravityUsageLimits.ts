@@ -131,13 +131,16 @@ export const makeAntigravityUsageProbe = Effect.fn("makeAntigravityUsageProbe")(
     yield* HostProcess.Platform,
     input.environment,
   );
-  const tokenPath = path.join(input.profileDirectory, "antigravity-acp", "antigravity-oauth-token");
+  const profile = path.join(input.profileDirectory, "antigravity-acp");
+  const legacyToken = "antigravity-oauth-token";
+  const unifiedToken = `${legacyToken}-unified`;
+  const unifiedMarker = `${unifiedToken}-session`;
   const usageHome = path.join(input.profileDirectory, "usage-home");
-  const usageTokenPath = path.join(
-    usageHome,
-    ".gemini",
-    "antigravity-cli",
-    "antigravity-oauth-token",
+  const usageDirectory = path.join(usageHome, ".gemini", "antigravity-cli");
+  const removeCopies = Effect.forEach(
+    [legacyToken, unifiedToken, unifiedMarker],
+    (file) => fs.remove(path.join(usageDirectory, file), { force: true }),
+    { discard: true },
   );
 
   const read = Effect.gen(function* () {
@@ -146,8 +149,11 @@ export const makeAntigravityUsageProbe = Effect.fn("makeAntigravityUsageProbe")(
     if (input.authMethod !== "oauth-personal" && input.authMethod !== "oauth-business") {
       return makeUnavailableUsageLimits({ checkedAt, reason: "unsupported" });
     }
-    if (!(yield* fs.exists(tokenPath))) {
-      yield* fs.remove(usageTokenPath, { force: true });
+    yield* removeCopies;
+    // agy 1.5.30+ can keep two sign-ins. Its session marker selects the unified one.
+    const unified = yield* fs.exists(path.join(profile, unifiedMarker));
+    const token = unified ? unifiedToken : legacyToken;
+    if (!(yield* fs.exists(path.join(profile, token)))) {
       return makeUnavailableUsageLimits({
         checkedAt,
         reason: "unsupported",
@@ -166,9 +172,10 @@ export const makeAntigravityUsageProbe = Effect.fn("makeAntigravityUsageProbe")(
       });
     }
     // Copy each time so the read follows the instance's current sign-in, not an older account.
-    yield* fs.makeDirectory(path.dirname(usageTokenPath), { recursive: true, mode: 0o700 });
-    yield* fs.copyFile(tokenPath, usageTokenPath);
-    yield* fs.chmod(usageTokenPath, 0o600);
+    yield* fs.makeDirectory(usageDirectory, { recursive: true, mode: 0o700 });
+    yield* fs.copyFile(path.join(profile, token), path.join(usageDirectory, token));
+    yield* fs.chmod(path.join(usageDirectory, token), 0o600);
+    if (unified) yield* fs.writeFileString(path.join(usageDirectory, unifiedMarker), "");
     const env = antigravityUsageEnvironment(input.environment, usageHome, caBundlePath);
     const resolved = yield* resolveSpawnCommand(executable.executablePath, ["usage", "--json"], {
       env,
@@ -230,6 +237,6 @@ export const makeAntigravityUsageProbe = Effect.fn("makeAntigravityUsageProbe")(
       ),
     ),
     // Sign-out removes the copied credential with the instance's own.
-    clear: fs.remove(usageTokenPath, { force: true }).pipe(Effect.ignore),
+    clear: removeCopies.pipe(Effect.ignore),
   };
 });
