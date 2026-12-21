@@ -13,3 +13,5 @@ Při prvním zapnutí můžete ztišit zvuky mimo vybrané projekty. Změnu lze 
 Oblivion je součástí nabídky motivů v tomto forku. Zvolte jej v nastavení vzhledu nebo jako motiv konkrétního projektu. Motiv, vlastní CSS, animace, hodiny a změna ikony jsou určeny pro web a desktop; mobil zachovává své nativní palety. Animace respektují omezení pohybu a hodiny se při skrytém okně zastaví.
 
 Zdroj motivu včetně vložených fontů a ikony je v `apps/web/src/themes/oblivion.json`; není závislý na místní složce `~/.t3`. Nastavení účtů a historie konverzací nejsou součástí repozitáře.
+
+Na macOS ikona Oblivionu v Docku jemně pulzuje, když agent pracuje v některém připojeném prostředí. Po dokončení krátce problikne a v klidu zůstává statická. Při zapnutém omezení pohybu je statická i během práce.

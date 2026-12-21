@@ -1,3 +1,4 @@
+import { startDesktopDockActivity } from "./desktopDockActivity";
 import {
   scopedThreadKey,
   scopeProjectRef,
@@ -322,6 +323,7 @@ export function startAppServices(): AppRouter {
   startLegacyThreadMigrationToast();
   startPermissionUpdateNotices(router);
   startThreadNotifications(appAtomRegistry, router);
+  startDesktopDockActivity(appAtomRegistry);
   startGuideRunNotifications(appAtomRegistry, router);
   if (isElectron) startDesktopUpdateLaunchNotice();
 

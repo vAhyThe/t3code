@@ -1,3 +1,4 @@
+import { updateDesktopDockActivity } from "./desktopThemeIcon";
 import { expect, it, vi } from "vite-plus/test";
 import { fakeTimers, stubGlobal } from "../test/render";
 
@@ -158,4 +159,51 @@ it("applies theme CSS and drops every rule that would load a remote file", () =>
 
   applyThemeCss(undefined);
   expect(getComputedStyle(probe).color).not.toBe("rgb(1, 2, 3)");
+});
+
+it("bounds Dock animation work and stops all updates when idle or reduced motion is enabled", async () => {
+  const icons: Array<string | null> = [];
+  using _bridge = stubGlobal("desktopBridge", {
+    setThemeIcon: async (image: string | null) => {
+      icons.push(image);
+      return true;
+    },
+  });
+  const media = new EventTarget();
+  let reduced = false;
+  Object.defineProperty(media, "matches", { get: () => reduced });
+  using _media = stubGlobal("matchMedia", () => media);
+  using _cleanup = {
+    [Symbol.dispose]: () => {
+      updateDesktopDockActivity(false, false);
+      applyThemeCss(undefined);
+    },
+  };
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#ee5b3f"/></svg>';
+  applyThemeCss(
+    `:root { --t3-dock-pulse: 1; --t3-app-icon: url("data:image/svg+xml;base64,${btoa(svg)}"); }`,
+  );
+  await vi.waitFor(() => expect(icons).toHaveLength(1));
+  const base = icons[0];
+  using _timers = fakeTimers();
+  updateDesktopDockActivity(true, false);
+  await vi.advanceTimersByTimeAsync(3200);
+  expect(icons.length).toBeLessThanOrEqual(18);
+  expect(new Set(icons).size).toBeGreaterThan(2);
+  updateDesktopDockActivity(false, true);
+  await vi.advanceTimersByTimeAsync(1000);
+  expect(icons.at(-1)).toBe(base);
+  const idleCount = icons.length;
+  await vi.advanceTimersByTimeAsync(5000);
+  expect(icons).toHaveLength(idleCount);
+  updateDesktopDockActivity(true, false);
+  await vi.advanceTimersByTimeAsync(400);
+  reduced = true;
+  media.dispatchEvent(new Event("change"));
+  await vi.advanceTimersByTimeAsync(0);
+  const reducedCount = icons.length;
+  expect(icons.at(-1)).toBe(base);
+  await vi.advanceTimersByTimeAsync(5000);
+  expect(icons).toHaveLength(reducedCount);
 });
