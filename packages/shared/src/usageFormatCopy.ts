@@ -4,9 +4,22 @@ import type { M } from "gt-i18n";
 
 import {
   formatRelativeHourShort as formatRelativeHourShortWith,
+  formatUsd,
   usageSourceMessages as usageSourceMessagesWith,
 } from "./usageFormat.ts";
-import type { UsageContractMismatch } from "./usageMerge.ts";
+import type { CostQuality, UsageContractMismatch } from "./usageMerge.ts";
+
+/** @public */
+export function formatCacheSavings(
+  quality: CostQuality,
+  resolve: M,
+  locale: string,
+  formatAmount: typeof formatUsd = formatUsd,
+): string {
+  if (quality.cacheSavingsStatus === "unavailable") return resolve(msg("Unavailable"));
+  const amount = formatAmount(quality.cacheSavingsUsd, locale);
+  return quality.cacheSavingsStatus === "partial" ? resolve(msg`${{ amount }} (partial)`) : amount;
+}
 
 /** @public */
 export function usageSourceMessages(
