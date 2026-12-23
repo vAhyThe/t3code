@@ -2,11 +2,7 @@
   "eb8939d7f18bd058": "T3 Code se nepodařilo spustit",
   "eb7a98801da6a8d7": "Tato datová složka T3 není dostupná",
   "a296e790f9a214aa": ["Přepnout na ", ["requestedApp"], "?"],
-  "0ce4afa127b42905": [
-    "Přepínání se uzavře ",
-    ["runningApp"],
-    ". Příkazy v místních terminálech se zastaví a běžící agenti mohou být přerušeni."
-  ],
+  "0ce4afa127b42905": ["Přepínání se uzavře ", ["runningApp"], ". Příkazy v místních terminálech se zastaví a běžící agenti mohou být přerušeni."],
   "ca6445ddae9080f7": ["Přepnout na ", ["requestedApp"]],
   "0d4569fb5cff90e0": "Kontroluji novější verzi…",
   "be924a534cb8ecc5": ["Je dostupná verze ", ["version"], ". Může obsahovat opravu."],
@@ -22,12 +18,7 @@
   "36376190a4b2e0fa": "Ukončit",
   "8ac85f6f6b935f15": "Server nevypsal žádný výstup.",
   "1b72f23fba113a64": "Tato verze T3 Code nepodporuje historii migrace databáze. Použijte sestavení, které se naposledy zapisovalo do databáze, nebo nainstalujte kompatibilní aktualizaci.",
-  "c7854618856ecd2f": [
-    "Verze ",
-    ["version"],
-    ". T3 Code zkusí připojení znovu na pozadí. Protokoly: ",
-    ["logDir"]
-  ],
+  "c7854618856ecd2f": ["Verze ", ["version"], ". T3 Code zkusí připojení znovu na pozadí. Protokoly: ", ["logDir"]],
   "4f12f349194f1c68": "Backend WSL stále není dostupný",
   "1f0546c43b56fda7": "Pro toto spuštění použije T3 Code backend Windows. Při příštím spuštění zkusí WSL znovu.",
   "1d2cdba7f33a334f": "Backend WSL se nepodařilo spustit",
@@ -38,26 +29,8 @@
     ["flag"],
     "` ke každému příkazu. Poté znovu otevřete T3 Code. Můžete také nastavit samostatný T3CODE_HOME a spárovat jej s běžícím serverem."
   ],
-  "da633553704329ef": [
-    "Služba na pozadí T3 Code používá tuto domácnost T3 (PID ",
-    ["pid"],
-    ", přístav ",
-    ["port"],
-    ", verze ",
-    ["version"],
-    "). Přestaňte s `",
-    ["command"],
-    "` a znovu otevřete T3 Code. Můžete také nastavit samostatný T3CODE_HOME a spárovat jej s běžícím serverem."
-  ],
-  "8d2a42527fff502b": [
-    "Služba na pozadí T3 Code používá tuto domácnost T3 (PID ",
-    ["pid"],
-    ", přístav ",
-    ["port"],
-    "). Přestaňte s `",
-    ["command"],
-    "` a znovu otevřete T3 Code. Můžete také nastavit samostatný T3CODE_HOME a spárovat jej s běžícím serverem."
-  ],
+  "da633553704329ef": ["Služba na pozadí T3 Code používá tuto domácnost T3 (PID ", ["pid"], ", přístav ", ["port"], ", verze ", ["version"], "). Přestaňte s `", ["command"], "` a znovu otevřete T3 Code. Můžete také nastavit samostatný T3CODE_HOME a spárovat jej s běžícím serverem."],
+  "8d2a42527fff502b": ["Služba na pozadí T3 Code používá tuto domácnost T3 (PID ", ["pid"], ", přístav ", ["port"], "). Přestaňte s `", ["command"], "` a znovu otevřete T3 Code. Můžete také nastavit samostatný T3CODE_HOME a spárovat jej s běžícím serverem."],
   "57a607f86f2e172e": [
     "Tuto datovou složku používá jiný server T3 Code, například `t3 serve` nebo server spuštěný přes SSH (PID ",
     ["pid"],
@@ -93,12 +66,7 @@
   "744985ab3a0d1e4e": "Zrušit",
   "a1f25b9eb19f653d": ["Nelze přepnout na ", ["requestedApp"]],
   "e596d72661bcd5cc": "Zkontrolujte, zda je aplikace stále nainstalována a zda máte oprávnění ji otevřít.",
-  "bc6141a0927f0417": [
-    ["runningApp"],
-    " se po této zprávě zavře. OTEVŘENO ",
-    ["requestedApp"],
-    " sami pokračovat."
-  ],
+  "bc6141a0927f0417": [["runningApp"], " se po této zprávě zavře. OTEVŘENO ", ["requestedApp"], " sami pokračovat."],
   "64e0499bb84f2dbc": "Zadejte kořenovou adresu URL běžícího vývojového serveru T3 Code na tomto zařízení, vaší LAN nebo vaší síti.",
   "be9c862bf6362cf6": "Zadejte úplnou cestu ke složce sestavení obsahující index.html.",
   "2fcf62b16083c240": "Předvolbu rozhraní nelze uložit",
@@ -151,17 +119,7 @@
   "2a756fa33474e953": "Restartovat",
   "ff98238d55935e08": "Kontrola aktualizací selhala",
   "fd5639b545281ae6": "Aktualizace se nepodařilo zkontrolovat.",
-  "e370358afa225f8f": [
-    "Tento ",
-    ["build"],
-    " build nemůže aktualizovat z ",
-    ["saved"],
-    " trati sama o sobě. Přepněte aktualizovanou stopu zpět na ",
-    ["build"],
-    ", nebo pomocí Review vedle aktualizace stopy znovu vyzkoušet přepínač na ",
-    ["saved"],
-    "."
-  ],
+  "e370358afa225f8f": ["Tento ", ["build"], " build nemůže aktualizovat z ", ["saved"], " trati sama o sobě. Přepněte aktualizovanou stopu zpět na ", ["build"], ", nebo pomocí Review vedle aktualizace stopy znovu vyzkoušet přepínač na ", ["saved"], "."],
   "1f5f812f6dfbddce": "Došlo k neznámé chybě. Zkuste to prosím později.",
   "21f3082feec7a4a3": "Aktualizace nejsou dostupné",
   "f50c240922fc42a6": "Automatické aktualizace momentálně nejsou dostupné.",
